@@ -245,17 +245,16 @@ export function getAllActiveTraits(actor) {
 }
 
 /**
- * Check if the actor is wearing heavy armor (bulk >= 2).
+ * Check if the actor is wearing medium or heavy armour (any equipped armour, not a shield).
+ * Fur Defence, for one, only applies when unarmoured or in light armour.
  * @param {Actor} actor - The actor
  * @returns {boolean} True if wearing medium or heavy armor
  */
 export function isWearingHeavyArmor(actor) {
-	const equippedArmor = actor.items.find(item =>
-		item.type === 'Armor' && item.system.equipped
+	return actor.items.some(item =>
+		item.type === 'Armor' && item.system.equipped && item.system.armorType !== 'shield'
+		&& (item.system.bulk === 'medium' || item.system.bulk === 'heavy')
 	)
-	if (!equippedArmor) return false
-	// Bulk 1 = light, 2 = medium, 3 = heavy
-	return (equippedArmor.system.bulk || 0) >= 2
 }
 
 /**
