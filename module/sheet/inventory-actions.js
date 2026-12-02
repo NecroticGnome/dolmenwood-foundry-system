@@ -182,9 +182,9 @@ export async function onDropItemSimple(sheet, event, data) {
 	// Only allow gear-type items
 	if (!GEAR_TYPES.includes(item.type)) return
 
-	// Check if dropping into a container
+	// Check if dropping into a container (containers don't nest)
 	const containerEl = event.target?.closest('.container-group[data-container-id]')
-	const containerId = containerEl?.dataset?.containerId || ''
+	const containerId = item.type === 'Container' ? '' : containerEl?.dataset?.containerId || ''
 
 	// Taken out of an Item Piles pile: Item Piles moves it, asking how many of a stack
 	if (await takeFromItemPile(sheet.actor, item, { containerId })) return
