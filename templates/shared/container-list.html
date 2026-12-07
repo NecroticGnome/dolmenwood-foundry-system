@@ -1,7 +1,7 @@
 {{#if hasStowedItems}}
 {{#each @root.containers}}
 <div class="container-group" data-container-id="{{this.id}}" data-item-list="container">
-	<div class="container-header" data-action="toggleContainer" data-container-id="{{this.id}}">
+	<div class="container-header draggable" data-action="toggleContainer" data-container-id="{{this.id}}" data-item-id="{{this.id}}">
 		<i class="fas fa-chevron-down container-toggle"></i>
 		<img src="{{this.img}}" class="item-image">
 		<span class="container-name">{{this.name}} {{#if (or this.coinsUsed this.treasureGold)}}<span class="container-capacity">({{#if this.coinsUsed}}<i class="fas fa-weight-hanging"></i> {{#if this.infiniteCapacity}}{{this.coinsUsed}}{{else}}{{this.coinsUsed}}/{{this.coinsMax}}{{/if}}{{/if}}{{#if this.treasureGold}}<i class="fa-duotone fa-light fa-coin capacity-gold coin-icon coin-gold"></i> {{this.treasureGold}}{{/if}})</span>{{/if}}</span>

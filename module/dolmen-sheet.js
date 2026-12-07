@@ -1441,13 +1441,13 @@ class DolmenSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 					itemData.system.equipped = false
 				}
 				await this.actor.createEmbeddedDocuments('Item', [itemData])
-			} else {
-				// If dropped within the same actor
+			} else if (item.type !== 'Container') {
+				// If dropped within the same actor (a container stays where it is)
 				const containerGroup = event.target.closest('.container-group')
 				if (containerGroup) {
 					// Dropped onto a container � assign to it
 					const containerId = containerGroup.dataset.containerId
-					if (item.type !== 'Container' && item.system.containerId !== containerId) {
+					if (item.system.containerId !== containerId) {
 						await item.update({ 'system.containerId': containerId, 'system.equipped': false })
 					}
 				} else {

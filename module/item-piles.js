@@ -80,7 +80,7 @@ export function registerItemPilesIntegration() {
 		const api = game.itempiles?.API
 		if (!api?.addSystemIntegration) return
 		api.addSystemIntegration({
-			VERSION: '1.0.0',
+			VERSION: '1.1.0',
 			// new piles are Vehicles: they already hold cargo and coins (creatures have no coins)
 			ACTOR_CLASS_TYPE: 'Vehicle',
 			ITEM_CLASS_LOOT_TYPE: 'Treasure',
@@ -89,16 +89,35 @@ export function registerItemPilesIntegration() {
 			ITEM_QUANTITY_ATTRIBUTE: 'system.quantity',
 			ITEM_PRICE_ATTRIBUTE: 'system.cost',
 			ITEM_FILTERS: [{ path: 'type', filters: NON_LOOT_TYPES.join(',') }],
-			ITEM_SIMILARITIES: ['name', 'type'],
-			// a container's contents don't travel with it, so containers never merge into one stack
+			// a stack inside a container doesn't merge with a loose stack of the same item
+			ITEM_SIMILARITIES: ['name', 'type', 'system.containerId'],
+			// each container keeps its own contents, so containers never merge into one stack
 			UNSTACKABLE_ITEM_TYPES: ['Container'],
-			// an item leaving an actor is no longer worn or inside one of its containers
+			// an item leaving an actor is no longer worn
 			ITEM_TRANSFORMER: itemData => {
-				if (itemData.system) {
-					itemData.system.equipped = false
-					itemData.system.containerId = ''
-				}
+				if (itemData.system) itemData.system.equipped = false
 				return itemData
+			},
+			ITEM_TYPE_HANDLERS: {
+				GLOBAL: {
+					// on a document, only a container still on the same actor counts, so contents
+					// left behind by their container still show in the pile
+					isContained: ({ item }) => {
+						const id = item.system?.containerId
+						if (!id || (item.parent && !item.parent.items.get(id))) return false
+						return id
+					},
+					isContainedPath: 'system.containerId'
+				},
+				Container: {
+					contents: ({ item }) => item.parent?.items.filter(i => i.system.containerId === item.id) ?? [],
+					// a moved container takes its contents with it
+					transfer: ({ item, items }) => {
+						for (const content of item.parent?.items ?? []) {
+							if (content.system.containerId === item.id) items.push(content.toObject())
+						}
+					}
+				}
 			},
 			// costs are stored in their own coin (cost + costDenomination); Item Piles wants gold
 			ITEM_COST_TRANSFORMER: item => {
