@@ -6,7 +6,7 @@ import {
 	getCelestialPosition, ordinalDay, getDayName, getHoliday,
 	getMoonChangesForMonth
 } from './calendar-time.js'
-import { drawFromTableRaw } from '../utils/roll-tables.js'
+import { drawFromTableRaw, findRollTable } from '../utils/roll-tables.js'
 import { isDungeonTrackerAnimating } from '../dungeon-tracker/dungeon-tracker.js'
 import { openTravelProcedureDialog } from '../travel/travel-procedure.js'
 
@@ -146,6 +146,91 @@ function getWeatherIcon(text) {
 }
 
 /**
+ * The weather table for today: the season's, or the active unseason's.
+ * @returns {string|undefined} The table name
+ */
+function currentWeatherTableName() {
+	const cal = worldTimeToCalendar(game.time.worldTime)
+	const activeUnseason = game.settings.get('dolmenwood', 'activeUnseason')
+	const tableKey = CONFIG.DOLMENWOOD.unseasonWeatherTable[activeUnseason] ?? getSeason(cal.monthKey)
+	return CONFIG.DOLMENWOOD.weatherTableNames[tableKey]
+}
+
+/**
+ * Make a weather table result the current weather.
+ * @param {TableResult} result - The weather table result
+ * @param {number} roll - The roll it came from
+ * @returns {Promise<{text: string, effects: string}>}
+ */
+async function setWeather(result, roll) {
+	const { text, effects } = parseWeatherDescription(result.description || result.text || '')
+	await game.settings.set('dolmenwood', 'currentWeather', { text, effects, roll })
+	return { text, effects }
+}
+
+/**
+ * A weather table drawn from the sidebar or a journal sets the weather (the draw posts its own chat).
+ * @param {ChatMessage} message - A new chat message
+ */
+async function onWeatherTableDraw(message) {
+	if (game.user !== game.users.activeGM) return
+	const id = message.getFlag('core', 'RollTable')
+	const total = message.rolls[0]?.total
+	if (!id || total === undefined) return
+	const names = Object.values(CONFIG.DOLMENWOOD.weatherTableNames)
+	let table = game.tables.get(id)
+	if (!table) {
+		for (const pack of game.packs.filter(p => p.documentName === 'RollTable')) {
+			const entry = (await pack.getIndex()).get(id)
+			if (entry && names.includes(entry.name)) table = await pack.getDocument(id)
+			if (entry) break
+		}
+	}
+	if (!table || !names.includes(table.name)) return
+	const [result] = table.getResultsForRoll(total)
+	if (result) await setWeather(result, total)
+}
+
+/**
+ * Pick today's weather from the current weather table (GM only).
+ */
+async function openSetWeatherDialog() {
+	const tableName = currentWeatherTableName()
+	const table = tableName ? await findRollTable(tableName) : null
+	if (!table) return
+	const current = game.settings.get('dolmenwood', 'currentWeather')?.text
+	const options = table.results.contents
+		.sort((a, b) => a.range[0] - b.range[0])
+		.map(r => {
+			const { text } = parseWeatherDescription(r.description || r.text || '')
+			const checked = text === current ? ' checked' : ''
+			return `<label class="calendar-unseason-option">
+				<input type="radio" name="weather" value="${r.id}"${checked}>
+				<span>${r.range[0]}${r.range[1] > r.range[0] ? `–${r.range[1]}` : ''}</span>
+				<i class="fa-solid ${getWeatherIcon(text)}"></i>
+				<span>${text}</span>
+			</label>`
+		}).join('')
+
+	const id = await DialogV2.wait({
+		window: { title: table.name },
+		content: `<div class="calendar-unseason-form">${options}</div>`,
+		buttons: [
+			{
+				action: 'set',
+				label: game.i18n.localize('DOLMEN.Calendar.SetTimeConfirm'),
+				icon: 'fas fa-check',
+				callback: (event, button) => button.form.elements.weather.value
+			},
+			{ action: 'cancel', label: game.i18n.localize('DOLMEN.Cancel'), icon: 'fas fa-times' }
+		],
+		rejectClose: false
+	})
+	const result = table.results.get(id)
+	if (result) await setWeather(result, result.range[0])
+}
+
+/**
  * Roll weather from the appropriate season/unseason table (GM only).
  * Saves result to world setting and posts a chat message.
  */
@@ -159,27 +244,14 @@ async function rollWeather(autoRoll = false) {
 		lastWeatherDay = dayKey
 	}
 
-	const cal = worldTimeToCalendar(game.time.worldTime)
-	const season = getSeason(cal.monthKey)
-	const activeUnseason = game.settings.get('dolmenwood', 'activeUnseason')
-
-	// Determine which table to use
-	let tableKey = season
-	if (activeUnseason && CONFIG.DOLMENWOOD.unseasonWeatherTable[activeUnseason]) {
-		tableKey = CONFIG.DOLMENWOOD.unseasonWeatherTable[activeUnseason]
-	}
-	const tableName = CONFIG.DOLMENWOOD.weatherTableNames[tableKey]
+	const tableName = currentWeatherTableName()
 	if (!tableName) return
 
 	const draw = await drawFromTableRaw(tableName)
 	if (!draw) return
 
-	const desc = draw.result.description || draw.result.text || ''
-	const { text, effects } = parseWeatherDescription(desc)
 	const roll = draw.roll.total
-
-	// Save to world setting
-	await game.settings.set('dolmenwood', 'currentWeather', { text, effects, roll })
+	const { text, effects } = await setWeather(draw.result, roll)
 
 	// Build effect badges for chat
 	const effectLabels = {
@@ -282,6 +354,9 @@ function renderWidget() {
 	const weather = game.settings.get('dolmenwood', 'currentWeather')
 	const hasWeather = weather && weather.text
 	let weatherBarHtml = ''
+	const weatherTextAttrs = isGM
+		? `class="calendar-weather-text gm-clickable" title="${game.i18n.localize('DOLMEN.Calendar.Weather.SetWeather')}"`
+		: 'class="calendar-weather-text"'
 	const travelBtn = `<a class="calendar-travel-roll" title="${game.i18n.localize('DOLMEN.Travel.Title')}"><i class="fa-solid fa-route"></i></a>`
 	if (hasWeather) {
 		const wIcon = getWeatherIcon(weather.text)
@@ -302,14 +377,14 @@ function renderWidget() {
 		weatherBarHtml = `
 			<div class="calendar-weather-bar">
 				<i class="fa-solid ${wIcon}"></i>
-				<span class="calendar-weather-text">${weather.text}</span>
+				<span ${weatherTextAttrs}>${weather.text}</span>
 				${badges}
 				${rollBtn}
 			</div>`
 	} else if (isGM) {
 		weatherBarHtml = `
 			<div class="calendar-weather-bar">
-				<span class="calendar-weather-text">${game.i18n.localize('DOLMEN.Calendar.Weather.NoWeather')}</span>
+				<span ${weatherTextAttrs}>${game.i18n.localize('DOLMEN.Calendar.Weather.NoWeather')}</span>
 				<a class="calendar-weather-roll" title="${game.i18n.localize('DOLMEN.Calendar.Weather.RollWeather')}"><i class="fa-solid fa-dice"></i></a>
 				${travelBtn}
 			</div>`
@@ -443,6 +518,7 @@ function attachListeners(widget) {
 			rollWeather()
 		})
 	}
+	widget.querySelector('.calendar-weather-text.gm-clickable')?.addEventListener('click', openSetWeatherDialog)
 	const travelBtn = widget.querySelector('.calendar-travel-roll')
 	if (travelBtn) {
 		travelBtn.addEventListener('click', (e) => {
@@ -1178,6 +1254,7 @@ export function initCalendarWidget() {
 	}
 	Hooks.on('createSetting', onSettingChange)
 	Hooks.on('updateSetting', onSettingChange)
+	Hooks.on('createChatMessage', onWeatherTableDraw)
 
 	// Reposition on window resize / fullscreen change
 	resizeHandler = foundry.utils.debounce(() => {
