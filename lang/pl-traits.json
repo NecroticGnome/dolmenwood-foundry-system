@@ -54,7 +54,7 @@
 			"Resilience": "Wytrzymałość",
 			"ResilienceDesc": "+4 do Rzutów Obronnych przeciw zarodnikom i truciznom grzybów oraz +2 do wszystkich pozostałych Rzutów Obronnych.",
 			"ResilienceFungal": "Wytrzymałość (zarodniki/trucizny grzybów)",
-			"ResilienceClassDesc": "+2 do Rzutów Obronnych przeciwko zarodnikom grzybów i truciznom (pozostała odporność jest już ujęta w progach rzutów).",
+			"ResilienceClassDesc": "+2 do Rzutów Obronnych przeciwko zarodnikom i truciznom grzybów (pozostała odporność jest już ujęta w progach rzutów).",
 			"SymbioticFlesh": "Symbiotyczne Ciało",
 			"SymbioticFleshDesc": "Na każdym poziomie zyskujesz losową symbiotyczną cechę z tabeli Symbiotycznego Ciała (20 możliwych narośli).",
 			"EnchantedMelody": "Zaczarowana Melodia",
