@@ -455,13 +455,11 @@ Hooks.once('init', function () {
 
 	// Register Handlebars partials. Not awaited: Foundry doesn't wait for init, so anything after an
 	// await here could run after Foundry has set up sheets, and the sheets would never register.
-	for (const partialPath of [
+	foundry.applications.handlebars.loadTemplates([
 		'systems/dolmenwood/templates/shared/item-group.html',
 		'systems/dolmenwood/templates/shared/container-list.html',
 		'systems/dolmenwood/templates/shared/coins-grid.html'
-	]) {
-		fetch(partialPath).then(r => r.text()).then(content => Handlebars.registerPartial(partialPath, content))
-	}
+	])
 
 	CONFIG.Actor.documentClass = DolmenActor
 	CONFIG.Item.documentClass = DolmenItem
