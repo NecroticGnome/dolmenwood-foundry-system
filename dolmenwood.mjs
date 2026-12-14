@@ -168,7 +168,7 @@ Hooks.on('initializeDynamicTokenRingConfig', ringConfig => {
 	}
 })
 
-Hooks.once('init', async function () {
+Hooks.once('init', function () {
 	CONFIG.DOLMENWOOD = DOLMENWOOD
 	CONFIG.DOLMENWOOD.effectFields = EFFECT_FIELDS
 
@@ -453,15 +453,14 @@ Hooks.once('init', async function () {
 		return array.join(separator || ', ')
 	})
 
-	// Register Handlebars partials
-	const partials = [
+	// Register Handlebars partials. Not awaited: Foundry doesn't wait for init, so anything after an
+	// await here could run after Foundry has set up sheets, and the sheets would never register.
+	for (const partialPath of [
 		'systems/dolmenwood/templates/shared/item-group.html',
 		'systems/dolmenwood/templates/shared/container-list.html',
 		'systems/dolmenwood/templates/shared/coins-grid.html'
-	]
-	for (const partialPath of partials) {
-		const partialContent = await fetch(partialPath).then(r => r.text())
-		Handlebars.registerPartial(partialPath, partialContent)
+	]) {
+		fetch(partialPath).then(r => r.text()).then(content => Handlebars.registerPartial(partialPath, content))
 	}
 
 	CONFIG.Actor.documentClass = DolmenActor
