@@ -69,6 +69,16 @@
 	color: var(--dolmen-color-title);
 }
 
+/* headings written in notes and descriptions aren't section titles */
+.sheet.dolmen .window-content :is(.editor-content, prose-mirror) h2 {
+	margin: 0.5em 0 0.25em;
+	padding: 0;
+	width: auto;
+	background: none;
+	color: var(--dolmen-color-h2);
+	font-size: 1rem;
+}
+
 .sheet.dolmen .window-content h3 {
 	color: var(--dolmen-color-h3);
 	font-size: 0.8rem;
@@ -184,6 +194,7 @@ span.proficiency-value {
 	font-size: 1rem;
 	font-weight: bold;
 	width: 2.5rem;
+	text-align: center;
 }
 
 .sheet.dolmen .prosemirror button.toggle,

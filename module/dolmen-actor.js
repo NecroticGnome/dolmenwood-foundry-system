@@ -9,8 +9,8 @@ const ABILITY_KEYS = ['strength', 'intelligence', 'wisdom', 'dexterity', 'consti
 class DolmenActor extends Actor {
 
 	/** @override */
-	static getDefaultArtwork() {
-		const img = 'systems/dolmenwood/assets/token_default.webp'
+	static getDefaultArtwork(actorData) {
+		const img = `systems/dolmenwood/assets/${actorData?.type === 'Party' ? 'party' : 'token'}_default.webp`
 		return { img, texture: { src: img } }
 	}
 
@@ -40,6 +40,18 @@ class DolmenActor extends Actor {
 				'prototypeToken.bar1.attribute': 'hp',
 				'prototypeToken.displayBars': CONST.TOKEN_DISPLAY_MODES.OWNER_HOVER
 			})
+		} else if (data.type === 'Party') {
+			// every player sees the party (the GM may make players owners so they can move its token)
+			this.updateSource({
+				'prototypeToken.actorLink': true,
+				'prototypeToken.displayBars': CONST.TOKEN_DISPLAY_MODES.NONE
+			})
+			if (data.prototypeToken?.disposition === undefined) {
+				this.updateSource({ 'prototypeToken.disposition': CONST.TOKEN_DISPOSITIONS.FRIENDLY })
+			}
+			if (data.ownership?.default === undefined) {
+				this.updateSource({ 'ownership.default': CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER })
+			}
 		}
 	}
 

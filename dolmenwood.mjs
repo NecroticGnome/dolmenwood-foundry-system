@@ -5,12 +5,17 @@ import DolmenSheet from './module/dolmen-sheet.js'
 import DolmenCreatureSheet from './module/dolmen-creature-sheet.js'
 import DolmenHorseSheet from './module/dolmen-horse-sheet.js'
 import DolmenVehicleSheet from './module/dolmen-vehicle-sheet.js'
+import DolmenPartySheet from './module/dolmen-party-sheet.js'
+import { registerPartyGuard } from './module/party/party-guard.js'
+import { registerPartyTour } from './module/party/party-tour.js'
+import { recordDefeatedCreature, partyMigration, registerActivePartyKeeper, registerPartySheetRefresh } from './module/party/party.js'
+import { handlePartySocket } from './module/party/party-transfer.js'
 import DolmenItemSheet from './module/dolmen-item-sheet.js'
 import DolmenKindredSheet from './module/dolmen-kindred-sheet.js'
 import DolmenClassSheet from './module/dolmen-class-sheet.js'
 import DolmenActor from './module/dolmen-actor.js'
 import DolmenItem from './module/dolmen-item.js'
-import { AdventurerDataModel, CreatureDataModel, HorseDataModel, VehicleDataModel, GearDataModel, ContainerDataModel, TreasureDataModel, WeaponDataModel, SpellDataModel, HolySpellDataModel, ArmorDataModel, ForagedDataModel, ConsumableDataModel, GlamourDataModel, RuneDataModel, KindredDataModel, ClassDataModel, EffectDataModel } from './module/data-models.mjs'
+import { AdventurerDataModel, CreatureDataModel, HorseDataModel, VehicleDataModel, PartyDataModel, GearDataModel, ContainerDataModel, TreasureDataModel, WeaponDataModel, SpellDataModel, HolySpellDataModel, ArmorDataModel, ForagedDataModel, ConsumableDataModel, GlamourDataModel, RuneDataModel, KindredDataModel, ClassDataModel, EffectDataModel } from './module/data-models.mjs'
 import { setupDamageContextMenu, autoApplyDamage, handleDamageSocket } from './module/chat-damage.js'
 import { createSaveLinkEnricher, createChanceLinkEnricher, openInlineSaveModifierPanel, rollChance, rollSaveForControlled } from './module/chat-save.js'
 import { createAbilityLinkEnricher, createSkillLinkEnricher, onInlineCheckClick } from './module/chat-checks.js'
@@ -24,7 +29,7 @@ import { DolmenwoodCalendar, buildCalendarConfig } from './module/calendar/calen
 import { getFaSymbol, getRuneUsage } from './module/sheet/data-context.js'
 import { registerCombatSystem, registerCombatSettings } from './module/combat/combat.js'
 import { initDungeonTracker, toggleDungeonTracker, onLightSourcesChanged, onTrackerPausedChanged, onTurnCounterChanged, onRestBaselineChanged } from './module/dungeon-tracker/dungeon-tracker.js'
-import { initPartyViewer, togglePartyViewer, onPartyMembersChanged } from './module/party-viewer/party-viewer.js'
+import { initPartyViewer, togglePartyViewer, onActivePartyChanged } from './module/party-viewer/party-viewer.js'
 import { openCreatureImportDialog, importCreatureStatblock } from './module/creature-importer.js'
 import { runMigrations, fillCreatureTreasure } from './module/migrations.js'
 import { rollCreatureTreasure, rollTreasure, registerTreasureLinks } from './module/sheet/treasure.js'
@@ -333,8 +338,17 @@ Hooks.once('init', async function () {
 		scope: 'world',
 		config: false,
 		type: Array,
-		default: [],
-		onChange: onPartyMembersChanged
+		// read only by the Party sheet migration (module/party/party.js) - the party viewer now reads Party actors
+		default: []
+	})
+
+	// The Party actor the viewer, Add Party and travel use when the world has several (see module/party/party.js)
+	game.settings.register('dolmenwood', 'activeParty', {
+		scope: 'world',
+		config: false,
+		type: String,
+		default: '',
+		onChange: onActivePartyChanged
 	})
 
 	game.settings.register('dolmenwood', 'defeatedCreatures', {
@@ -472,7 +486,8 @@ Hooks.once('init', async function () {
 		Adventurer: AdventurerDataModel,
 		Creature: CreatureDataModel,
 		Horse: HorseDataModel,
-		Vehicle: VehicleDataModel
+		Vehicle: VehicleDataModel,
+		Party: PartyDataModel
 	}
 	CONFIG.Item.dataModels = {
 		Item: GearDataModel,
@@ -664,6 +679,10 @@ Hooks.once('init', async function () {
 
 	registerClassDataSetting()
 	registerItemPilesIntegration()
+	registerPartyGuard()
+	registerActivePartyKeeper()
+	registerPartySheetRefresh()
+	CONFIG.DOLMENWOOD.migrations.push(partyMigration)
 
 	// The version each package's data is at in this world, and the migration ids it has run (see module/migrations.js)
 	game.settings.register('dolmenwood', 'dataVersions', {
@@ -841,6 +860,11 @@ Hooks.once('init', async function () {
 		label: 'DOLMEN.VehicleSheetTitle',
 		makeDefault: true
 	})
+	Actors.registerSheet('dolmen', DolmenPartySheet, {
+		types: ['Party'],
+		label: 'DOLMEN.PartySheetTitle',
+		makeDefault: true
+	})
 
 	Items.registerSheet('dolmen', DolmenItemSheet, {
 		types: ['Item', 'Treasure', 'Weapon', 'Armor', 'Foraged', 'Consumable', 'Container', 'Spell', 'HolySpell', 'Glamour', 'Rune'],
@@ -1014,6 +1038,7 @@ Hooks.once('ready', async function () {
 	initCalendarWidget()
 	initDungeonTracker()
 	initPartyViewer()
+	registerPartyTour()
 
 	// Set turn marker to system image
 	if (game.user.isGM) {
@@ -1029,6 +1054,7 @@ Hooks.once('ready', async function () {
 	// Socket listeners for player operations that require GM permission
 	game.socket.on('system.dolmenwood', handleCalendarSocket)
 	game.socket.on('system.dolmenwood', handleDamageSocket)
+	game.socket.on('system.dolmenwood', handlePartySocket)
 
 	// Initialize rune refresh day tracking
 	const initCal = worldTimeToCalendar(game.time.worldTime)
@@ -1185,28 +1211,6 @@ Hooks.on('preCreateToken', (tokenDoc) => {
 	}})
 })
 
-// Track defeated creatures for XP distribution.
-function recordDefeatedCreature(actor) {
-	if (!actor) return
-	const list = game.settings.get('dolmenwood', 'defeatedCreatures').slice()
-	const existing = list.find(e => e.name === actor.name)
-	if (existing) {
-		existing.qty += 1
-	} else {
-		list.push({
-			name: actor.name,
-			xp: actor.system.xpAward || 0,
-			img: actor.img,
-			qty: 1
-		})
-	}
-	game.settings.set('dolmenwood', 'defeatedCreatures', list)
-	ui.notifications.info(game.i18n.format('DOLMEN.PartyViewer.XPCreatureRecorded', {
-		name: actor.name,
-		xp: actor.system.xpAward || 0
-	}))
-}
-
 function actorHasDefeatedStatus(actor) {
 	const defeatedId = CONFIG.specialStatusEffects?.DEFEATED ?? 'dead'
 	return actor?.statuses?.has(defeatedId) ?? false
@@ -1239,7 +1243,8 @@ Hooks.on('preUpdateToken', (tokenDoc, changes) => {
 // 'dead' status on the actor. Skip if HP is already 0 — the HP-path hook
 // already recorded the kill (or chose not to).
 Hooks.on('createActiveEffect', (effect) => {
-	if (!game.user.isGM) return
+	// only the active GM records the kill
+	if (game.user !== game.users.activeGM) return
 	if (!game.settings.get('dolmenwood', 'automatedKillLog')) return
 	const defeatedId = CONFIG.specialStatusEffects?.DEFEATED ?? 'dead'
 	if (!effect.statuses?.has(defeatedId)) return

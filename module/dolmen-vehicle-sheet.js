@@ -4,11 +4,12 @@ import { buildChoices, CHOICE_KEYS } from './utils/choices.js'
 import { prepareItemData, groupItemsByType, calcItemWeight } from './sheet/data-context.js'
 import { setupAdjustableInputListeners } from './sheet/listeners.js'
 import { onOpenItem, onDeleteItem, onIncreaseQty, onDecreaseQty, onToggleContainer, onDropItemSimple } from './sheet/inventory-actions.js'
+import { TypedAmountsMixin } from './sheet/typed-amounts.js'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
 const { ActorSheetV2 } = foundry.applications.sheets
 
-class DolmenVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+class DolmenVehicleSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorSheetV2)) {
 	static DEFAULT_OPTIONS = {
 		classes: ['dolmen', 'sheet', 'creature', 'vehicle'],
 		tag: 'form',

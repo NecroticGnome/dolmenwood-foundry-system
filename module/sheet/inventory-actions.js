@@ -6,6 +6,7 @@
  */
 import { takeFromItemPile } from '../item-piles.js'
 import { promptItemQuantity } from './quantity-dialog.js'
+import { requestPartyItemMove } from '../party/party-transfer.js'
 
 export function onOpenItem(_event, target) {
 	const itemId = target.dataset.itemId ?? target.closest('[data-item-id]')?.dataset.itemId
@@ -119,41 +120,36 @@ export function onRemoveFromContainer(_event, target) {
 }
 
 // gear: carried things that move between actors (spells, kindreds, classes and the like are copied)
-const GEAR_TYPES = ['Item', 'Weapon', 'Armor', 'Treasure', 'Foraged', 'Consumable', 'Container']
+export const GEAR_TYPES = ['Item', 'Weapon', 'Armor', 'Treasure', 'Foraged', 'Consumable', 'Container']
 
 /**
- * Gear dragged from another actor the user owns moves instead of being copied: it asks how many
- * of a stack, then takes them off the other actor. A whole container brings its contents.
- * @param {Actor} actor - The actor receiving the item
- * @param {Item} item - The dropped item
- * @param {object} [placement] - Where it goes on the sheet
+ * Move some of a stack from one actor to another: create it on the target, then take it off the
+ * source. A whole container brings its contents. No prompts or permission checks.
+ * @param {Actor} source - The actor the item is on
+ * @param {Actor} target - The actor receiving it
+ * @param {Item} item - The item
+ * @param {object} placement
+ * @param {number} placement.quantity - How many to move (1 to the stack's quantity)
  * @param {boolean} [placement.equipped] - Whether it is carried equipped
  * @param {string} [placement.containerId] - The container it goes into
- * @returns {Promise<boolean>} Whether the drop was a move (and is handled here)
+ * @returns {Promise<Item|null>} The item created on the target
  */
-export async function moveFromOtherActor(actor, item, { equipped = false, containerId = '' } = {}) {
-	const source = item?.parent
-	if (!(source instanceof Actor) || source.uuid === actor.uuid || !source.isOwner) return false
-	if (!GEAR_TYPES.includes(item.type)) return false
-
+export async function transferItem(source, target, item, { quantity, equipped = false, containerId = '' }) {
 	const available = item.system.quantity || 1
-	const quantity = available > 1 ? await promptItemQuantity(item, available) : 1
-	if (!quantity) return true
-
 	const isContainer = item.type === 'Container'
 	const itemData = item.toObject()
 	delete itemData._id
 	itemData.system.quantity = quantity
 	itemData.system.containerId = isContainer ? '' : containerId
 	itemData.system.equipped = containerId && !isContainer ? false : equipped
-	const [moved] = await actor.createEmbeddedDocuments('Item', [itemData])
-	if (!moved) return true
+	const [moved] = await target.createEmbeddedDocuments('Item', [itemData])
+	if (!moved) return null
 
 	const whole = quantity >= available
 	if (isContainer && whole) {
 		const contents = source.items.filter(i => i.system.containerId === item.id)
 		if (contents.length) {
-			await actor.createEmbeddedDocuments('Item', contents.map(content => {
+			await target.createEmbeddedDocuments('Item', contents.map(content => {
 				const data = content.toObject()
 				delete data._id
 				data.system.containerId = moved.id
@@ -165,6 +161,36 @@ export async function moveFromOtherActor(actor, item, { equipped = false, contai
 	}
 	if (whole) await item.delete()
 	else await item.update({ 'system.quantity': available - quantity })
+	return moved
+}
+
+/**
+ * Gear dragged from another actor the user owns moves instead of being copied: it asks how many
+ * of a stack, then takes them off the other actor. A whole container brings its contents.
+ * Gear going into or out of a party is moved by the GM (see module/party/party-transfer.js).
+ * @param {Actor} actor - The actor receiving the item
+ * @param {Item} item - The dropped item
+ * @param {object} [placement] - Where it goes on the sheet
+ * @param {boolean} [placement.equipped] - Whether it is carried equipped
+ * @param {string} [placement.containerId] - The container it goes into
+ * @returns {Promise<boolean>} Whether the drop was a move (and is handled here)
+ */
+export async function moveFromOtherActor(actor, item, { equipped = false, containerId = '' } = {}) {
+	const source = item?.parent
+	if (!(source instanceof Actor) || source.uuid === actor.uuid) return false
+	if (source.type === 'Party' || actor.type === 'Party') {
+		const party = source.type === 'Party' ? source : actor
+		const other = source.type === 'Party' ? actor : source
+		await requestPartyItemMove({ party, other, item, direction: party === source ? 'take' : 'deposit', placement: { equipped, containerId } })
+		return true
+	}
+	if (!source.isOwner) return false
+	if (!GEAR_TYPES.includes(item.type)) return false
+
+	const available = item.system.quantity || 1
+	const quantity = available > 1 ? await promptItemQuantity(item, available) : 1
+	if (!quantity) return true
+	await transferItem(source, actor, item, { quantity, equipped, containerId })
 	return true
 }
 

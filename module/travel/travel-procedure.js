@@ -2,6 +2,7 @@
 
 import { TERRAIN_CHANCE, TRAVEL_SPEEDS, losingDirectionChance, inSix, encounterDistance, travelPoints, partyTravelPoints } from './travel-rules.js'
 import { findRollTable } from '../utils/roll-tables.js'
+import { getActiveParty, memberActors } from '../party/party.js'
 
 const { DialogV2 } = foundry.applications.api
 const { escapeHTML } = foundry.utils
@@ -14,29 +15,23 @@ const UNSEASON_ENCOUNTER_CHANCE = { chame: 2, vague: 2 }
 
 const t = (key, data) => data ? game.i18n.format(`DOLMEN.Travel.${key}`, data) : game.i18n.localize(`DOLMEN.Travel.${key}`)
 
-/** The party viewer's members' actors. */
-function partyActors() {
-	const entries = game.settings.get('dolmenwood', 'partyMembers') ?? []
-	return entries.map(({ sceneId, tokenId }) => game.scenes.get(sceneId)?.tokens.get(tokenId)?.actor).filter(Boolean)
-}
-
 /**
- * Whether a party member (from the party viewer) has the hunter class.
+ * Whether a member of the active party has the hunter class.
  * @returns {boolean}
  */
 function partyHasHunter() {
-	return partyActors().some(actor => {
+	return memberActors(getActiveParty()).some(actor => {
 		const classItem = actor.items.find(i => i.type === 'Class')
 		return (classItem?.system?.classId || actor.system?.class) === 'hunter'
 	})
 }
 
 /**
- * The party viewer's normal Travel Points per day: its slowest member's, as on their sheet.
+ * The active party's normal Travel Points per day: its slowest member's, as on their sheet.
  * @returns {number|null} null with no party members
  */
-function partyViewerTravelPoints() {
-	return partyTravelPoints(partyActors().map(actor => {
+function activePartyTravelPoints() {
+	return partyTravelPoints(memberActors(getActiveParty()).map(actor => {
 		const final = actor.system.final
 		return final?.movement?.overland ?? Math.floor((final?.speed ?? actor.system.speed) / 5)
 	}))
@@ -147,7 +142,7 @@ async function encounterCheck(title, chance, poorVisibility, unseason) {
  * @param {boolean} [options.guide] - A hired guide's Wayfinding
  * @param {boolean} [options.camp] - Also roll the nighttime Random Encounter
  * @param {boolean} [options.fire] - A campfire at night (the module's Encounter Type: Fire / No Fire)
- * @param {number} [options.travelPoints] - Normal Travel Points per day (default: the party viewer's
+ * @param {number} [options.travelPoints] - Normal Travel Points per day (default: the active party's
  *   slowest member, else 8 for Speed 40)
  * @param {boolean} [options.forcedMarch] - 50% more Travel Points
  * @param {boolean} [options.impeded] - 2 fewer Travel Points; defaults to today's weather
@@ -167,7 +162,7 @@ export async function rollTravelProcedure(options = {}) {
 		guide: false,
 		camp: false,
 		fire: false,
-		travelPoints: partyViewerTravelPoints() ?? TRAVEL_SPEEDS[0] / 5,
+		travelPoints: activePartyTravelPoints() ?? TRAVEL_SPEEDS[0] / 5,
 		forcedMarch: false,
 		impeded: weatherHas('I'),
 		...options
@@ -279,12 +274,12 @@ export async function rollTravelProcedure(options = {}) {
 /**
  * Ask the Referee for today's travel conditions, then run the Travel Procedure.
  * Remembers the last answers, except for weather, the party's hunter and the selected hex's
- * chance, which are read fresh. The party's Speed is read from the party viewer.
+ * chance, which are read fresh. The party's Speed is read from the active party.
  */
 export async function openTravelProcedureDialog() {
 	if (!game.user.isGM) return
 	const last = game.settings.get('dolmenwood', 'travelProcedureLast') ?? {}
-	const partyPoints = partyViewerTravelPoints()
+	const partyPoints = activePartyTravelPoints()
 	const lastSpeed = last.speed === 'party' && partyPoints === null ? undefined : last.speed
 	const v = {
 		speed: lastSpeed ?? (partyPoints === null ? String(TRAVEL_SPEEDS[0]) : 'party'),

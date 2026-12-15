@@ -27,7 +27,7 @@ See [how to use this system](how-to-use-this-system.md) for a guide to the sheet
 - Attack and damage rolls, with saves and damage applied from chat.
 - A dungeon tracker for turns, rests and light sources, with wandering encounter checks.
 - A calendar with Dolmenwood's months, unseasons and weather.
-- A party viewer to see the whole company at a glance.
+- Party actors with a shared stash, coin and XP sharing, and a party viewer to see the whole company at a glance.
 - A dozen colour themes inspired by the books, plus a high-contrast theme, which can also recolour Foundry's own interface.
 
 **Free content**
