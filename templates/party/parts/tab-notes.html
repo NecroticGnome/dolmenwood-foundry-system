@@ -1,0 +1,12 @@
+<section class="tab-content tab-notes {{tab.cssClass}}" data-group="primary" data-tab="notes">
+	<section class="notes boxed-section">
+		<h2><i class="fas fa-book-open"></i> {{localize "DOLMEN.Party.Notes"}}</h2>
+		<div class="editor-container">
+			{{#if notesEditable}}
+			<prose-mirror name="system.description" button="true" editable="true" toggled="true" collaborate="true" data-document-uuid="{{actor.uuid}}" value="{{system.description}}">{{{enrichedDescription}}}</prose-mirror>
+			{{else}}
+			<div class="editor-content">{{{enrichedDescription}}}</div>
+			{{/if}}
+		</div>
+	</section>
+</section>

@@ -1,0 +1,40 @@
+<header class="party-header">
+	<img src="{{actor.img}}" alt="{{actor.name}}" class="party-header-portrait"{{#if isGM}} data-action="editImage" data-edit="img" data-tooltip="DOLMEN.Party.EditImage"{{/if}}>
+	<div class="party-header-main">
+		{{#if isGM}}
+		<input type="text" name="name" value="{{actor.name}}" class="party-header-name">
+		{{else}}
+		<h1 class="party-header-name">{{actor.name}}</h1>
+		{{/if}}
+		<div class="party-header-status">
+			{{#if showActive}}
+			{{#if isActive}}
+			<span class="party-active-badge" data-tooltip="DOLMEN.Party.ActiveHint"><i class="fa-solid fa-star"></i> {{localize "DOLMEN.Party.Active"}}</span>
+			{{else if isGM}}
+			<button type="button" class="party-btn" data-action="makeActive" data-tooltip="DOLMEN.Party.ActiveHint"><i class="fa-solid fa-star"></i> {{localize "DOLMEN.Party.MakeActive"}}</button>
+			{{/if}}
+			{{/if}}
+			{{#if isGM}}
+			<label class="party-may-take" data-tooltip="DOLMEN.Party.PlayersMayTakeHint">
+				<input type="checkbox" name="system.playersMayTake" aria-label="{{localize 'DOLMEN.Party.PlayersMayTakeHint'}}" {{checked system.playersMayTake}}>
+				<i class="fa-solid {{#if system.playersMayTake}}fa-lock-open{{else}}fa-lock{{/if}}"></i>
+			</label>
+			{{/if}}
+		</div>
+	</div>
+	<div class="party-xp-pool" data-tooltip="DOLMEN.Party.XPPoolHint">
+		<label>{{localize "DOLMEN.Party.XPPool"}}</label>
+		<input type="text" name="system.xpPool" value="{{system.xpPool}}" autocomplete="off" {{#unless isGM}}disabled{{/unless}}>
+	</div>
+	<div class="party-header-actions">
+		{{#if isGM}}
+		<button type="button" class="party-btn" data-action="divideXP" data-tooltip="DOLMEN.Party.DivideXPHint"><i class="fa-solid fa-star"></i> {{localize "DOLMEN.PartyViewer.DivideXP"}}</button>
+		<button type="button" class="party-btn" data-action="divideCoins" data-tooltip="DOLMEN.Party.DivideCoinsHint"><i class="fa-solid fa-coins"></i> {{localize "DOLMEN.PartyViewer.DivideCoins"}}</button>
+		<button type="button" class="party-btn" data-action="addTreasureXP" data-tooltip="DOLMEN.Party.TreasureExplain"><i class="fa-solid fa-gem"></i> {{localize "DOLMEN.Party.AddTreasureXP"}}</button>
+		{{/if}}
+		{{#if mayTake}}
+		<button type="button" class="party-btn" data-action="takeCoins" data-tooltip="DOLMEN.Party.TakeCoinsHint"><i class="fa-solid fa-hand-holding"></i> {{localize "DOLMEN.Party.TakeCoins"}}</button>
+		{{/if}}
+		<button type="button" class="party-btn" data-action="giveCoins" data-tooltip="DOLMEN.Party.GiveCoinsHint"><i class="fa-solid fa-box-open"></i> {{localize "DOLMEN.Party.GiveCoins"}}</button>
+	</div>
+</header>

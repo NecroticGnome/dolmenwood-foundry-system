@@ -33,6 +33,7 @@ import { onOpenItem, onIncreaseQty, onDecreaseQty, onToggleContainer, createDele
 import { getEffectTargetLabel, getEffectListData } from './effect-fields.js'
 import { createChatMessage } from './sheet/chat-helpers.js'
 import { takeFromItemPile } from './item-piles.js'
+import { TypedAmountsMixin } from './sheet/typed-amounts.js'
 
 const TextEditor = foundry.applications.ux.TextEditor.implementation
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api
@@ -112,7 +113,7 @@ async function cleanupSpellSlots(actor, item) {
 	}
 }
 
-class DolmenSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorSheetV2)) {
 	constructor(options = {}) {
 		super(options)
 		this._updatingKindredClass = false
