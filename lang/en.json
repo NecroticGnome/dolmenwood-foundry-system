@@ -1133,6 +1133,8 @@
 			"ThemeHighContrast": "High Contrast",
 			"CustomSkills": "Custom Skills",
 			"CustomSkillsHint": "Comma-separated list of custom skill names available for all adventurers (e.g. Herbalism, Cooking, Diplomacy).",
+			"RefereeOnlyChecks": "Referee-Only Checks",
+			"RefereeOnlyChecksHint": "Force Listen, Search and Detect Magic Checks to be \"Blind Rolls\" so players don't see the results (as per the rules). When off, the roll follows the player's chat roll mode.",
 			"AutoRollCharacter": "Auto Roll Abilities and Details",
 			"AutoRollCharacterHint": "Roll a new character's ability scores as soon as it is created, and its details (age, height, background, appearance…) when its kindred is chosen. When off, each is rolled or entered on the sheet.",
 			"RandomizeCreatureHP": "Randomize Creature HP",

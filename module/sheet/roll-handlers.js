@@ -384,6 +384,9 @@ export function onSkillRoll(sheet, skillKey, targetOverride, event, customName) 
 	})
 }
 
+/** Checks the rules have the Referee roll, so players can't tell a failure from nothing to find. */
+const REFEREE_ONLY_SKILLS = ['listen', 'search', 'detectMagic']
+
 /**
  * Perform a skill check roll. Success if d6 >= skill target.
  * @param {Actor} actor - The rolling adventurer
@@ -409,8 +412,11 @@ export async function performSkillCheck(actor, skillKey, targetOverride = null, 
 
 	const skillName = customName || game.i18n.localize(`DOLMEN.Skills.${skillKey}`)
 
+	const blind = REFEREE_ONLY_SKILLS.includes(skillKey) && game.settings.get('dolmenwood', 'refereeOnlyChecks')
+
 	const roll = new Roll(`1d6${signedTerm(rollModifier)}`)
-	await roll.evaluate()
+	// Manual dice entry would show the player the result
+	await roll.evaluate({ allowInteractive: !blind })
 
 	const { isSuccess, naturalNote } = resolveD6Check(roll.dice[0].results[0].result, roll.total, skillTarget)
 
@@ -454,7 +460,7 @@ export async function performSkillCheck(actor, skillKey, targetOverride = null, 
 		rolls: [roll],
 		sound: CONFIG.sounds.dice,
 		style: CONST.CHAT_MESSAGE_STYLES.OTHER
-	})
+	}, { blind })
 }
 
 /* -------------------------------------------- */
