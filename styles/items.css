@@ -371,6 +371,11 @@
 	margin-top: 0.25rem;
 }
 
+/* Foundry's editor fills its box with an absolutely placed text area, so it needs a set height while open */
+.sheet.dolmen .effects-summary.active {
+	height: 12rem;
+}
+
 /* -------------------------------------------- */
 /*  Description Tab                             */
 /* -------------------------------------------- */
