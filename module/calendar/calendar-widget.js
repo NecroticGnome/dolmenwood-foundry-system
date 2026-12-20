@@ -600,11 +600,11 @@ function buildPickerContent(year, monthKey, selectedDay, { noteDays, readOnly } 
 
 	return `
 		<div class="calendar-picker-nav">
-			<button type="button" data-calendar-nav="prev-year" data-tooltip="Previous year" aria-label="Previous year">\u00AB</button>
-			<button type="button" data-calendar-nav="prev-month" data-tooltip="Previous month" aria-label="Previous month">\u2039</button>
+			<button type="button" data-calendar-nav="prev-year" data-tooltip="DOLMEN.Calendar.PreviousYear" aria-label="${game.i18n.localize('DOLMEN.Calendar.PreviousYear')}">\u00AB</button>
+			<button type="button" data-calendar-nav="prev-month" data-tooltip="DOLMEN.Calendar.PreviousMonth" aria-label="${game.i18n.localize('DOLMEN.Calendar.PreviousMonth')}">\u2039</button>
 			<div class="calendar-picker-title">${monthName}, ${yearLabel} ${yearHtml}</div>
-			<button type="button" data-calendar-nav="next-month" data-tooltip="Next month" aria-label="Next month">\u203A</button>
-			<button type="button" data-calendar-nav="next-year" data-tooltip="Next year" aria-label="Next year">\u00BB</button>
+			<button type="button" data-calendar-nav="next-month" data-tooltip="DOLMEN.Calendar.NextMonth" aria-label="${game.i18n.localize('DOLMEN.Calendar.NextMonth')}">\u203A</button>
+			<button type="button" data-calendar-nav="next-year" data-tooltip="DOLMEN.Calendar.NextYear" aria-label="${game.i18n.localize('DOLMEN.Calendar.NextYear')}">\u00BB</button>
 		</div>
 		<table class="calendar-picker-grid">
 			<thead><tr>${headers}</tr></thead>

@@ -1409,6 +1409,10 @@
 				"autumn": "Autumn"
 			},
 			"SetDateTitle": "Set Date",
+			"PreviousYear": "Previous year",
+			"PreviousMonth": "Previous month",
+			"NextMonth": "Next month",
+			"NextYear": "Next year",
 			"SetTimeTitle": "Set Time",
 			"SetTimeConfirm": "Set",
 			"Advance10Min": "Advance 10 minutes",
