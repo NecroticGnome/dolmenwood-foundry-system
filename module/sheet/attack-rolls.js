@@ -13,6 +13,7 @@ import { getWeaponTypesForGroup, WEAPON_PROF_GROUPS } from '../utils/choices.js'
 import { createAttackMacro } from '../attack-macros.js'
 import { resolveD20Roll, withNaturalNote } from '../utils/natural-rolls.js'
 import { consumeAmmo } from './ammunition.js'
+import { sendItemToChat } from './item-spells.js'
 
 /* -------------------------------------------- */
 /*  Weapon Helpers                              */
@@ -1353,36 +1354,41 @@ export function onWeaponInventoryAttack(sheet, event) {
 	const isMissile = qualities.includes('missile')
 	const proficient = isWeaponProficient(sheet, weapon)
 
-	if (isMelee && isMissile) {
-		// Dual-quality weapon: let user pick melee or missile
-		const html = `
-			<div class="weapon-menu-item" data-attack-quality="melee">
-				<i class="fas fa-swords"></i>
-				<span class="weapon-name">${game.i18n.localize('DOLMEN.Item.Quality.melee')}</span>
-			</div>
-			<div class="weapon-menu-item" data-attack-quality="missile">
-				<i class="fas fa-bow-arrow"></i>
-				<span class="weapon-name">${game.i18n.localize('DOLMEN.Item.Quality.missile')}</span>
-			</div>
-		`
+	if (isMelee && !isMissile) {
+		openMeleeAttackTypeForWeapon(sheet, weapon, proficient, position)
+	} else {
+		// pick melee or missile, or send the weapon to chat
+		const quality = (key, icon) => `
+			<div class="weapon-menu-item" data-attack-quality="${key}">
+				<i class="fas ${icon}"></i>
+				<span class="weapon-name">${game.i18n.localize(`DOLMEN.Item.Quality.${key}`)}</span>
+			</div>`
+		const html = (isMelee ? quality('melee', 'fa-swords') : '') + (isMissile ? quality('missile', 'fa-bow-arrow') : '') + sendToChatEntry()
 		createContextMenu(sheet, {
 			html,
 			position,
 			onItemClick: (item, menu) => {
 				const quality = item.dataset.attackQuality
 				menu.remove()
-				if (quality === 'melee') {
+				if (!quality) {
+					sendItemToChat(sheet.actor, weapon)
+				} else if (quality === 'melee') {
 					setTimeout(() => openMeleeAttackTypeForWeapon(sheet, weapon, proficient, position), 0)
 				} else {
 					setTimeout(() => openMissileRangeMenu(sheet, [weapon], position), 0)
 				}
 			}
 		})
-	} else if (isMelee) {
-		openMeleeAttackTypeForWeapon(sheet, weapon, proficient, position)
-	} else if (isMissile) {
-		openMissileRangeMenu(sheet, [weapon], position)
 	}
+}
+
+/** The Send to Chat entry of an inventory weapon's menu. */
+function sendToChatEntry() {
+	return `
+		<div class="weapon-menu-item" data-send-to-chat="true">
+			<i class="fas fa-comment"></i>
+			<span class="weapon-name">${game.i18n.localize('DOLMEN.Inventory.SendToChat')}</span>
+		</div>`
 }
 
 /**
@@ -1403,7 +1409,7 @@ function openMeleeAttackTypeForWeapon(sheet, weapon, proficient, position) {
 			<i class="fas ${t.icon}"></i>
 			<span class="weapon-name">${game.i18n.localize(t.nameKey)}</span>
 		</div>
-	`).join('')
+	`).join('') + sendToChatEntry()
 
 	createContextMenu(sheet, {
 		html,
@@ -1411,6 +1417,7 @@ function openMeleeAttackTypeForWeapon(sheet, weapon, proficient, position) {
 		onItemClick: (item, menu) => {
 			const attackMode = item.dataset.attackMode
 			menu.remove()
+			if (!attackMode) return sendItemToChat(sheet.actor, weapon)
 			setTimeout(() => openModifierPanel(sheet, weapon, attackMode, position, proficient), 0)
 		}
 	})

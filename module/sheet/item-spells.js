@@ -121,6 +121,47 @@ async function removeEmptyItem(item) {
 }
 
 /**
+ * Use an item: post its effects to chat, using a charge if it has charges. Without charges nothing
+ * else changes, as an item is only ever removed by Remove When Empty.
+ * @param {Actor} actor
+ * @param {Item} item
+ */
+export async function useItem(actor, item) {
+	const max = item.system.charges?.max || 0
+	const used = item.system.charges?.value || 0
+	if (max && used >= max) {
+		ui.notifications.warn(game.i18n.format('DOLMEN.Magic.Items.NoCharges', { item: item.name }))
+		return
+	}
+	if (max) await spendCharge(item)
+	await sendItemToChat(actor, item, max ? `<span class="trait-chat-usage">${max - used - 1}/${max} ${game.i18n.localize('DOLMEN.Traits.Remaining')}</span>` : '')
+}
+
+/**
+ * Post an item's name and effects (or its notes) to chat.
+ * @param {Actor} actor
+ * @param {Item} item
+ * @param {string} [usageInfo] - HTML added after the effects
+ */
+export async function sendItemToChat(actor, item, usageInfo = '') {
+	const desc = item.system.effects || stripSecrets(item.system.notes) || ''
+	const descHtml = desc ? `<div class="trait-chat-desc">${desc}</div>` : ''
+	const content = `
+		<div class="dolmen trait-roll">
+			<div class="trait-header">
+				<h3>${item.name}</h3>
+			</div>
+			${descHtml}
+			${usageInfo}
+		</div>`
+	await createChatMessage({
+		speaker: ChatMessage.getSpeaker({ actor }),
+		content,
+		style: CONST.CHAT_MESSAGE_STYLES.OTHER
+	})
+}
+
+/**
  * Use one of an item's charges. The last charge empties only one of a stack.
  * @param {Item} item - An item with charges left
  */

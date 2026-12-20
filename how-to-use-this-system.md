@@ -70,6 +70,7 @@ Most of the Referee's tools are on the **Dolmenwood toolbar** in the scene contr
 
 - Everything a character carries is on the *Inventory* tab with coins tracked in their own section. Type a new amount of coins, or a relative change such as `+40` or `-50`.
 - Items are either equipped or stowed. Use the icon on an item's row to move it between the two.
+- Right-click an item to send it to chat, or to use it if it's a consumable or has charges.
 - The *Encumbrance Method* setting chooses how load is counted:
   - *Weight (Full)*: every item and coin counts.
   - *Weight (Treasure)*: only treasure counts, once it passes the *Significant Load* percentage.
@@ -88,7 +89,7 @@ Most of the Referee's tools are on the **Dolmenwood toolbar** in the scene contr
 - Holy spells granted at a shrine can be marked as a shrine spell, which needs no slot.
 - Runes track their uses (once a day, once a week, and so on). Using a weekly or yearly rune adds a calendar note for the day it refreshes.
 - Wands, rods, staves and scrolls: drag spells onto an item (any but foraged items and containers) to add the ability to cast from the *Items* tab of *Magic*. Items can have charges and optionally *Remove When Empty* will delete the item once it runs out of charges.
-  - *Charges*: each casting uses one. Without charges, an item's spells can be cast any number of times. A consumable, such as a scroll, gets one charge for each spell dropped on it.
+  - *Charges*: each casting uses one. Without charges, an item's spells can be cast any number of times. A consumable, such as a scroll, gets one charge for each spell dropped on it. Items without spells can have charges too, used from the *Inventory*.
   - *Rank* is how powerful the spell is. A spell-caster of any Level can cast any Rank from an item, and it uses no spell slot.
   - *Caster Level* is the Level the spells are cast at, or the caster's own if higher. It matters for spells whose range, duration or effect depends on Level. Wands and scrolls are usually 6, and rods and staves 8. Leave it at 0 to always use the caster's own.
   - The *Magic Items* tour shows how to make and use them: open *Tour Management* from the *Game Settings* tab of the sidebar.

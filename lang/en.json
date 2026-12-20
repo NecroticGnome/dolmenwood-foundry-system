@@ -851,6 +851,7 @@
 			"CapacityCoins": "Capacity (Coins)",
 			"InfiniteCapacity": "Infinite Capacity",
 			"IgnoreEncumbrance": "Do Not Affect Encumbrance",
+			"Charges": "Charges",
 			"HasCharges": "Has Charges",
 			"HasChargesHint": "The item has a limited number of uses. Turning this off will clear any current charge values.",
 			"RemoveWhenEmpty": "Remove When Empty",
@@ -863,6 +864,8 @@
 		"Inventory": {
 			"ColDamage": "Damage",
 			"ColCharges": "Charges",
+			"Use": "Use",
+			"SendToChat": "Send to Chat",
 			"ColWeight": "Weight",
 			"ColValue": "Value (gp). A tick means the treasure has already been awarded as XP.",
 			"ColEffects": "Effects",

@@ -512,9 +512,12 @@
 	color: var(--dolmen-color-text-muted);
 }
 
+/* sized to their labels, so Remove When Empty fits on one line */
 .sheet.dolmen.item .charge-options {
-	grid-template-columns: repeat(2, 1fr);
-	margin-bottom: 0.5rem;
+	grid-template-columns: repeat(3, auto);
+	justify-content: start;
+	column-gap: 1.5rem;
+	white-space: nowrap;
 }
 
 .sheet.dolmen .item-spells .spell-list {

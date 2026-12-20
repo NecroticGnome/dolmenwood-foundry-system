@@ -1,3 +1,19 @@
+{{#*inline "itemCharges"}}
+<div class="form-row">
+	{{#if system.charges.max}}
+	<div class="form-field" style="flex: 1;" data-tooltip="DOLMEN.Item.ChargesMaxHint">
+		<label>{{localize "DOLMEN.Item.ChargesMax"}}</label>
+		<input type="number" name="system.charges.max" value="{{system.charges.max}}" min="0" max="99" step="1">
+	</div>
+	<div class="form-field" style="flex: 1;" data-tooltip="DOLMEN.Item.ChargesLeftHint">
+		<label>{{localize "DOLMEN.Item.ChargesLeft"}}</label>
+		<input type="number" class="charges-left" value="{{chargesLeft}}" min="0" max="{{system.charges.max}}" step="1">
+	</div>
+	{{/if}}
+	{{> @partial-block}}
+	<div class="form-field" style="flex: 1;"></div>
+</div>
+{{/inline}}
 <section class="tab-content item-body {{tab.cssClass}}" data-group="primary" data-tab="body">
 	<!-- Header: Details + Portrait -->
 	<div class="two-columns header">
@@ -159,11 +175,21 @@
 		</div>
 		{{/if}}
 		{{#if canHoldSpells}}
-		<div class="qualities-grid">
+		<div class="qualities-grid charge-options">
 			<label class="quality-option" data-tooltip="DOLMEN.Magic.Items.CastsSpellsHint">
 				<input type="checkbox" name="system.castsSpells" {{checked showSpells}} {{#if spellsLocked}}disabled{{/if}}>
 				<span>{{localize "DOLMEN.Magic.Items.CastsSpells"}}</span>
 			</label>
+			<label class="quality-option" data-tooltip="DOLMEN.Item.HasChargesHint">
+				<input type="checkbox" class="has-charges" {{#if system.charges.max}}checked{{/if}}>
+				<span>{{localize "DOLMEN.Item.HasCharges"}}</span>
+			</label>
+			{{#if system.charges.max}}
+			<label class="quality-option" data-tooltip="DOLMEN.Item.RemoveWhenEmptyHint">
+				<input type="checkbox" name="system.removeWhenEmpty" {{checked system.removeWhenEmpty}}>
+				<span>{{localize "DOLMEN.Item.RemoveWhenEmpty"}}</span>
+			</label>
+			{{/if}}
 		</div>
 		{{/if}}
 	</section>
@@ -339,37 +365,19 @@
 			<div class="spell-list-empty"><span>{{localize "DOLMEN.Magic.Items.DropSpells"}}</span></div>
 			{{/each}}
 		</div>
-		<div class="qualities-grid charge-options">
-			<label class="quality-option" data-tooltip="DOLMEN.Item.HasChargesHint">
-				<input type="checkbox" class="has-charges" {{#if system.charges.max}}checked{{/if}}>
-				<span>{{localize "DOLMEN.Item.HasCharges"}}</span>
-			</label>
-			{{#if system.charges.max}}
-			<label class="quality-option" data-tooltip="DOLMEN.Item.RemoveWhenEmptyHint">
-				<input type="checkbox" name="system.removeWhenEmpty" {{checked system.removeWhenEmpty}}>
-				<span>{{localize "DOLMEN.Item.RemoveWhenEmpty"}}</span>
-			</label>
-			{{/if}}
-		</div>
-		<div class="form-row">
-			{{#if system.charges.max}}
-			<div class="form-field" style="flex: 1;" data-tooltip="DOLMEN.Item.ChargesMaxHint">
-				<label>{{localize "DOLMEN.Item.ChargesMax"}}</label>
-				<input type="number" name="system.charges.max" value="{{system.charges.max}}" min="0" max="99" step="1">
-			</div>
-			<div class="form-field" style="flex: 1;" data-tooltip="DOLMEN.Item.ChargesLeftHint">
-				<label>{{localize "DOLMEN.Item.ChargesLeft"}}</label>
-				<input type="number" class="charges-left" value="{{chargesLeft}}" min="0" max="{{system.charges.max}}" step="1">
-			</div>
-			{{/if}}
+		{{#> itemCharges}}
 			{{#if system.spells.length}}
 			<div class="form-field" style="flex: 1;" data-tooltip="DOLMEN.Magic.Items.CasterLevelHint">
 				<label>{{localize "DOLMEN.Magic.Items.CasterLevelLabel"}}</label>
 				<input type="number" name="system.casterLevel" value="{{system.casterLevel}}" min="0" max="14" step="1">
 			</div>
 			{{/if}}
-			<div class="form-field" style="flex: 1;"></div>
-		</div>
+		{{/itemCharges}}
+	</section>
+	{{else if system.charges.max}}
+	<section class="item-charges">
+		<h2>{{localize "DOLMEN.Item.Charges"}}</h2>
+		{{#> itemCharges}}{{/itemCharges}}
 	</section>
 	{{/if}}
 

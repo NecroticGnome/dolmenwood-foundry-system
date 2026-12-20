@@ -134,9 +134,9 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 		context.isGear = !context.isSpell && !context.isHolySpell && !context.isGlamour && !context.isRune
 		context.isRankedSpell = context.isSpell || context.isHolySpell
 		context.canHoldSpells = 'spells' in this.item.system
-		const hasSpellContent = this.item.system.spells?.length > 0 || this.item.system.charges?.max > 0
-		context.spellsLocked = context.canHoldSpells && hasSpellContent
-		context.showSpells = context.canHoldSpells && (this.item.system.castsSpells || hasSpellContent)
+		const hasSpells = this.item.system.spells?.length > 0
+		context.spellsLocked = context.canHoldSpells && hasSpells
+		context.showSpells = context.canHoldSpells && (this.item.system.castsSpells || hasSpells)
 		context.chargesLeft = Math.max(0, (this.item.system.charges?.max || 0) - (this.item.system.charges?.value || 0))
 		context.hasCodexLink = !!this.item.system.codexUuid
 		context.tabs = this._getTabs()

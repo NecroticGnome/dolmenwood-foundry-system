@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { castItemSpell, itemSpellsUpdate, spendCharge } from '../module/sheet/item-spells.js'
+import { castItemSpell, itemSpellsUpdate, spendCharge, useItem } from '../module/sheet/item-spells.js'
 
 test('a scroll has a charge for each spell, unless its charges were changed', () => {
 	const update = (type, max, value, before, after) =>
@@ -81,4 +81,26 @@ test('only the last charge removes an item, and only when it is set to', async (
 	await cast(2, true)
 	await cast(2, false)
 	assert.deepEqual(calls, [2, 'delete', 3])
+})
+
+test('using an item posts it, and uses a charge only if it has charges', async () => {
+	let cards = 0
+	const warnings = []
+	globalThis.game = { i18n: { localize: k => k, format: k => k }, settings: { settings: new Map(), get: () => 'publicroll' } }
+	globalThis.ui = { notifications: { warn: m => warnings.push(m) } }
+	globalThis.CONST = { CHAT_MESSAGE_STYLES: {} }
+	globalThis.ChatMessage = { getSpeaker: () => ({}), applyRollMode: () => {}, create: async () => {
+		cards++
+	} }
+	const calls = []
+	const item = (charges, quantity = 1) => ({
+		name: 'Potion',
+		system: { charges, quantity, effects: '' },
+		update: async data => calls.push(data),
+		delete: async () => calls.push('delete')
+	})
+	await useItem({}, item({ max: null, value: 0 }))
+	await useItem({}, item({ max: 2, value: 0 }))
+	await useItem({}, item({ max: 2, value: 2 }))
+	assert.deepEqual([cards, calls, warnings], [2, [{ 'system.charges.value': 1 }], ['DOLMEN.Magic.Items.NoCharges']])
 })

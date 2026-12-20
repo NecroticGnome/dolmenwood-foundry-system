@@ -11,9 +11,8 @@ import { onMeleeAttackRoll, onMissileAttackRoll, onAttackRollContextMenu, onWeap
 import { onAbilityRoll, onSaveRoll, onSkillRoll, rollTrait, useTrait } from './roll-handlers.js'
 import { openXPDialog, openXPEditDialog, openAddSkillDialog, openCoinDialog, removeSkill, levelUp, levelDown } from './dialogs.js'
 import { createContextMenu } from './context-menu.js'
-import { spendCharge } from './item-spells.js'
+import { useItem, sendItemToChat } from './item-spells.js'
 import { drawFromTable, drawFromTableRaw } from '../utils/roll-tables.js'
-import { stripSecrets } from '../utils/save-links.js'
 
 const { DialogV2 } = foundry.applications.api
 
@@ -326,6 +325,32 @@ export function setupInventoryWeaponAttackListeners(sheet) {
 		row.addEventListener('contextmenu', (event) => {
 			onWeaponInventoryAttack(sheet, event)
 		})
+	})
+	sheet.element.querySelectorAll('.tab-inventory :is(.item-row, .container-header)[data-item-id]:not(.weapon)').forEach(row => {
+		row.addEventListener('contextmenu', (event) => openItemMenu(sheet, event))
+	})
+}
+
+/**
+ * Right-click menu of an inventory item: Use (consumables and items with charges) and Send to Chat.
+ * @param {DolmenSheet} sheet - The sheet instance
+ * @param {MouseEvent} event - The contextmenu event
+ */
+function openItemMenu(sheet, event) {
+	event.preventDefault()
+	event.stopPropagation()
+	const item = sheet.actor.items.get(event.currentTarget.dataset.itemId)
+	if (!item) return
+	const entry = (action, icon, key) => `<div class="weapon-menu-item" data-menu-action="${action}"><i class="fas ${icon}"></i><span class="weapon-name">${game.i18n.localize(key)}</span></div>`
+	const canUse = item.type === 'Consumable' || item.system.charges?.max > 0
+	createContextMenu(sheet, {
+		html: (canUse ? entry('use', 'fa-hand-sparkles', 'DOLMEN.Inventory.Use') : '') + entry('chat', 'fa-comment', 'DOLMEN.Inventory.SendToChat'),
+		position: { top: event.clientY, left: event.clientX },
+		onItemClick: (el, menu) => {
+			menu.remove()
+			if (el.dataset.menuAction === 'use') useItem(sheet.actor, item)
+			else sendItemToChat(sheet.actor, item)
+		}
 	})
 }
 
@@ -1217,29 +1242,8 @@ export function setupChargesListeners(sheet) {
 			const charges = item.system.charges
 			if (!charges || charges.max <= 0) return
 
-			const used = charges.value || 0
-			if (used >= charges.max) return // all used up
-			const newUsed = used + 1
-			await spendCharge(item)
-
-			// Post to chat
-			const desc = item.system.effects || stripSecrets(item.system.notes) || ''
-			const remaining = charges.max - newUsed
-			const usageInfo = `<span class="trait-chat-usage">${remaining}/${charges.max} ${game.i18n.localize('DOLMEN.Traits.Remaining')}</span>`
-			const descHtml = desc ? `<div class="trait-chat-desc">${desc}</div>` : ''
-			const content = `
-				<div class="dolmen trait-roll">
-					<div class="trait-header">
-						<h3>${item.name}</h3>
-					</div>
-					${descHtml}
-					${usageInfo}
-				</div>`
-			await createChatMessage({
-				speaker: ChatMessage.getSpeaker({ actor: sheet.actor }),
-				content,
-				style: CONST.CHAT_MESSAGE_STYLES.OTHER
-			})
+			if ((charges.value || 0) >= charges.max) return // all used up
+			await useItem(sheet.actor, item)
 		})
 
 		// Right-click: restore a charge
