@@ -522,3 +522,13 @@
 	color: #e87020;
 	animation: light-pulse 0.8s ease-in-out infinite;
 }
+
+/* Foundry dims active buttons, so a lit one would look out */
+#token-hud .dolmen-light.active {
+	border-color: currentcolor;
+	color: var(--dolmen-gold);
+}
+
+#token-hud .dolmen-light.torch.active {
+	color: #e87020;
+}
