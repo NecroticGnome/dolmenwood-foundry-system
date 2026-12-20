@@ -170,7 +170,8 @@ class DolmenKindredSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 			if (nav) {
 				const codexLink = document.createElement('a')
 				codexLink.className = 'item codex-nav-btn'
-				codexLink.title = game.i18n.localize('DOLMEN.Item.CodexOpen')
+				codexLink.dataset.tooltip = 'DOLMEN.Item.CodexOpen'
+				codexLink.ariaLabel = game.i18n.localize('DOLMEN.Item.CodexOpen')
 				codexLink.innerHTML = '<i class="fas fa-book-open"></i>'
 				codexLink.addEventListener('click', async (event) => {
 					event.preventDefault()

@@ -402,9 +402,8 @@ function updatePauseButton() {
 	if (!btn) return
 	const icon = trackerPaused ? 'fa-play' : 'fa-pause'
 	btn.innerHTML = `<i class="fa-solid ${icon}"></i>`
-	btn.title = game.i18n.localize(trackerPaused
-		? 'DOLMEN.DungeonTracker.Resume'
-		: 'DOLMEN.DungeonTracker.Pause')
+	btn.dataset.tooltip = trackerPaused ? 'DOLMEN.DungeonTracker.Resume' : 'DOLMEN.DungeonTracker.Pause'
+	btn.ariaLabel = game.i18n.localize(btn.dataset.tooltip)
 	btn.classList.toggle('active', trackerPaused)
 }
 
@@ -454,7 +453,7 @@ function renderLightBars() {
 				const icon = document.createElement('i')
 				icon.className = 'fa-solid fa-hourglass-end timer-end'
 				if (timer.remaining <= 2) icon.classList.add('warning')
-				icon.title = timer.name
+				icon.dataset.tooltipText = timer.name
 				row.appendChild(icon)
 			}
 			sq.appendChild(row)
@@ -505,14 +504,16 @@ function renderLightPanel() {
 		restBtn.type = 'button'
 		restBtn.className = 'tracker-rest-btn'
 		restBtn.innerHTML = '<i class="fa-solid fa-snooze"></i>'
-		restBtn.title = game.i18n.localize('DOLMEN.DungeonTracker.ResetRest')
+		restBtn.dataset.tooltip = 'DOLMEN.DungeonTracker.ResetRest'
+		restBtn.ariaLabel = game.i18n.localize(restBtn.dataset.tooltip)
 		restBtn.addEventListener('click', () => resetRestTimer())
 
 		const settingsBtn = document.createElement('button')
 		settingsBtn.type = 'button'
 		settingsBtn.className = 'tracker-settings-btn'
 		settingsBtn.innerHTML = '<i class="fa-solid fa-gear"></i>'
-		settingsBtn.title = game.i18n.localize('DOLMEN.DungeonTracker.Settings')
+		settingsBtn.dataset.tooltip = 'DOLMEN.DungeonTracker.Settings'
+		settingsBtn.ariaLabel = game.i18n.localize(settingsBtn.dataset.tooltip)
 		settingsBtn.addEventListener('click', () => showSettingsDialog())
 
 		controls.appendChild(torchBtn)
@@ -549,7 +550,7 @@ function renderLightPanel() {
 		}
 
 		const gmOnlyIcon = source.gmOnly
-			? `<i class="fa-solid fa-eye-slash light-gm-only" title="${game.i18n.localize('DOLMEN.DungeonTracker.TimerGMOnly')}"></i>`
+			? `<i class="fa-solid fa-eye-slash light-gm-only" data-tooltip="DOLMEN.DungeonTracker.TimerGMOnly"></i>`
 			: ''
 		item.innerHTML = `
 			<i class="fa-solid ${iconClass} light-icon ${source.type}"></i>
@@ -806,7 +807,8 @@ function injectWidget() {
 		pauseBtn.type = 'button'
 		pauseBtn.className = `tracker-pause-btn${trackerPaused ? ' active' : ''}`
 		pauseBtn.innerHTML = `<i class="fa-solid ${trackerPaused ? 'fa-play' : 'fa-pause'}"></i>`
-		pauseBtn.title = game.i18n.localize(trackerPaused ? 'DOLMEN.DungeonTracker.Resume' : 'DOLMEN.DungeonTracker.Pause')
+		pauseBtn.dataset.tooltip = trackerPaused ? 'DOLMEN.DungeonTracker.Resume' : 'DOLMEN.DungeonTracker.Pause'
+		pauseBtn.ariaLabel = game.i18n.localize(pauseBtn.dataset.tooltip)
 		pauseBtn.addEventListener('click', () => {
 			trackerPaused = !trackerPaused
 			saveTrackerPaused()
@@ -817,14 +819,16 @@ function injectWidget() {
 		const resetBtn = document.createElement('button')
 		resetBtn.type = 'button'
 		resetBtn.innerHTML = '<i class="fa-solid fa-rotate-left"></i>'
-		resetBtn.title = game.i18n.localize('DOLMEN.DungeonTracker.Reset')
+		resetBtn.dataset.tooltip = 'DOLMEN.DungeonTracker.Reset'
+		resetBtn.ariaLabel = game.i18n.localize(resetBtn.dataset.tooltip)
 		resetBtn.addEventListener('click', () => resetWidget())
 
 		const advanceBtn = document.createElement('button')
 		advanceBtn.type = 'button'
 		advanceBtn.className = 'tracker-advance-btn'
 		advanceBtn.innerHTML = '<i class="fa-solid fa-forward-step"></i>'
-		advanceBtn.title = game.i18n.localize('DOLMEN.DungeonTracker.AdvanceTurn')
+		advanceBtn.dataset.tooltip = 'DOLMEN.DungeonTracker.AdvanceTurn'
+		advanceBtn.ariaLabel = game.i18n.localize(advanceBtn.dataset.tooltip)
 		advanceBtn.addEventListener('click', () => {
 			if (animating) {
 				// Force-stop a runaway animation

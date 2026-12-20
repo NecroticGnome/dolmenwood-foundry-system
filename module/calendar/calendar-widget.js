@@ -344,9 +344,9 @@ function renderWidget() {
 	const isGM = game.user.isGM
 	const gmControls = isGM ? `
 		<div class="calendar-gm-controls">
-			<button type="button" class="calendar-gm-btn" data-advance="600" title="${game.i18n.localize('DOLMEN.Calendar.Advance10Min')}">+10m</button>
-			<button type="button" class="calendar-gm-btn" data-advance="3600" title="${game.i18n.localize('DOLMEN.Calendar.Advance1Hr')}">+1h</button>
-			<button type="button" class="calendar-gm-btn" data-advance="28800" title="${game.i18n.localize('DOLMEN.Calendar.Advance8Hr')}">+8h</button>
+			<button type="button" class="calendar-gm-btn" data-advance="600" data-tooltip="DOLMEN.Calendar.Advance10Min">+10m</button>
+			<button type="button" class="calendar-gm-btn" data-advance="3600" data-tooltip="DOLMEN.Calendar.Advance1Hr">+1h</button>
+			<button type="button" class="calendar-gm-btn" data-advance="28800" data-tooltip="DOLMEN.Calendar.Advance8Hr">+8h</button>
 		</div>
 	` : ''
 
@@ -355,9 +355,9 @@ function renderWidget() {
 	const hasWeather = weather && weather.text
 	let weatherBarHtml = ''
 	const weatherTextAttrs = isGM
-		? `class="calendar-weather-text gm-clickable" title="${game.i18n.localize('DOLMEN.Calendar.Weather.SetWeather')}"`
+		? `class="calendar-weather-text gm-clickable" data-tooltip="DOLMEN.Calendar.Weather.SetWeather"`
 		: 'class="calendar-weather-text"'
-	const travelBtn = `<a class="calendar-travel-roll" title="${game.i18n.localize('DOLMEN.Travel.Title')}"><i class="fa-solid fa-route"></i></a>`
+	const travelBtn = `<a class="calendar-travel-roll" data-tooltip="DOLMEN.Travel.Title" aria-label="${game.i18n.localize('DOLMEN.Travel.Title')}"><i class="fa-solid fa-route"></i></a>`
 	if (hasWeather) {
 		const wIcon = getWeatherIcon(weather.text)
 		let badges = ''
@@ -368,11 +368,11 @@ function renderWidget() {
 		}
 		for (const flag of (weather.effects || '')) {
 			if (badgeInfo[flag]) {
-				badges += `<span class="weather-badge weather-badge-${flag}" title="${badgeInfo[flag]}">${flag}</span>`
+				badges += `<span class="weather-badge weather-badge-${flag}" data-tooltip-text="${badgeInfo[flag]}">${flag}</span>`
 			}
 		}
 		const rollBtn = isGM
-			? `<a class="calendar-weather-roll" title="${game.i18n.localize('DOLMEN.Calendar.Weather.RollWeather')}"><i class="fa-solid fa-dice"></i></a>${travelBtn}`
+			? `<a class="calendar-weather-roll" data-tooltip="DOLMEN.Calendar.Weather.RollWeather" aria-label="${game.i18n.localize('DOLMEN.Calendar.Weather.RollWeather')}"><i class="fa-solid fa-dice"></i></a>${travelBtn}`
 			: ''
 		weatherBarHtml = `
 			<div class="calendar-weather-bar">
@@ -385,7 +385,7 @@ function renderWidget() {
 		weatherBarHtml = `
 			<div class="calendar-weather-bar">
 				<span ${weatherTextAttrs}>${game.i18n.localize('DOLMEN.Calendar.Weather.NoWeather')}</span>
-				<a class="calendar-weather-roll" title="${game.i18n.localize('DOLMEN.Calendar.Weather.RollWeather')}"><i class="fa-solid fa-dice"></i></a>
+				<a class="calendar-weather-roll" data-tooltip="DOLMEN.Calendar.Weather.RollWeather" aria-label="${game.i18n.localize('DOLMEN.Calendar.Weather.RollWeather')}"><i class="fa-solid fa-dice"></i></a>
 				${travelBtn}
 			</div>`
 	}
@@ -428,7 +428,7 @@ function renderWidget() {
 				</div>
 			</div>
 			${isGM ? `<div class="calendar-settings-bar">
-				<a class="calendar-settings-btn" title="${game.i18n.localize('DOLMEN.Calendar.SetDateTitle')}"><i class="fa-solid fa-gear"></i></a>
+				<a class="calendar-settings-btn" data-tooltip="DOLMEN.Calendar.SetDateTitle" aria-label="${game.i18n.localize('DOLMEN.Calendar.SetDateTitle')}"><i class="fa-solid fa-gear"></i></a>
 			</div>` : ''}
 		</div>
 	`
@@ -564,7 +564,7 @@ function buildPickerContent(year, monthKey, selectedDay, { noteDays, readOnly } 
 				titleParts.push(`${mn} (${mp})`)
 			}
 			if (holiday) titleParts.push(holiday)
-			const titleAttr = titleParts.length ? ` title="${titleParts.join(' | ')}"` : ''
+			const titleAttr = titleParts.length ? ` data-tooltip-text="${titleParts.join(' | ')}"` : ''
 			cells += `<td><div class="calendar-picker-day${selected}${holidayClass}${hasNotes}" data-calendar-day="${day}"${titleAttr}>${day}${moonDot}</div></td>`
 		}
 		gridRows += `<tr>${cells}</tr>`
@@ -588,7 +588,7 @@ function buildPickerContent(year, monthKey, selectedDay, { noteDays, readOnly } 
 				titleParts.push(`${mn} (${mp})`)
 			}
 			if (holiday) titleParts.push(holiday)
-			const titleAttr = titleParts.length ? ` title="${titleParts.join(' | ')}"` : ''
+			const titleAttr = titleParts.length ? ` data-tooltip-text="${titleParts.join(' | ')}"` : ''
 			return `<div class="calendar-picker-wysenday${selected}${holidayClass}${hasNotes}" data-calendar-day="${day}"${titleAttr}>${name}${moonDot}</div>`
 		}).join('')
 		wysendayHtml = `<div class="calendar-picker-wysendays">${pills}</div>`
@@ -600,11 +600,11 @@ function buildPickerContent(year, monthKey, selectedDay, { noteDays, readOnly } 
 
 	return `
 		<div class="calendar-picker-nav">
-			<button type="button" data-calendar-nav="prev-year" title="Previous year">\u00AB</button>
-			<button type="button" data-calendar-nav="prev-month" title="Previous month">\u2039</button>
+			<button type="button" data-calendar-nav="prev-year" data-tooltip="Previous year" aria-label="Previous year">\u00AB</button>
+			<button type="button" data-calendar-nav="prev-month" data-tooltip="Previous month" aria-label="Previous month">\u2039</button>
 			<div class="calendar-picker-title">${monthName}, ${yearLabel} ${yearHtml}</div>
-			<button type="button" data-calendar-nav="next-month" title="Next month">\u203A</button>
-			<button type="button" data-calendar-nav="next-year" title="Next year">\u00BB</button>
+			<button type="button" data-calendar-nav="next-month" data-tooltip="Next month" aria-label="Next month">\u203A</button>
+			<button type="button" data-calendar-nav="next-year" data-tooltip="Next year" aria-label="Next year">\u00BB</button>
 		</div>
 		<table class="calendar-picker-grid">
 			<thead><tr>${headers}</tr></thead>
@@ -966,11 +966,11 @@ function buildNotesPanel(year, monthKey, day) {
 				: `<span class="calendar-note-badge everyone">${game.i18n.localize('DOLMEN.Calendar.Notes.Everyone')}</span>`
 			const recurrence = note.recurrence || 'none'
 			const recurrenceIcon = recurrence !== 'none'
-				? `<i class="fa-solid fa-rotate calendar-note-recurrence" title="${game.i18n.localize(`DOLMEN.Calendar.Notes.Recurrence${recurrence.charAt(0).toUpperCase() + recurrence.slice(1)}`)}"></i>`
+				? `<i class="fa-solid fa-rotate calendar-note-recurrence" data-tooltip="DOLMEN.Calendar.Notes.Recurrence${recurrence.charAt(0).toUpperCase() + recurrence.slice(1)}"></i>`
 				: ''
 			const canDelete = isGM || !note.gmOnly
 			const del = canDelete
-				? `<a class="calendar-note-delete" data-delete-note="${note.id}" data-origin-key="${originKey}" title="${game.i18n.localize('DOLMEN.Calendar.Notes.DeleteNote')}"><i class="fa-solid fa-trash"></i></a>`
+				? `<a class="calendar-note-delete" data-delete-note="${note.id}" data-origin-key="${originKey}" data-tooltip="DOLMEN.Calendar.Notes.DeleteNote" aria-label="${game.i18n.localize('DOLMEN.Calendar.Notes.DeleteNote')}"><i class="fa-solid fa-trash"></i></a>`
 				: ''
 			return `<div class="calendar-note-item">${badge}${recurrenceIcon}<span class="calendar-note-text">${note.text}</span>${del}</div>`
 		}).join('')
@@ -980,7 +980,7 @@ function buildNotesPanel(year, monthKey, day) {
 		? `<label class="calendar-notes-gm-label"><input type="checkbox" class="calendar-notes-gm-check" checked> ${game.i18n.localize('DOLMEN.Calendar.Notes.GmOnly')}</label>`
 		: ''
 	const recurrenceSelect = `
-		<select class="calendar-notes-recurrence" title="${game.i18n.localize('DOLMEN.Calendar.Notes.Recurrence')}">
+		<select class="calendar-notes-recurrence" data-tooltip="DOLMEN.Calendar.Notes.Recurrence">
 			<option value="none">${game.i18n.localize('DOLMEN.Calendar.Notes.RecurrenceNone')}</option>
 			<option value="weekly">${game.i18n.localize('DOLMEN.Calendar.Notes.RecurrenceWeekly')}</option>
 			<option value="monthly">${game.i18n.localize('DOLMEN.Calendar.Notes.RecurrenceMonthly')}</option>
@@ -991,7 +991,7 @@ function buildNotesPanel(year, monthKey, day) {
 		<div class="calendar-notes-add">
 			<input type="text" class="calendar-notes-input" placeholder="${game.i18n.localize('DOLMEN.Calendar.Notes.Placeholder')}">
 			${recurrenceSelect}
-			<button type="button" class="calendar-notes-add-btn" title="${game.i18n.localize('DOLMEN.Calendar.Notes.AddNote')}"><i class="fa-solid fa-plus"></i></button>
+			<button type="button" class="calendar-notes-add-btn" data-tooltip="DOLMEN.Calendar.Notes.AddNote" aria-label="${game.i18n.localize('DOLMEN.Calendar.Notes.AddNote')}"><i class="fa-solid fa-plus"></i></button>
 			${gmCheckbox}
 		</div>
 	`

@@ -80,7 +80,7 @@
 						</div>
 					</div>
 					<div class="combat"><i class="fa fa-swords rollable"></i></div>
-					<div class="combat"><i class="fa fa-flag rollable morale-roll" title="{{localize 'DOLMEN.Creature.RollMorale'}}"></i></div>
+					<div class="combat"><i class="fa fa-flag rollable morale-roll" data-tooltip="DOLMEN.Creature.RollMorale"></i></div>
 				</div>
 			</section>
 
@@ -93,31 +93,31 @@
 						<input type="hidden" name="system.saves.doom" value="{{system.saves.doom}}">
 						<input type="number" class="adjustable" value="{{final.saves.doom}}" data-base="{{system.saves.doom}}" data-adjusted="{{final.saves.doom}}" data-manual-adj="0" data-target="system.saves.doom" min="2" max="19">
 					</div>
-					<i class="fa fa-dice-d20 rollable save-roll" data-save="doom" title="{{localize 'DOLMEN.Roll.SavingThrow'}}"></i>
+					<i class="fa fa-dice-d20 rollable save-roll" data-save="doom" data-tooltip="DOLMEN.Roll.SavingThrow"></i>
 					<div class="save">
 						<label>{{localize "DOLMEN.Saves.Ray"}}</label>
 						<input type="hidden" name="system.saves.ray" value="{{system.saves.ray}}">
 						<input type="number" class="adjustable" value="{{final.saves.ray}}" data-base="{{system.saves.ray}}" data-adjusted="{{final.saves.ray}}" data-manual-adj="0" data-target="system.saves.ray" min="2" max="19">
 					</div>
-					<i class="fa fa-dice-d20 rollable save-roll" data-save="ray" title="{{localize 'DOLMEN.Roll.SavingThrow'}}"></i>
+					<i class="fa fa-dice-d20 rollable save-roll" data-save="ray" data-tooltip="DOLMEN.Roll.SavingThrow"></i>
 					<div class="save">
 						<label>{{localize "DOLMEN.Saves.Hold"}}</label>
 						<input type="hidden" name="system.saves.hold" value="{{system.saves.hold}}">
 						<input type="number" class="adjustable" value="{{final.saves.hold}}" data-base="{{system.saves.hold}}" data-adjusted="{{final.saves.hold}}" data-manual-adj="0" data-target="system.saves.hold" min="2" max="19">
 					</div>
-					<i class="fa fa-dice-d20 rollable save-roll" data-save="hold" title="{{localize 'DOLMEN.Roll.SavingThrow'}}"></i>
+					<i class="fa fa-dice-d20 rollable save-roll" data-save="hold" data-tooltip="DOLMEN.Roll.SavingThrow"></i>
 					<div class="save">
 						<label>{{localize "DOLMEN.Saves.Blast"}}</label>
 						<input type="hidden" name="system.saves.blast" value="{{system.saves.blast}}">
 						<input type="number" class="adjustable" value="{{final.saves.blast}}" data-base="{{system.saves.blast}}" data-adjusted="{{final.saves.blast}}" data-manual-adj="0" data-target="system.saves.blast" min="2" max="19">
 					</div>
-					<i class="fa fa-dice-d20 rollable save-roll" data-save="blast" title="{{localize 'DOLMEN.Roll.SavingThrow'}}"></i>
+					<i class="fa fa-dice-d20 rollable save-roll" data-save="blast" data-tooltip="DOLMEN.Roll.SavingThrow"></i>
 					<div class="save">
 						<label>{{localize "DOLMEN.Saves.Spell"}}</label>
 						<input type="hidden" name="system.saves.spell" value="{{system.saves.spell}}">
 						<input type="number" class="adjustable" value="{{final.saves.spell}}" data-base="{{system.saves.spell}}" data-adjusted="{{final.saves.spell}}" data-manual-adj="0" data-target="system.saves.spell" min="2" max="19">
 					</div>
-					<i class="fa fa-dice-d20 rollable save-roll" data-save="spell" title="{{localize 'DOLMEN.Roll.SavingThrow'}}"></i>
+					<i class="fa fa-dice-d20 rollable save-roll" data-save="spell" data-tooltip="DOLMEN.Roll.SavingThrow"></i>
 				</div>
 			</section>
 
@@ -166,7 +166,7 @@
 				{{else}}
 				<span class="attack-note">-</span>
 				{{/if}}
-				<a class="remove-attack rollable" data-action="removeAttack" data-attack-index="{{@index}}" title="{{localize 'DOLMEN.Creature.RemoveAttack'}}"><i class="fas fa-square-x"></i></a>
+				<a class="remove-attack rollable" data-action="removeAttack" data-attack-index="{{@index}}" data-tooltip="DOLMEN.Creature.RemoveAttack" aria-label="{{localize 'DOLMEN.Creature.RemoveAttack'}}"><i class="fas fa-square-x"></i></a>
 			</div>
 			{{/each}}
 			<a class="add-attack-row" data-action="addAttack">{{localize "DOLMEN.Creature.AddAttack"}}</a>

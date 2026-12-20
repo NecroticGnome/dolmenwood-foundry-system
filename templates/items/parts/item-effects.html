@@ -13,7 +13,7 @@
 			<div class="stat-effect-row {{#unless this.enabled}}disabled{{/unless}}" data-effect-idx="{{this.idx}}">
 				<div class="effect-row-top">
 					<span class="effect-enabled-col">
-						<input type="checkbox" {{checked this.enabled}} data-action="toggleStatEffect" title="{{localize 'DOLMEN.Effects.Enabled'}}" />
+						<input type="checkbox" {{checked this.enabled}} data-action="toggleStatEffect" data-tooltip="DOLMEN.Effects.Enabled" />
 					</span>
 					<span class="effect-target-label">{{this.targetLabel}}</span>
 					<span class="effect-value-input">
@@ -24,7 +24,7 @@
 						{{/if}}
 					</span>
 					<span class="effect-controls-col">
-						<a class="item-control" data-action="removeStatEffect" title="{{localize 'DOLMEN.Inventory.Delete'}}">
+						<a class="item-control" data-action="removeStatEffect" data-tooltip="DOLMEN.Inventory.Delete" aria-label="{{localize 'DOLMEN.Inventory.Delete'}}">
 							<i class="fas fa-square-x"></i>
 						</a>
 					</span>

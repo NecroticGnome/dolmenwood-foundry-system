@@ -622,8 +622,7 @@ export function openModifierPanel(sheet, weapon, attackMode, position, proficien
 	const rollLabel = game.i18n.localize('DOLMEN.Attack.Roll')
 
 	// Build HTML
-	const saveMacroTitle = game.i18n.localize('DOLMEN.Attack.SaveMacro')
-	let html = `<div class="roll-btn-row"><div class="roll-btn"><i class="fas fa-dice-d20"></i> ${rollLabel}</div><div class="save-macro-btn" title="${saveMacroTitle}"><i class="fas fa-bookmark"></i></div></div>`
+	let html = `<div class="roll-btn-row"><div class="roll-btn"><i class="fas fa-dice-d20"></i> ${rollLabel}</div><div class="save-macro-btn" data-tooltip="DOLMEN.Attack.SaveMacro"><i class="fas fa-bookmark"></i></div></div>`
 
 	// Modifier toggles (if any exist)
 	if (modifiers.length > 0) {
@@ -780,7 +779,7 @@ async function executeMeleeAttack(sheet, weapon, attackMode, selectedModifiers, 
 
 	// Add exhaustion badge
 	if (sheet.actor.system.exhaustion) {
-		modifierNames.push(`<span title="${sheet.actor.system.exhaustion}">${game.i18n.localize('DOLMEN.Exhaustion')}</span>`)
+		modifierNames.push(`<span data-tooltip-text="${sheet.actor.system.exhaustion}">${game.i18n.localize('DOLMEN.Exhaustion')}</span>`)
 	}
 
 	// Attack type name for chat
@@ -1095,8 +1094,7 @@ export function openMissileModifierPanel(sheet, weapon, position, proficient = t
 	const rollLabel = game.i18n.localize('DOLMEN.Attack.Roll')
 
 	// Build HTML
-	const saveMacroTitle = game.i18n.localize('DOLMEN.Attack.SaveMacro')
-	let html = `<div class="roll-btn-row"><div class="roll-btn"><i class="fas fa-dice-d20"></i> ${rollLabel}</div><div class="save-macro-btn" title="${saveMacroTitle}"><i class="fas fa-bookmark"></i></div></div>`
+	let html = `<div class="roll-btn-row"><div class="roll-btn"><i class="fas fa-dice-d20"></i> ${rollLabel}</div><div class="save-macro-btn" data-tooltip="DOLMEN.Attack.SaveMacro"><i class="fas fa-bookmark"></i></div></div>`
 
 	// Modifier toggles
 	if (modifiers.length > 0) {
@@ -1248,7 +1246,7 @@ async function executeMissileAttack(sheet, weapon, selectedModifiers, numericMod
 
 	// Add exhaustion badge
 	if (sheet.actor.system.exhaustion) {
-		modifierNames.push(`<span title="${sheet.actor.system.exhaustion}">${game.i18n.localize('DOLMEN.Exhaustion')}</span>`)
+		modifierNames.push(`<span data-tooltip-text="${sheet.actor.system.exhaustion}">${game.i18n.localize('DOLMEN.Exhaustion')}</span>`)
 	}
 
 	// Compute total attack modifier (includes range modifier)

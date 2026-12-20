@@ -40,10 +40,10 @@
 							<img src="{{this.spell.img}}" class="spell-image">
 							<span class="spell-name">{{this.spell.name}}</span>
 							<span class="spell-controls">
-								<a class="spell-control" data-action="castSpell" data-item-id="{{this.spell.id}}" data-slot-index="{{this.index}}" data-rank-key="{{../key}}" data-spell-type="arcane" title="{{localize 'DOLMEN.Magic.Cast'}}">
+								<a class="spell-control" data-action="castSpell" data-item-id="{{this.spell.id}}" data-slot-index="{{this.index}}" data-rank-key="{{../key}}" data-spell-type="arcane" data-tooltip="DOLMEN.Magic.Cast" aria-label="{{localize 'DOLMEN.Magic.Cast'}}">
 									<i class="fas fa-sparkles"></i>
 								</a>
-								<a class="spell-control" data-action="forgetSpell" data-slot-index="{{this.index}}" data-rank-key="{{../key}}" data-spell-type="arcane" title="{{localize 'DOLMEN.Magic.Forget'}}">
+								<a class="spell-control" data-action="forgetSpell" data-slot-index="{{this.index}}" data-rank-key="{{../key}}" data-spell-type="arcane" data-tooltip="DOLMEN.Magic.Forget" aria-label="{{localize 'DOLMEN.Magic.Forget'}}">
 									<i class="fas fa-brain-arrow-curved-right"></i>
 								</a>
 							</span>
@@ -81,10 +81,10 @@
 							<img src="{{this.img}}" class="spell-image">
 							<span class="spell-name">{{this.name}}</span>
 							<span class="spell-controls">
-								<a class="spell-control" data-action="memorizeSpell" data-item-id="{{this.id}}" data-spell-type="arcane" title="{{localize 'DOLMEN.Magic.Memorize'}}">
+								<a class="spell-control" data-action="memorizeSpell" data-item-id="{{this.id}}" data-spell-type="arcane" data-tooltip="DOLMEN.Magic.Memorize" aria-label="{{localize 'DOLMEN.Magic.Memorize'}}">
 									<i class="fas fa-brain-arrow-curved-right" style="transform: scaleX(-1);"></i>
 								</a>
-								<a class="spell-control" data-action="deleteItem" data-item-id="{{this.id}}" title="{{localize 'DOLMEN.Delete'}}">
+								<a class="spell-control" data-action="deleteItem" data-item-id="{{this.id}}" data-tooltip="DOLMEN.Delete" aria-label="{{localize 'DOLMEN.Delete'}}">
 									<i class="fas fa-square-x"></i>
 								</a>
 							</span>
@@ -122,10 +122,10 @@
 							<span class="spell-name">{{this.name}}</span>
 							<span class="glamour-usage">{{this.system.usageFrequency}}</span>
 							<span class="spell-controls">
-								<a class="spell-control" data-action="castSpell" data-item-id="{{this.id}}" title="{{localize 'DOLMEN.Magic.Use'}}">
+								<a class="spell-control" data-action="castSpell" data-item-id="{{this.id}}" data-tooltip="DOLMEN.Magic.Use" aria-label="{{localize 'DOLMEN.Magic.Use'}}">
 									<i class="fas fa-sparkles"></i>
 								</a>
-								<a class="spell-control" data-action="deleteItem" data-item-id="{{this.id}}" title="{{localize 'DOLMEN.Delete'}}">
+								<a class="spell-control" data-action="deleteItem" data-item-id="{{this.id}}" data-tooltip="DOLMEN.Delete" aria-label="{{localize 'DOLMEN.Delete'}}">
 									<i class="fas fa-square-x"></i>
 								</a>
 							</span>
@@ -179,10 +179,10 @@
 								</span>
 							</span>
 							<span class="spell-controls">
-								<a class="spell-control" data-action="castSpell" data-item-id="{{this.id}}" data-delete-on-use="{{this.deleteOnUse}}" title="{{localize 'DOLMEN.Magic.Invoke'}}">
+								<a class="spell-control" data-action="castSpell" data-item-id="{{this.id}}" data-delete-on-use="{{this.deleteOnUse}}" data-tooltip="DOLMEN.Magic.Invoke" aria-label="{{localize 'DOLMEN.Magic.Invoke'}}">
 									<i class="fas fa-sparkles"></i>
 								</a>
-								<a class="spell-control" data-action="deleteItem" data-item-id="{{this.id}}" title="{{localize 'DOLMEN.Delete'}}">
+								<a class="spell-control" data-action="deleteItem" data-item-id="{{this.id}}" data-tooltip="DOLMEN.Delete" aria-label="{{localize 'DOLMEN.Delete'}}">
 									<i class="fas fa-square-x"></i>
 								</a>
 							</span>
@@ -226,10 +226,10 @@
 							<img src="{{this.spell.img}}" class="spell-image">
 							<span class="spell-name">{{this.spell.name}}</span>
 							<span class="spell-controls">
-								<a class="spell-control" data-action="castSpell" data-item-id="{{this.spell.id}}" data-slot-index="{{this.index}}" data-rank-key="{{../key}}" data-spell-type="holy" title="{{localize 'DOLMEN.Magic.Cast'}}">
+								<a class="spell-control" data-action="castSpell" data-item-id="{{this.spell.id}}" data-slot-index="{{this.index}}" data-rank-key="{{../key}}" data-spell-type="holy" data-tooltip="DOLMEN.Magic.Cast" aria-label="{{localize 'DOLMEN.Magic.Cast'}}">
 									<i class="fas fa-sparkles"></i>
 								</a>
-								<a class="spell-control" data-action="forgetSpell" data-slot-index="{{this.index}}" data-rank-key="{{../key}}" data-spell-type="holy" title="{{localize 'DOLMEN.Magic.Forget'}}">
+								<a class="spell-control" data-action="forgetSpell" data-slot-index="{{this.index}}" data-rank-key="{{../key}}" data-spell-type="holy" data-tooltip="DOLMEN.Magic.Forget" aria-label="{{localize 'DOLMEN.Magic.Forget'}}">
 									<i class="fas fa-brain-arrow-curved-right"></i>
 								</a>
 							</span>
@@ -263,10 +263,10 @@
 							<img src="{{this.img}}" class="spell-image">
 							<span class="spell-name">{{this.name}}</span>
 							<span class="spell-controls">
-								<a class="spell-control" data-action="castSpell" data-item-id="{{this.id}}" title="{{localize 'DOLMEN.Magic.Cast'}}">
+								<a class="spell-control" data-action="castSpell" data-item-id="{{this.id}}" data-tooltip="DOLMEN.Magic.Cast" aria-label="{{localize 'DOLMEN.Magic.Cast'}}">
 									<i class="fas fa-sparkles"></i>
 								</a>
-								<a class="spell-control" data-action="unmarkShrineSpell" data-item-id="{{this.id}}" title="{{localize 'DOLMEN.Magic.Holy.UnmarkShrine'}}">
+								<a class="spell-control" data-action="unmarkShrineSpell" data-item-id="{{this.id}}" data-tooltip="DOLMEN.Magic.Holy.UnmarkShrine" aria-label="{{localize 'DOLMEN.Magic.Holy.UnmarkShrine'}}">
 									<i class="fas fa-rotate-left"></i>
 								</a>
 							</span>
@@ -292,15 +292,15 @@
 							<img src="{{this.img}}" class="spell-image">
 							<span class="spell-name">{{this.name}}</span>
 							<span class="spell-controls">
-								<a class="spell-control" data-action="memorizeSpell" data-item-id="{{this.id}}" data-spell-type="holy" title="{{localize 'DOLMEN.Magic.Memorize'}}">
+								<a class="spell-control" data-action="memorizeSpell" data-item-id="{{this.id}}" data-spell-type="holy" data-tooltip="DOLMEN.Magic.Memorize" aria-label="{{localize 'DOLMEN.Magic.Memorize'}}">
 									<i class="fas fa-brain-arrow-curved-right" style="transform: scaleX(-1);"></i>
 								</a>
 								{{#unless @root.hasShrineSpell}}
-								<a class="spell-control" data-action="markShrineSpell" data-item-id="{{this.id}}" title="{{localize 'DOLMEN.Magic.Holy.MarkShrine'}}">
+								<a class="spell-control" data-action="markShrineSpell" data-item-id="{{this.id}}" data-tooltip="DOLMEN.Magic.Holy.MarkShrine" aria-label="{{localize 'DOLMEN.Magic.Holy.MarkShrine'}}">
 									<i class="fas fa-person-praying"></i>
 								</a>
 								{{/unless}}
-								<a class="spell-control" data-action="deleteItem" data-item-id="{{this.id}}" title="{{localize 'DOLMEN.Delete'}}">
+								<a class="spell-control" data-action="deleteItem" data-item-id="{{this.id}}" data-tooltip="DOLMEN.Delete" aria-label="{{localize 'DOLMEN.Delete'}}">
 									<i class="fas fa-square-x"></i>
 								</a>
 							</span>
