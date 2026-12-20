@@ -1,4 +1,4 @@
-/* global foundry, ui, Actor, Item, Scene, JournalEntry, RollTable, Macro, Playlist, Cards, Folder */
+/* global game, foundry, ui, ChatMessage, Actor, Item, Scene, JournalEntry, RollTable, Macro, Playlist, Cards, Folder */
 
 /**
  * OSE-to-Dolmenwood Import Macro
@@ -291,6 +291,7 @@ function convertMonster(ose) {
 		name: ose.name,
 		type: "Creature",
 		img: ose.img || "icons/svg/mystery-man.svg",
+		items: embeddedItems.filter(i => i.type === "spell").map(i => ({ ...convertItem(i), _id: i._id })),
 		system: {
 			level: parseHDLevel(hpDice),
 			hp: { value: hpValue, max: hpMax },
@@ -348,7 +349,7 @@ function convertCharacter(ose) {
 
 	// Convert embedded items
 	const embeddedItems = ose.items || []
-	const convertedItems = embeddedItems.map(item => convertItem(item))
+	const convertedItems = embeddedItems.map(item => ({ ...convertItem(item), _id: item._id }))
 
 	return {
 		name: ose.name,
@@ -761,6 +762,84 @@ function convertTokenDelta(delta, baseActorItems) {
 	return converted
 }
 
+/**
+ * Give new IDs to documents whose ID the target world already uses,
+ * and update every reference to them (links, map notes, tokens, etc.).
+ */
+function remapTakenIds(world, isTaken, createId) {
+	const newIds = new Map()
+	for (const { _id } of Object.values(world).flat()) {
+		if (isTaken(_id)) newIds.set(_id, createId())
+	}
+	// Compendium links match whole, so the IDs in them are left alone
+	const idPattern = /\bCompendium\.[\w.-]+|\b[A-Za-z0-9]{16}\b/g
+	return JSON.parse(JSON.stringify(world), (_key, value) =>
+		typeof value === "string" ? value.replace(idPattern, id => newIds.get(id) ?? id) : value)
+}
+
+/**
+ * List a document's references that point at nothing: links in text, map pins, tokens, table results, etc.
+ * isBroken(link, ownerUuid) tells whether a content link is broken, relative to the document it is in.
+ */
+async function findBrokenLinks(documentName, data, isBroken) {
+	const textLink = /@(UUID|Embed|Compendium|Actor|Cards|Item|Scene|JournalEntry|Macro|RollTable|PlaylistSound)\[([^#\]]+)(?:#[^\]]+)?\](?:\{([^}]+)\})?/g
+	const wholeUuid = /^(Compendium\.[\w-]+\.[\w-]+\.)?(Actor|Cards|Item|JournalEntry|Macro|Playlist|RollTable|Scene)\.[A-Za-z0-9]{16}(\.\w+)*$/
+	const prefixes = { notes: "Map pin ", tokens: "Token ", results: "Result " }
+	const ownerTypes = { pages: "JournalEntryPage", items: "Item" }
+	const found = []
+	const add = (where, uuid, owner) => found.push({ where, label: uuid, link: `@UUID[${uuid}]`, owner })
+
+	function walk(value, key, where, owner) {
+		if (typeof value === "string") {
+			if (wholeUuid.test(value)) add(where, value, owner)
+			for (const [, type, target, label] of value.matchAll(textLink)) {
+				const link = type === "Embed" ? `@UUID[${target.split(" ")[0]}]` : `@${type}[${target}]`
+				found.push({ where, label: label ?? target, link, owner })
+			}
+			return
+		}
+		if (!value || typeof value !== "object") return
+		if (value.entryId) add(where, `JournalEntry.${value.entryId}${value.pageId ? `.JournalEntryPage.${value.pageId}` : ""}`, owner)
+		if (value.actorId) add(where, `Actor.${value.actorId}`, owner)
+		for (const [childKey, child] of Object.entries(value)) {
+			// These record where a document came from, or belong to modules
+			if (childKey === "_stats" || childKey === "flags") continue
+			const embedded = Array.isArray(value) && child?._id
+			walk(child, embedded ? key : childKey,
+				embedded ? `${prefixes[key] ?? ""}${child.name || child.text || ""}`.trim() : where,
+				embedded && ownerTypes[key] ? `${owner}.${ownerTypes[key]}.${child._id}` : owner)
+		}
+	}
+
+	const uuid = `${documentName}.${data._id}`
+	if (documentName === "Scene") {
+		if (data.journal) add("Scene journal", `JournalEntry.${data.journal}${data.journalEntryPage ? `.JournalEntryPage.${data.journalEntryPage}` : ""}`, uuid)
+		if (data.playlist) add("Scene playlist", `Playlist.${data.playlist}${data.playlistSound ? `.PlaylistSound.${data.playlistSound}` : ""}`, uuid)
+	}
+	walk(data, "", "", uuid)
+
+	const broken = []
+	for (const { where, label, link, owner } of found) {
+		if (await isBroken(link, owner)) broken.push({ where, label })
+	}
+	return broken
+}
+
+/** The completion notice, and the chat message listing broken links (null when there are none). */
+function reportBrokenLinks(groups, escape) {
+	const count = groups.reduce((sum, g) => sum + g.broken.length, 0)
+	if (!count) return { notice: "Import complete.", content: null }
+	const links = count === 1 ? "link" : "links"
+	const lists = groups.map(({ title, broken }) => {
+		const lines = broken.map(b => `<li>${escape(b.where ? `${b.where}: ${b.label}` : b.label)}</li>`)
+		return `<details><summary>${escape(title)}: ${broken.length}</summary><ul>${lines.join("")}</ul></details>`
+	})
+	return {
+		notice: `Import complete. ${count} ${links} could not be resolved; see chat.`,
+		content: `<p><strong>OSE import: ${count} broken ${links}</strong></p>${lists.join("")}`,
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Main import flow
 // ---------------------------------------------------------------------------
@@ -827,13 +906,15 @@ async function importOSEData() {
 	// between batches to avoid overwhelming Foundry's database backend.
 	const BATCH_SIZE = 10
 	const BATCH_DELAY = 100 // ms between batches
+	const imported = []
 	async function createInBatches(DocClass, items, { onCreated, label = "documents" } = {}) {
 		let created = 0
 		for (let i = 0; i < items.length; i += BATCH_SIZE) {
 			const batch = items.slice(i, i + BATCH_SIZE)
 			try {
-				const docs = await DocClass.createDocuments(batch, { keepId: false })
+				const docs = await DocClass.createDocuments(batch, { keepId: true })
 				created += docs.length
+				imported.push(...docs)
 				if (onCreated) {
 					for (const doc of docs) onCreated(doc)
 				}
@@ -841,8 +922,9 @@ async function importOSEData() {
 				// If a batch fails, fall back to one-at-a-time with delays
 				for (let j = 0; j < batch.length; j++) {
 					try {
-						const docs = await DocClass.createDocuments([batch[j]], { keepId: false })
+						const docs = await DocClass.createDocuments([batch[j]], { keepId: true })
 						created += docs.length
+						imported.push(...docs)
 						if (onCreated) {
 							for (const doc of docs) onCreated(doc)
 						}
@@ -862,6 +944,10 @@ async function importOSEData() {
 		return created
 	}
 
+	// Creating a document with an ID already in use would overwrite the existing one
+	const isTaken = id => game.collections.some(c => c.has(id) || c.invalidDocumentIds.has(id))
+	data.world = remapTakenIds(data.world, isTaken, () => foundry.utils.randomID())
+
 	// Combine world-level and compendium pack data into unified lists
 	const allOseActors = [...(data.world.actors || [])]
 	const allOseItems = [...(data.world.items || [])]
@@ -874,7 +960,7 @@ async function importOSEData() {
 
 	// Add compendium pack documents to the appropriate lists
 	for (const [, packData] of Object.entries(data.packs || {})) {
-		const docs = packData.documents || []
+		const docs = (packData.documents || []).map(d => ({ ...d, _id: null }))
 		switch (packData.type) {
 		case "Actor":        allOseActors.push(...docs); break
 		case "Item":         allOseItems.push(...docs); break
@@ -1026,8 +1112,6 @@ async function importOSEData() {
 	// ---------------------------------------------------------------
 	// Import actors (convert OSE → Dolmenwood)
 	// ---------------------------------------------------------------
-	const oldToNewActorId = new Map()
-
 	if (allOseActors.length > 0) {
 		ui.notifications.info(`Converting ${allOseActors.length} actors...`)
 		const actorData = []
@@ -1035,8 +1119,7 @@ async function importOSEData() {
 			try {
 				const converted = convertActor(oseActor)
 				converted.folder = resolveFolder(oseActor.folder)
-				// Store the old ID for scene token remapping
-				converted._oseOriginalId = oseActor._id
+				converted._id = oseActor._id
 				actorData.push(converted)
 			} catch (err) {
 				warnings.push(`Failed to convert actor "${oseActor.name}": ${err.message}`)
@@ -1047,39 +1130,7 @@ async function importOSEData() {
 			}
 		}
 
-		// Strip _oseOriginalId into a parallel array before creation
-		const oldActorIds = actorData.map(d => {
-			const oldId = d._oseOriginalId
-			delete d._oseOriginalId
-			return oldId
-		})
-
-		// Create actors in batches (special handling for old→new ID mapping)
-		for (let i = 0; i < actorData.length; i += BATCH_SIZE) {
-			const batch = actorData.slice(i, i + BATCH_SIZE)
-			const batchOldIds = oldActorIds.slice(i, i + BATCH_SIZE)
-			try {
-				const docs = await Actor.createDocuments(batch, { keepId: false })
-				for (let j = 0; j < docs.length; j++) {
-					if (batchOldIds[j]) oldToNewActorId.set(batchOldIds[j], docs[j].id)
-					stats.actors++
-				}
-			} catch (_batchErr) {
-				// Fall back to one-at-a-time for this batch
-				for (let j = 0; j < batch.length; j++) {
-					try {
-						const docs = await Actor.createDocuments([batch[j]], { keepId: false })
-						if (batchOldIds[j]) oldToNewActorId.set(batchOldIds[j], docs[0].id)
-						stats.actors++
-					} catch (err) {
-						warnings.push(`Failed to create actor "${batch[j].name}": ${err.message}`)
-					}
-				}
-			}
-			if (i + BATCH_SIZE < actorData.length) {
-				await new Promise(r => setTimeout(r, BATCH_DELAY))
-			}
-		}
+		stats.actors = await createInBatches(Actor, actorData, { label: "actor" })
 	}
 
 	// Pause between sections to let the DB settle
@@ -1094,6 +1145,7 @@ async function importOSEData() {
 		for (const oseItem of allOseItems) {
 			try {
 				const converted = convertItem(oseItem)
+				converted._id = oseItem._id
 				converted.folder = resolveFolder(oseItem.folder)
 				itemData.push(converted)
 			} catch (err) {
@@ -1114,16 +1166,7 @@ async function importOSEData() {
 		ui.notifications.info(`Importing ${allOseJournals.length} journal entries...`)
 		const journalData = allOseJournals.map(j => {
 			const copy = { ...j }
-			delete copy._id
 			copy.folder = resolveFolder(j.folder)
-			// Strip _id from pages to let Foundry assign new ones
-			if (Array.isArray(copy.pages)) {
-				copy.pages = copy.pages.map(p => {
-					const pc = { ...p }
-					delete pc._id
-					return pc
-				})
-			}
 			return copy
 		})
 
@@ -1140,7 +1183,6 @@ async function importOSEData() {
 		ui.notifications.info(`Importing ${allOseTables.length} rollable tables...`)
 		const tableData = allOseTables.map(t => {
 			const copy = { ...t }
-			delete copy._id
 			copy.folder = resolveFolder(t.folder)
 			if (Array.isArray(copy.results)) {
 				copy.results = copy.results.map(r => {
@@ -1165,7 +1207,6 @@ async function importOSEData() {
 		ui.notifications.info(`Importing ${allOseMacros.length} macros...`)
 		const macroData = allOseMacros.map(m => {
 			const copy = { ...m }
-			delete copy._id
 			copy.folder = resolveFolder(m.folder)
 			return copy
 		})
@@ -1183,15 +1224,7 @@ async function importOSEData() {
 		ui.notifications.info(`Importing ${allOsePlaylists.length} playlists...`)
 		const playlistData = allOsePlaylists.map(p => {
 			const copy = { ...p }
-			delete copy._id
 			copy.folder = resolveFolder(p.folder)
-			if (Array.isArray(copy.sounds)) {
-				copy.sounds = copy.sounds.map(s => {
-					const sc = { ...s }
-					delete sc._id
-					return sc
-				})
-			}
 			return copy
 		})
 
@@ -1208,7 +1241,6 @@ async function importOSEData() {
 		ui.notifications.info(`Importing ${allOseCards.length} card stacks...`)
 		const cardsData = allOseCards.map(c => {
 			const copy = { ...c }
-			delete copy._id
 			copy.folder = resolveFolder(c.folder)
 			if (Array.isArray(copy.cards)) {
 				copy.cards = copy.cards.map(card => {
@@ -1242,24 +1274,17 @@ async function importOSEData() {
 		const sceneData = []
 		for (const oseScene of allOseScenes) {
 			const converted = { ...oseScene }
-			delete converted._id
 			converted.folder = resolveFolder(oseScene.folder)
 
-			// Remap tokens
+			// Convert tokens
 			if (Array.isArray(converted.tokens)) {
 				for (const token of converted.tokens) {
-					const originalActorId = token.actorId
-					if (token.actorId) {
-						const newId = oldToNewActorId.get(token.actorId)
-						if (newId) {
-							token.actorId = newId
-						} else {
-							warnings.push(`Scene "${oseScene.name}" token "${token.name || "(unnamed)"}" references unknown actor ${token.actorId}`)
-						}
+					if (token.actorId && !game.actors.has(token.actorId)) {
+						warnings.push(`Scene "${oseScene.name}" token "${token.name || "(unnamed)"}" references unknown actor ${token.actorId}`)
 					}
 					// Convert token delta system data, merging with base actor items
 					if (token.delta) {
-						const baseActor = oseActorById.get(originalActorId)
+						const baseActor = oseActorById.get(token.actorId)
 						token.delta = convertTokenDelta(token.delta, baseActor?.items || [])
 					}
 				}
@@ -1271,7 +1296,7 @@ async function importOSEData() {
 		// Scenes are large documents — create one at a time with delay
 		for (let i = 0; i < sceneData.length; i++) {
 			try {
-				await Scene.createDocuments([sceneData[i]], { keepId: false })
+				imported.push(...await Scene.createDocuments([sceneData[i]], { keepId: true }))
 				stats.scenes++
 			} catch (err) {
 				warnings.push(`Failed to create scene "${sceneData[i].name}": ${err.message}`)
@@ -1281,6 +1306,22 @@ async function importOSEData() {
 			}
 		}
 	}
+
+	// ---------------------------------------------------------------
+	// Tell the Referee which links didn't survive
+	// ---------------------------------------------------------------
+	const isBroken = async (link, owner) => {
+		const html = await foundry.applications.ux.TextEditor.implementation.enrichHTML(link, { relativeTo: foundry.utils.fromUuidSync(owner) })
+		return html.includes("content-link broken")
+	}
+	const groups = []
+	for (const doc of imported) {
+		const broken = await findBrokenLinks(doc.documentName, doc.toObject(), isBroken)
+		if (broken.length) groups.push({ title: `${doc.name} (${doc.documentName})`, broken })
+	}
+	const { notice, content } = reportBrokenLinks(groups, foundry.utils.escapeHTML)
+	if (content) await ChatMessage.create({ content, whisper: ChatMessage.getWhisperRecipients("GM") })
+	ui.notifications[content ? "warn" : "info"](notice)
 
 	// ---------------------------------------------------------------
 	// Summary
