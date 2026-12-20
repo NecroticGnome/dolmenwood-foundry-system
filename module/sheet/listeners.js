@@ -524,7 +524,7 @@ function openLanguagesDialog(sheet) {
 		return langs.map((id, i) => `
 			<div class="lang-entry">
 				<span class="lang-name">${localizeLanguage(id)}</span>
-				<a class="lang-remove" data-index="${i}" title="${game.i18n.localize('DOLMEN.Remove')}"><i class="fas fa-trash"></i></a>
+				<a class="lang-remove" data-index="${i}" data-tooltip="DOLMEN.Remove" aria-label="${game.i18n.localize('DOLMEN.Remove')}"><i class="fas fa-trash"></i></a>
 			</div>
 		`).join('')
 	}

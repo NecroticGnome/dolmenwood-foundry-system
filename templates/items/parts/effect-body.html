@@ -27,12 +27,12 @@
 			{{localize "DOLMEN.Effects.DetailsSimple"}}
 			<span class="effect-entry-nav">
 				{{#if (gt entryCount 1)}}
-				<button type="button" data-action="prevEntry" title="{{localize 'DOLMEN.Effects.PrevEntry'}}" {{#unless hasPrev}}disabled{{/unless}}><i class="fas fa-chevron-left"></i></button>
+				<button type="button" data-action="prevEntry" data-tooltip="DOLMEN.Effects.PrevEntry" aria-label="{{localize 'DOLMEN.Effects.PrevEntry'}}" {{#unless hasPrev}}disabled{{/unless}}><i class="fas fa-chevron-left"></i></button>
 				<span class="effect-entry-count">{{entryNumber}}/{{entryCount}}</span>
-				<button type="button" data-action="nextEntry" title="{{localize 'DOLMEN.Effects.NextEntry'}}" {{#unless hasNext}}disabled{{/unless}}><i class="fas fa-chevron-right"></i></button>
-				<button type="button" data-action="removeEntry" title="{{localize 'DOLMEN.Effects.RemoveEntry'}}"><i class="fas fa-trash"></i></button>
+				<button type="button" data-action="nextEntry" data-tooltip="DOLMEN.Effects.NextEntry" aria-label="{{localize 'DOLMEN.Effects.NextEntry'}}" {{#unless hasNext}}disabled{{/unless}}><i class="fas fa-chevron-right"></i></button>
+				<button type="button" data-action="removeEntry" data-tooltip="DOLMEN.Effects.RemoveEntry" aria-label="{{localize 'DOLMEN.Effects.RemoveEntry'}}"><i class="fas fa-trash"></i></button>
 				{{/if}}
-				<button type="button" data-action="addEntry" title="{{localize 'DOLMEN.Effects.AddEntry'}}"><i class="fas fa-plus"></i></button>
+				<button type="button" data-action="addEntry" data-tooltip="DOLMEN.Effects.AddEntry" aria-label="{{localize 'DOLMEN.Effects.AddEntry'}}"><i class="fas fa-plus"></i></button>
 			</span>
 		</h2>
 

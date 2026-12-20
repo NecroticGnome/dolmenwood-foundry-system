@@ -44,7 +44,7 @@
 
 		<!-- Coins Section -->
 		<section class="coins boxed-section">
-			<h2><i class="fas fa-coins"></i>{{localize "DOLMEN.Coins.Title"}} {{#if (or coinsWeight newCoinsGold)}}<span class="container-capacity">({{#if coinsWeight}}<i class="fas fa-weight-hanging"></i> {{coinsWeight}}{{/if}}{{#if newCoinsGold}}<i class="fa-duotone fa-light fa-coin capacity-gold coin-icon coin-gold"></i> {{newCoinsGold}}{{/if}})</span>{{/if}}<button type="button" class="coins-adjust-btn" title="{{localize 'DOLMEN.Coins.AdjustTitle'}}"><i class="fas fa-plus"></i></button></h2>
+			<h2><i class="fas fa-coins"></i>{{localize "DOLMEN.Coins.Title"}} {{#if (or coinsWeight newCoinsGold)}}<span class="container-capacity">({{#if coinsWeight}}<i class="fas fa-weight-hanging"></i> {{coinsWeight}}{{/if}}{{#if newCoinsGold}}<i class="fa-duotone fa-light fa-coin capacity-gold coin-icon coin-gold"></i> {{newCoinsGold}}{{/if}})</span>{{/if}}<button type="button" class="coins-adjust-btn" data-tooltip="DOLMEN.Coins.AdjustTitle" aria-label="{{localize 'DOLMEN.Coins.AdjustTitle'}}"><i class="fas fa-plus"></i></button></h2>
 			{{> "systems/dolmenwood/templates/shared/coins-grid.html" gridClass="coins-grid"}}
 		</section>
 	</section>

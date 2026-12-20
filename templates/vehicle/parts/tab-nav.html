@@ -5,5 +5,5 @@
 		<span>{{label}}</span>
 	</a>
 	{{/each}}
-	{{#if @root.isGM}}<i class="fas {{#if @root.isLinked}}fa-link{{else}}fa-link-slash{{/if}} actor-link-icon{{#if @root.isToken}} readonly{{/if}}" title="{{#if @root.isLinked}}{{localize 'DOLMEN.TokenLinked'}}{{else}}{{localize 'DOLMEN.TokenUnlinked'}}{{/if}}"></i>{{/if}}
+	{{#if @root.isGM}}<i class="fas {{#if @root.isLinked}}fa-link{{else}}fa-link-slash{{/if}} actor-link-icon{{#if @root.isToken}} readonly{{/if}}" data-tooltip="{{#if @root.isLinked}}DOLMEN.TokenLinked{{else}}DOLMEN.TokenUnlinked{{/if}}"></i>{{/if}}
 </nav>

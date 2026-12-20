@@ -20,7 +20,7 @@ export function buildMemberCard(actor, { onRemove } = {}) {
 	else if (actor.system.retainer) nameClass = 'party-name name-retainer'
 	nameEl.className = nameClass
 	nameEl.textContent = actor.name
-	nameEl.title = actor.name
+	nameEl.dataset.tooltipText = actor.name
 	card.appendChild(nameEl)
 
 	const body = document.createElement('div')
