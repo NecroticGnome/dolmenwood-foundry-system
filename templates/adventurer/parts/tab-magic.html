@@ -17,6 +17,10 @@
 			<i class="fa-solid fa-hand-holding-seedling"></i>
 			<span>{{localize "DOLMEN.Magic.Tabs.Knacks"}}</span>
 		</a>
+		<a class="item {{#unless itemSpells.length}}disabled{{/unless}}" data-tab="items" data-group="magic">
+			<i class="fa-solid fa-wand-sparkles"></i>
+			<span>{{localize "DOLMEN.Magic.Tabs.Items"}}</span>
+		</a>
 	</nav>
 
 	<!-- Arcane Magic Sub-tab -->
@@ -376,5 +380,38 @@
 			<p>{{localize "DOLMEN.Magic.Disabled"}}</p>
 		</div>
 		{{/if}}
+	</section>
+
+	<!-- Magic Items Sub-tab: wands, rods, staves and scrolls -->
+	<section class="magic-tab-content sub-tab-content" data-group="magic" data-tab="items">
+		<div class="two-columns item-spells">
+			{{#each itemSpells}}
+			<section class="boxed-section" data-item-id="{{this.id}}">
+				<h2 class="item-spells-header" data-action="openItem" data-item-id="{{this.id}}">
+					<img src="{{this.img}}" class="spell-image">
+					<span>{{this.name}}</span>
+					<span class="item-spells-charges"{{#unless this.hasCharges}} data-tooltip="DOLMEN.Magic.Items.HintUnlimited"{{/unless}}>{{#if this.hasCharges}}{{localize "DOLMEN.Magic.Items.Charges"}} {{this.chargesLabel}}{{else}}{{localize "DOLMEN.Magic.Items.Unlimited"}}{{/if}}</span>
+				</h2>
+				<div class="spell-list">
+					<div class="spell-rank-group">
+						{{#each this.spells}}
+						<div class="spell-row" data-spell-index="{{this.index}}" data-action="openItemSpell">
+							<img src="{{this.img}}" class="spell-image">
+							<span class="spell-name">{{this.name}}</span>
+							<span class="item-spell-rank" data-tooltip="DOLMEN.Magic.Items.RankHint">{{#if this.rank}}{{localize "DOLMEN.Magic.SpellRank"}} {{this.rank}}{{/if}}</span>
+							<span class="spell-controls">
+								{{#unless ../spent}}
+								<a class="spell-control" data-action="castItemSpell" title="{{localize 'DOLMEN.Magic.Cast'}}">
+									<i class="fas fa-sparkles"></i>
+								</a>
+								{{/unless}}
+							</span>
+						</div>
+						{{/each}}
+					</div>
+				</div>
+			</section>
+			{{/each}}
+		</div>
 	</section>
 </section>

@@ -2,6 +2,7 @@
 import { buildChoices, buildChoicesWithBlank, buildQualityOptions, CHOICE_KEYS } from './utils/choices.js'
 import { EFFECT_FIELDS, BOOLEAN_TARGETS, getEffectTargetLabel, getEffectGroupForTarget, getEffectEntries } from './effect-fields.js'
 import { openCodex } from './utils/codex.js'
+import { SPELL_TYPES, itemSpellData, itemSpellsUpdate, openItemSpell } from './sheet/item-spells.js'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
 const { ItemSheetV2 } = foundry.applications.sheets
@@ -24,7 +25,9 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 		actions: {
 			addStatEffect: DolmenItemSheet._onAddStatEffect,
 			removeStatEffect: DolmenItemSheet._onRemoveStatEffect,
-			toggleStatEffect: DolmenItemSheet._onToggleStatEffect
+			toggleStatEffect: DolmenItemSheet._onToggleStatEffect,
+			removeItemSpell: DolmenItemSheet._onRemoveItemSpell,
+			openItemSpell: DolmenItemSheet._onOpenItemSpell
 		}
 	}
 
@@ -130,6 +133,11 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 		context.isContainer = this.item.type === 'Container'
 		context.isGear = !context.isSpell && !context.isHolySpell && !context.isGlamour && !context.isRune
 		context.isRankedSpell = context.isSpell || context.isHolySpell
+		context.canHoldSpells = 'spells' in this.item.system
+		const hasSpells = this.item.system.spells?.length > 0
+		context.spellsLocked = context.canHoldSpells && hasSpells
+		context.showSpells = context.canHoldSpells && (this.item.system.castsSpells || hasSpells)
+		context.chargesLeft = Math.max(0, (this.item.system.charges?.max || 0) - (this.item.system.charges?.value || 0))
 		context.hasCodexLink = !!this.item.system.codexUuid
 		context.tabs = this._getTabs()
 
@@ -150,7 +158,7 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 			: ''
 
 		// Weapon choices
-		context.weaponTypeChoices = buildChoicesWithBlank('DOLMEN.Item.WeaponType', CHOICE_KEYS.weaponTypes)
+		context.weaponTypeChoices = { '': ' ', ...buildChoices('DOLMEN.Item.WeaponType', CHOICE_KEYS.weaponTypes) }
 		context.weaponSizeChoices = buildChoices('DOLMEN.Item.Size', CHOICE_KEYS.sizes)
 		context.qualityOptions = buildQualityOptions(this.item.system.qualities)
 		context.hasMissile = (this.item.system.qualities || []).includes('missile')
@@ -324,6 +332,20 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 			})
 		}
 
+		// Has Charges isn't stored: an item has charges when its maximum is above 0
+		this.element.querySelector('.has-charges')?.addEventListener('change', (event) => {
+			event.stopPropagation()
+			this.item.update({ 'system.charges': { max: event.currentTarget.checked ? 1 : null, value: 0 } })
+		})
+
+		// charges.value counts charges used, so the sheet's Charges Left is converted
+		this.element.querySelector('.charges-left')?.addEventListener('change', (event) => {
+			event.stopPropagation()
+			const max = this.item.system.charges.max
+			const left = Math.min(Math.max(Math.trunc(event.currentTarget.valueAsNumber) || 0, 0), max)
+			this.item.update({ 'system.charges.value': max - left })
+		})
+
 		// Handle Effect item drops onto gear items
 		if (this._isGearType()) {
 			this.element.addEventListener('drop', async (ev) => {
@@ -335,6 +357,14 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 				}
 				if (data.type !== 'Item') return
 				const droppedItem = await fromUuid(data.uuid)
+				// a spell dropped on a wand, rod, staff or scroll: it can cast it
+				if (droppedItem && SPELL_TYPES.includes(droppedItem.type) && 'spells' in this.item.system) {
+					await this.item.update({
+						'system.castsSpells': true,
+						...itemSpellsUpdate(this.item, [...this.item.system.spells, itemSpellData(droppedItem)])
+					})
+					return
+				}
 				if (!droppedItem || droppedItem.type !== 'Effect') return
 				const effects = foundry.utils.deepClone(this.item.system.statEffects || [])
 				for (const entry of getEffectEntries(droppedItem.system)) {
@@ -398,6 +428,16 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 		const effects = foundry.utils.deepClone(this.item.system.statEffects || [])
 		effects.splice(idx, 1)
 		await this.item.update({ 'system.statEffects': effects })
+	}
+
+	static async _onRemoveItemSpell(event, target) {
+		event.stopPropagation()
+		const index = Number(target.closest('[data-spell-index]').dataset.spellIndex)
+		await this.item.update(itemSpellsUpdate(this.item, this.item.system.spells.filter((_, i) => i !== index)))
+	}
+
+	static _onOpenItemSpell(_event, target) {
+		openItemSpell(this.item, Number(target.closest('[data-spell-index]').dataset.spellIndex))
 	}
 
 	static async _onToggleStatEffect(event, target) {

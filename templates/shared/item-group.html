@@ -92,6 +92,7 @@
 <div class="item-list-header item-header">
 	<i class="fas fa-shovel"></i>
 	<span class="type-label">{{this.label}}</span>
+	<i class="fas fa-bolt" data-tooltip="DOLMEN.Inventory.ColCharges"></i>
 	<i class="fas fa-weight-hanging" data-tooltip="DOLMEN.Inventory.ColWeight"></i>
 	<span class="item-quantity">{{localize "DOLMEN.Item.Quantity"}}</span>
 	<span class="item-controls"></span>
@@ -100,6 +101,7 @@
 <div class="item-row draggable item" data-item-id="{{this.id}}" data-action="openItem">
 	<img src="{{this.img}}" class="item-image">
 	<span class="item-name">{{this.name}}</span>
+	<span class="item-charges">{{#if this.hasCharges}}<span class="item-charges-icon charges-{{this.chargesState}}" data-item-id="{{this.id}}" title="{{this.chargesRemaining}}/{{this.chargesMax}}">{{this.chargesRemaining}}</span>{{else}}-{{/if}}</span>
 	<span class="item-weight">{{#if (eq @root.encumbranceMethod "slots")}}{{stackWeight this.system.weightSlots this.system.quantity this.system.stackSize}}{{else}}{{mul this.system.weightCoins this.system.quantity}}{{/if}}</span>
 	<span class="item-quantity">
 		<span class="qty-value">{{this.system.quantity}}</span>
@@ -179,6 +181,7 @@
 	<i class="fas {{#if this.isConsumable}}fa-flask{{else}}fa-mushroom{{/if}}"></i>
 	<span class="type-label">{{this.label}}</span>
 	<i class="fas fa-sparkles" data-tooltip="DOLMEN.Inventory.ColEffects"></i>
+	{{#if this.isConsumable}}<i class="fas fa-bolt" data-tooltip="DOLMEN.Inventory.ColCharges"></i>{{/if}}
 	<i class="fas fa-weight-hanging" data-tooltip="DOLMEN.Inventory.ColWeight"></i>
 	<span class="item-quantity">{{localize "DOLMEN.Item.Quantity"}}</span>
 	<span class="item-controls"></span>
@@ -190,6 +193,7 @@
 	{{#if this.hasEffects}}<span class="item-notes"><i class="fas fa-memo tooltip"><span class="tooltiptext">{{this.tooltipEffects}}</span></i></span>
 	{{else}}<span class="item-notes">-</span>
 	{{/if}}
+	{{#if ../isConsumable}}<span class="item-charges">{{#if this.hasCharges}}<span class="item-charges-icon charges-{{this.chargesState}}" data-item-id="{{this.id}}" title="{{this.chargesRemaining}}/{{this.chargesMax}}">{{this.chargesRemaining}}</span>{{else}}-{{/if}}</span>{{/if}}
 	<span class="item-weight">{{#if (eq @root.encumbranceMethod "slots")}}{{stackWeight this.system.weightSlots this.system.quantity this.system.stackSize}}{{else}}{{mul this.system.weightCoins this.system.quantity}}{{/if}}</span>
 	<span class="item-quantity">
 		<span class="qty-value">{{this.system.quantity}}</span>
