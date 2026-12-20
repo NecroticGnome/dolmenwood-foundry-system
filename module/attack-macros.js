@@ -120,7 +120,7 @@ async function executeMacroMelee(sheet, weapon, attackMode, selectedModifiers, n
 	}
 
 	if (sheet.actor.system.exhaustion) {
-		modifierNames.push(`<span title="${sheet.actor.system.exhaustion}">${game.i18n.localize('DOLMEN.Exhaustion')}</span>`)
+		modifierNames.push(`<span data-tooltip-text="${sheet.actor.system.exhaustion}">${game.i18n.localize('DOLMEN.Exhaustion')}</span>`)
 	}
 
 	const attackModeName = attackMode !== 'normal'
@@ -199,7 +199,7 @@ async function executeMacroMissile(sheet, weapon, selectedModifiers, numericMod,
 	}
 
 	if (sheet.actor.system.exhaustion) {
-		modifierNames.push(`<span title="${sheet.actor.system.exhaustion}">${game.i18n.localize('DOLMEN.Exhaustion')}</span>`)
+		modifierNames.push(`<span data-tooltip-text="${sheet.actor.system.exhaustion}">${game.i18n.localize('DOLMEN.Exhaustion')}</span>`)
 	}
 
 	const { totalMod } = getAttackModifiers(sheet, 'missile', weapon.system.weaponType)

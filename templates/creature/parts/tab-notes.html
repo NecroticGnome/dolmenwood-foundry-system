@@ -52,7 +52,7 @@
 			{{#each enrichedAbilities}}
 			<div class="ability-row" draggable="true" data-ability-index="{{@index}}">
 				<span class="ability-text"><b>{{this.name}}:</b> {{{this.enrichedDescription}}}</span>
-				<a class="remove-ability rollable" data-action="removeAbility" data-ability-index="{{@index}}" title="{{localize 'DOLMEN.Creature.RemoveAbility'}}"><i class="fas fa-square-x"></i></a>
+				<a class="remove-ability rollable" data-action="removeAbility" data-ability-index="{{@index}}" data-tooltip="DOLMEN.Creature.RemoveAbility" aria-label="{{localize 'DOLMEN.Creature.RemoveAbility'}}"><i class="fas fa-square-x"></i></a>
 			</div>
 			{{/each}}
 			<a class="add-ability-row" data-action="addAbility">{{localize "DOLMEN.Creature.AddAbility"}}</a>
@@ -62,7 +62,7 @@
 				<label>{{localize "DOLMEN.Item.CodexLink"}}</label>
 				<div class="codex-input-group">
 					<input type="text" name="system.codexUuid" value="{{system.codexUuid}}" placeholder="UUID">
-					<button type="button" class="codex-link-btn" title="{{localize " DOLMEN.Item.CodexOpen"}}">
+					<button type="button" class="codex-link-btn" data-tooltip="DOLMEN.Item.CodexOpen" aria-label="{{localize 'DOLMEN.Item.CodexOpen'}}">
 						<i class="fas fa-book-open"></i>
 					</button>
 				</div>

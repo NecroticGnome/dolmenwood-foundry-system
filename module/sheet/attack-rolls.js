@@ -13,6 +13,7 @@ import { getWeaponTypesForGroup, WEAPON_PROF_GROUPS } from '../utils/choices.js'
 import { createAttackMacro } from '../attack-macros.js'
 import { resolveD20Roll, withNaturalNote } from '../utils/natural-rolls.js'
 import { consumeAmmo } from './ammunition.js'
+import { sendItemToChat } from './item-spells.js'
 
 /* -------------------------------------------- */
 /*  Weapon Helpers                              */
@@ -622,8 +623,7 @@ export function openModifierPanel(sheet, weapon, attackMode, position, proficien
 	const rollLabel = game.i18n.localize('DOLMEN.Attack.Roll')
 
 	// Build HTML
-	const saveMacroTitle = game.i18n.localize('DOLMEN.Attack.SaveMacro')
-	let html = `<div class="roll-btn-row"><div class="roll-btn"><i class="fas fa-dice-d20"></i> ${rollLabel}</div><div class="save-macro-btn" title="${saveMacroTitle}"><i class="fas fa-bookmark"></i></div></div>`
+	let html = `<div class="roll-btn-row"><div class="roll-btn"><i class="fas fa-dice-d20"></i> ${rollLabel}</div><div class="save-macro-btn" data-tooltip="DOLMEN.Attack.SaveMacro"><i class="fas fa-bookmark"></i></div></div>`
 
 	// Modifier toggles (if any exist)
 	if (modifiers.length > 0) {
@@ -780,7 +780,7 @@ async function executeMeleeAttack(sheet, weapon, attackMode, selectedModifiers, 
 
 	// Add exhaustion badge
 	if (sheet.actor.system.exhaustion) {
-		modifierNames.push(`<span title="${sheet.actor.system.exhaustion}">${game.i18n.localize('DOLMEN.Exhaustion')}</span>`)
+		modifierNames.push(`<span data-tooltip-text="${sheet.actor.system.exhaustion}">${game.i18n.localize('DOLMEN.Exhaustion')}</span>`)
 	}
 
 	// Attack type name for chat
@@ -1095,8 +1095,7 @@ export function openMissileModifierPanel(sheet, weapon, position, proficient = t
 	const rollLabel = game.i18n.localize('DOLMEN.Attack.Roll')
 
 	// Build HTML
-	const saveMacroTitle = game.i18n.localize('DOLMEN.Attack.SaveMacro')
-	let html = `<div class="roll-btn-row"><div class="roll-btn"><i class="fas fa-dice-d20"></i> ${rollLabel}</div><div class="save-macro-btn" title="${saveMacroTitle}"><i class="fas fa-bookmark"></i></div></div>`
+	let html = `<div class="roll-btn-row"><div class="roll-btn"><i class="fas fa-dice-d20"></i> ${rollLabel}</div><div class="save-macro-btn" data-tooltip="DOLMEN.Attack.SaveMacro"><i class="fas fa-bookmark"></i></div></div>`
 
 	// Modifier toggles
 	if (modifiers.length > 0) {
@@ -1248,7 +1247,7 @@ async function executeMissileAttack(sheet, weapon, selectedModifiers, numericMod
 
 	// Add exhaustion badge
 	if (sheet.actor.system.exhaustion) {
-		modifierNames.push(`<span title="${sheet.actor.system.exhaustion}">${game.i18n.localize('DOLMEN.Exhaustion')}</span>`)
+		modifierNames.push(`<span data-tooltip-text="${sheet.actor.system.exhaustion}">${game.i18n.localize('DOLMEN.Exhaustion')}</span>`)
 	}
 
 	// Compute total attack modifier (includes range modifier)
@@ -1353,36 +1352,41 @@ export function onWeaponInventoryAttack(sheet, event) {
 	const isMissile = qualities.includes('missile')
 	const proficient = isWeaponProficient(sheet, weapon)
 
-	if (isMelee && isMissile) {
-		// Dual-quality weapon: let user pick melee or missile
-		const html = `
-			<div class="weapon-menu-item" data-attack-quality="melee">
-				<i class="fas fa-swords"></i>
-				<span class="weapon-name">${game.i18n.localize('DOLMEN.Item.Quality.melee')}</span>
-			</div>
-			<div class="weapon-menu-item" data-attack-quality="missile">
-				<i class="fas fa-bow-arrow"></i>
-				<span class="weapon-name">${game.i18n.localize('DOLMEN.Item.Quality.missile')}</span>
-			</div>
-		`
+	if (isMelee && !isMissile) {
+		openMeleeAttackTypeForWeapon(sheet, weapon, proficient, position)
+	} else {
+		// pick melee or missile, or send the weapon to chat
+		const quality = (key, icon) => `
+			<div class="weapon-menu-item" data-attack-quality="${key}">
+				<i class="fas ${icon}"></i>
+				<span class="weapon-name">${game.i18n.localize(`DOLMEN.Item.Quality.${key}`)}</span>
+			</div>`
+		const html = (isMelee ? quality('melee', 'fa-swords') : '') + (isMissile ? quality('missile', 'fa-bow-arrow') : '') + sendToChatEntry()
 		createContextMenu(sheet, {
 			html,
 			position,
 			onItemClick: (item, menu) => {
 				const quality = item.dataset.attackQuality
 				menu.remove()
-				if (quality === 'melee') {
+				if (!quality) {
+					sendItemToChat(sheet.actor, weapon)
+				} else if (quality === 'melee') {
 					setTimeout(() => openMeleeAttackTypeForWeapon(sheet, weapon, proficient, position), 0)
 				} else {
 					setTimeout(() => openMissileRangeMenu(sheet, [weapon], position), 0)
 				}
 			}
 		})
-	} else if (isMelee) {
-		openMeleeAttackTypeForWeapon(sheet, weapon, proficient, position)
-	} else if (isMissile) {
-		openMissileRangeMenu(sheet, [weapon], position)
 	}
+}
+
+/** The Send to Chat entry of an inventory weapon's menu. */
+function sendToChatEntry() {
+	return `
+		<div class="weapon-menu-item" data-send-to-chat="true">
+			<i class="fas fa-comment"></i>
+			<span class="weapon-name">${game.i18n.localize('DOLMEN.Inventory.SendToChat')}</span>
+		</div>`
 }
 
 /**
@@ -1403,7 +1407,7 @@ function openMeleeAttackTypeForWeapon(sheet, weapon, proficient, position) {
 			<i class="fas ${t.icon}"></i>
 			<span class="weapon-name">${game.i18n.localize(t.nameKey)}</span>
 		</div>
-	`).join('')
+	`).join('') + sendToChatEntry()
 
 	createContextMenu(sheet, {
 		html,
@@ -1411,6 +1415,7 @@ function openMeleeAttackTypeForWeapon(sheet, weapon, proficient, position) {
 		onItemClick: (item, menu) => {
 			const attackMode = item.dataset.attackMode
 			menu.remove()
+			if (!attackMode) return sendItemToChat(sheet.actor, weapon)
 			setTimeout(() => openModifierPanel(sheet, weapon, attackMode, position, proficient), 0)
 		}
 	})

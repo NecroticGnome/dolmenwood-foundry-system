@@ -21,7 +21,7 @@
 					{{/each}}
 				</select>
 				{{#if @root.riderActor}}
-				<a class="rider-open-btn" title="{{localize 'DOLMEN.Horse.OpenRider'}}">
+				<a class="rider-open-btn" data-tooltip="DOLMEN.Horse.OpenRider">
 					<img src="{{@root.riderActor.img}}" class="rider-portrait">
 					<span class="rider-name">{{@root.riderActor.name}}</span>
 				</a>

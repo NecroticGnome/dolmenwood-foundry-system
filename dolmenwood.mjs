@@ -15,7 +15,7 @@ import DolmenKindredSheet from './module/dolmen-kindred-sheet.js'
 import DolmenClassSheet from './module/dolmen-class-sheet.js'
 import DolmenActor from './module/dolmen-actor.js'
 import DolmenItem from './module/dolmen-item.js'
-import { AdventurerDataModel, CreatureDataModel, HorseDataModel, VehicleDataModel, PartyDataModel, GearDataModel, ContainerDataModel, TreasureDataModel, WeaponDataModel, SpellDataModel, HolySpellDataModel, ArmorDataModel, ForagedDataModel, ConsumableDataModel, GlamourDataModel, RuneDataModel, KindredDataModel, ClassDataModel, EffectDataModel } from './module/data-models.mjs'
+import { AdventurerDataModel, CreatureDataModel, HorseDataModel, VehicleDataModel, PartyDataModel, GenericItemDataModel, ContainerDataModel, TreasureDataModel, WeaponDataModel, SpellDataModel, HolySpellDataModel, ArmorDataModel, ForagedDataModel, ConsumableDataModel, GlamourDataModel, RuneDataModel, KindredDataModel, ClassDataModel, EffectDataModel } from './module/data-models.mjs'
 import { setupDamageContextMenu, autoApplyDamage, handleDamageSocket } from './module/chat-damage.js'
 import { createSaveLinkEnricher, createChanceLinkEnricher, openInlineSaveModifierPanel, rollChance, rollSaveForControlled } from './module/chat-save.js'
 import { createAbilityLinkEnricher, createSkillLinkEnricher, onInlineCheckClick } from './module/chat-checks.js'
@@ -30,6 +30,7 @@ import { getFaSymbol, getRuneUsage } from './module/sheet/data-context.js'
 import { registerCombatSystem, registerCombatSettings } from './module/combat/combat.js'
 import { initDungeonTracker, toggleDungeonTracker, onLightSourcesChanged, onTrackerPausedChanged, onTurnCounterChanged, onRestBaselineChanged, onTokenLightsChanged, handleLightSocket } from './module/dungeon-tracker/dungeon-tracker.js'
 import { initPartyViewer, togglePartyViewer, onActivePartyChanged } from './module/party-viewer/party-viewer.js'
+import { registerItemSpellsTour } from './module/item-spells-tour.js'
 import { openCreatureImportDialog, importCreatureStatblock } from './module/creature-importer.js'
 import { runMigrations, fillCreatureTreasure } from './module/migrations.js'
 import { rollCreatureTreasure, rollTreasure, registerTreasureLinks } from './module/sheet/treasure.js'
@@ -529,7 +530,7 @@ Hooks.once('init', function () {
 		Party: PartyDataModel
 	}
 	CONFIG.Item.dataModels = {
-		Item: GearDataModel,
+		Item: GenericItemDataModel,
 		Treasure: TreasureDataModel,
 		Weapon: WeaponDataModel,
 		Armor: ArmorDataModel,
@@ -1087,6 +1088,7 @@ Hooks.once('ready', async function () {
 	initDungeonTracker()
 	initPartyViewer()
 	registerPartyTour()
+	registerItemSpellsTour()
 
 	// Set turn marker to system image
 	if (game.user.isGM) {
