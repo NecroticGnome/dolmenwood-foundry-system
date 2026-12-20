@@ -101,7 +101,7 @@
 <div class="item-row draggable item" data-item-id="{{this.id}}" data-action="openItem">
 	<img src="{{this.img}}" class="item-image">
 	<span class="item-name">{{this.name}}</span>
-	<span class="item-charges">{{#if this.hasCharges}}<span class="item-charges-icon charges-{{this.chargesState}}" data-item-id="{{this.id}}" title="{{this.chargesRemaining}}/{{this.chargesMax}}">{{this.chargesRemaining}}</span>{{else}}-{{/if}}</span>
+	<span class="item-charges">{{#if this.hasCharges}}<span class="item-charges-icon charges-{{this.chargesState}}" data-item-id="{{this.id}}" data-tooltip-text="{{this.chargesRemaining}}/{{this.chargesMax}}">{{this.chargesRemaining}}</span>{{else}}-{{/if}}</span>
 	<span class="item-weight">{{#if (eq @root.encumbranceMethod "slots")}}{{stackWeight this.system.weightSlots this.system.quantity this.system.stackSize}}{{else}}{{mul this.system.weightCoins this.system.quantity}}{{/if}}</span>
 	<span class="item-quantity">
 		<span class="qty-value">{{this.system.quantity}}</span>
@@ -193,7 +193,7 @@
 	{{#if this.hasEffects}}<span class="item-notes"><i class="fas fa-memo tooltip"><span class="tooltiptext">{{this.tooltipEffects}}</span></i></span>
 	{{else}}<span class="item-notes">-</span>
 	{{/if}}
-	{{#if ../isConsumable}}<span class="item-charges">{{#if this.hasCharges}}<span class="item-charges-icon charges-{{this.chargesState}}" data-item-id="{{this.id}}" title="{{this.chargesRemaining}}/{{this.chargesMax}}">{{this.chargesRemaining}}</span>{{else}}-{{/if}}</span>{{/if}}
+	{{#if ../isConsumable}}<span class="item-charges">{{#if this.hasCharges}}<span class="item-charges-icon charges-{{this.chargesState}}" data-item-id="{{this.id}}" data-tooltip-text="{{this.chargesRemaining}}/{{this.chargesMax}}">{{this.chargesRemaining}}</span>{{else}}-{{/if}}</span>{{/if}}
 	<span class="item-weight">{{#if (eq @root.encumbranceMethod "slots")}}{{stackWeight this.system.weightSlots this.system.quantity this.system.stackSize}}{{else}}{{mul this.system.weightCoins this.system.quantity}}{{/if}}</span>
 	<span class="item-quantity">
 		<span class="qty-value">{{this.system.quantity}}</span>

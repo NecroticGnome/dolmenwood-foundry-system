@@ -357,7 +357,7 @@
 				<span class="item-spell-rank" data-tooltip="DOLMEN.Magic.Items.RankHint">{{#if this.system.rank}}{{localize "DOLMEN.Magic.SpellRank"}} {{this.system.rank}}{{/if}}</span>
 				{{#if @root.editable}}
 				<span class="spell-controls">
-					<a class="spell-control" data-action="removeItemSpell" title="{{localize 'DOLMEN.Delete'}}"><i class="fas fa-square-x"></i></a>
+					<a class="spell-control" data-action="removeItemSpell" data-tooltip="DOLMEN.Delete" aria-label="{{localize 'DOLMEN.Delete'}}"><i class="fas fa-square-x"></i></a>
 				</span>
 				{{/if}}
 			</div>
