@@ -107,7 +107,7 @@
 	gap: 4px;
 }
 
-.dolmen.sheet.vehicle .vehicle-coins-grid .coin-input input[type="number"] {
+.dolmen.sheet.vehicle .vehicle-coins-grid .coin-input input {
 	flex: 1;
 	width: 50px;
 }

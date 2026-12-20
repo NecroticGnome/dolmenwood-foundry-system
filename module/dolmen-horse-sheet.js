@@ -8,14 +8,15 @@ import { createChatMessage } from './sheet/chat-helpers.js'
 import { createContextMenu } from './sheet/context-menu.js'
 import { getDieIconFromFormula, getAttackTarget, buildDamageFlags } from './sheet/attack-rolls.js'
 import { parseSaveLinks } from './chat-save.js'
-import { prepareItemData, groupItemsByType, computeEncumbrance, calcItemWeight } from './sheet/data-context.js'
+import { prepareItemData, groupItemsByType, calcItemWeight } from './sheet/data-context.js'
 import { setupAdjustableInputListeners } from './sheet/listeners.js'
 import { onOpenItem, onDeleteItem, onIncreaseQty, onDecreaseQty, onToggleContainer, onDropItemSimple } from './sheet/inventory-actions.js'
+import { TypedAmountsMixin } from './sheet/typed-amounts.js'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
 const { ActorSheetV2 } = foundry.applications.sheets
 
-class DolmenHorseSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+class DolmenHorseSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorSheetV2)) {
 	static DEFAULT_OPTIONS = {
 		classes: ['dolmen', 'sheet', 'creature', 'horse'],
 		tag: 'form',
@@ -123,20 +124,6 @@ class DolmenHorseSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 		}
 		context.bardingValue = String(actor.system.barding)
 
-		// Compute rider's carried weight using adventurer encumbrance calculation
-		if (actor.system.riderType === 'actor' && actor.system.riderActorId) {
-			const rider = game.actors.get(actor.system.riderActorId)
-			if (rider?.type === 'Adventurer') {
-				const riderEnc = computeEncumbrance(rider)
-				// Slot mode returns {equipped, stowed} objects; weight mode returns flat {current}
-				if (riderEnc.equipped) {
-					actor.system._riderEncumbrance = (riderEnc.equipped.current || 0) + (riderEnc.stowed.current || 0)
-				} else {
-					actor.system._riderEncumbrance = riderEnc.current || 0
-				}
-			}
-		}
-
 		// Compute encumbrance (must run here, after all actors are prepared)
 		actor.system.computeEncumbrance()
 
@@ -150,7 +137,7 @@ class DolmenHorseSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 		// Base speeds from source (pre-derivation), adjusted from system (post-derivation)
 		const sourceSystem = actor._source.system
 		context.baseSpeed = sourceSystem.speed
-		context.adjustedSpeed = actor.system.speed
+		context.adjustedSpeed = actor.system.final.speed
 		context.speedHasAdj = context.baseSpeed !== context.adjustedSpeed
 
 		// Movement types: base vs adjusted for each

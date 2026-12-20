@@ -10,6 +10,7 @@ import { prepareTrackerGroups, DECLARATION_CONFIG, GROUP_CONFIG } from './combat
 import { GROUPS } from './combatant.js'
 import { rollMoraleCheck, rollReaction, rollSurprise, rollEncounterDistance, rollInitiativeForGroup, setGroupInitiative, allGroupsRolled } from './combat-rolls.js'
 import { createContextMenu } from '../sheet/context-menu.js'
+import { partyTokensOnScene } from '../party/party.js'
 
 const { CombatTracker } = foundry.applications.sidebar.tabs
 const { DialogV2 } = foundry.applications.api
@@ -157,13 +158,11 @@ export default class DolmenCombatTracker extends CombatTracker {
 			group.diceIcon = DICE_ICONS[group.initiative] || 'fa-dice-d6'
 		}
 
-		// Show "Add Party" button if party viewer is enabled and has members on this scene
+		// Show "Add Party" button if party viewer is enabled and active-party members have tokens on this scene
 		try {
-			const sceneId = canvas.scene?.id
-			const entries = game.settings.get('dolmenwood', 'partyMembers') || []
 			context.showAddParty = context.isGM
 				&& game.settings.get('dolmenwood', 'showPartyViewer')
-				&& entries.some(e => e.sceneId === sceneId)
+				&& partyTokensOnScene(canvas.scene).length > 0
 		} catch {
 			context.showAddParty = false
 		}
@@ -527,8 +526,7 @@ export default class DolmenCombatTracker extends CombatTracker {
 	}
 
 	/**
-	 * Add all party viewer members to combat in the Friendly group.
-	 * Uses stored token references directly.
+	 * Add the active party's members' tokens on this scene to combat in the Friendly group.
 	 */
 	static async _onAddParty() {
 		let combat = this.viewed
@@ -539,16 +537,11 @@ export default class DolmenCombatTracker extends CombatTracker {
 			combat = await Combat.create({ scene: scene.id })
 		}
 
-		const partyEntries = game.settings.get('dolmenwood', 'partyMembers') || []
 		const existingTokenIds = new Set(combat.combatants.map(c => c.tokenId))
 
 		const toCreate = []
-		for (const entry of partyEntries) {
-			// Only add tokens from the current scene
-			if (entry.sceneId !== scene.id) continue
-			if (existingTokenIds.has(entry.tokenId)) continue
-			const tokenDoc = scene.tokens.get(entry.tokenId)
-			if (!tokenDoc) continue
+		for (const tokenDoc of partyTokensOnScene(scene)) {
+			if (existingTokenIds.has(tokenDoc.id)) continue
 			toCreate.push({
 				tokenId: tokenDoc.id,
 				sceneId: scene.id,

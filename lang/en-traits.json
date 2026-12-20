@@ -54,7 +54,7 @@
 			"Resilience": "Resilience",
 			"ResilienceDesc": "+4 bonus to Saving Throws against fungal spores and fungal poisons, and a +2 bonus to all other Saving Throws.",
 			"ResilienceFungal": "Resilience (fungal spores/poisons)",
-			"ResilienceClassDesc": "+2 bonus to Saving Throws against fungal spores and poisons (other hardiness is included in the save targets).",
+			"ResilienceClassDesc": "+2 bonus to Saving Throws against fungal spores and fungal poisons (other hardiness is included in the save targets).",
 			"SymbioticFlesh": "Symbiotic Flesh",
 			"SymbioticFleshDesc": "At each level, gain a random symbiotic trait from the Symbiotic Flesh table (20 possible infestations).",
 			"EnchantedMelody": "Mad Revelry",

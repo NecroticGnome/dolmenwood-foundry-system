@@ -1,0 +1,10 @@
+<section class="tab-content tab-members {{tab.cssClass}}" data-group="primary" data-tab="members">
+	<section class="party-members boxed-section">
+		<h2><i class="fas fa-users"></i> {{localize "DOLMEN.Party.Members"}}</h2>
+		<div class="party-member-list"></div>
+		{{#if (and isGM system.manualOrder)}}
+		<button type="button" class="party-btn party-sort" data-action="sortMembers" data-tooltip="DOLMEN.Party.SortMembersHint"><i class="fa-solid fa-arrow-down-a-z"></i> {{localize "DOLMEN.Party.SortMembers"}}</button>
+		{{/if}}
+		{{#if isGM}}<p class="party-hint">{{localize "DOLMEN.Party.MembersHint"}}</p>{{/if}}
+	</section>
+</section>

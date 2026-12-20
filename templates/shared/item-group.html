@@ -3,9 +3,9 @@
 	<i class="fas fa-swords"></i>
 	<span class="type-label">{{this.label}}</span>
 	<span class="item-qualities">{{localize "DOLMEN.Item.Qualities"}}</span>
-	<i class="fas fa-heart-crack"></i>
-	<i class="fas fa-bolt"></i>
-	<i class="fas fa-weight-hanging"></i>
+	<i class="fas fa-heart-crack" data-tooltip="DOLMEN.Inventory.ColDamage"></i>
+	<i class="fas fa-bolt" data-tooltip="DOLMEN.Inventory.ColCharges"></i>
+	<i class="fas fa-weight-hanging" data-tooltip="DOLMEN.Inventory.ColWeight"></i>
 	<span class="item-quantity">{{localize "DOLMEN.Item.Quantity"}}</span>
 	<span class="item-controls"></span>
 </div>
@@ -49,8 +49,8 @@
 	<span class="type-label">{{this.label}}</span>
 	<span class="item-bulk">{{localize "DOLMEN.Item.Bulk.label"}}</span>
 	<span class="item-ac">{{localize "DOLMEN.Item.AC"}}</span>
-	<i class="fas fa-bolt"></i>
-	<i class="fas fa-weight-hanging"></i>
+	<i class="fas fa-bolt" data-tooltip="DOLMEN.Inventory.ColCharges"></i>
+	<i class="fas fa-weight-hanging" data-tooltip="DOLMEN.Inventory.ColWeight"></i>
 	<span class="item-quantity">{{localize "DOLMEN.Item.Quantity"}}</span>
 	<span class="item-controls"></span>
 </div>
@@ -92,7 +92,7 @@
 <div class="item-list-header item-header">
 	<i class="fas fa-shovel"></i>
 	<span class="type-label">{{this.label}}</span>
-	<i class="fas fa-weight-hanging"></i>
+	<i class="fas fa-weight-hanging" data-tooltip="DOLMEN.Inventory.ColWeight"></i>
 	<span class="item-quantity">{{localize "DOLMEN.Item.Quantity"}}</span>
 	<span class="item-controls"></span>
 </div>
@@ -131,10 +131,10 @@
 <div class="item-list-header treasure-header">
 	<i class="fas fa-gem"></i>
 	<span class="type-label">{{this.label}}</span>
-	<i class="fa-duotone fa-light fa-coin coin-icon coin-gold"></i>
-	<i class="fas fa-sparkles"></i>
-	<i class="fas fa-bolt"></i>
-	<i class="fas fa-weight-hanging"></i>
+	<i class="fa-duotone fa-light fa-coin coin-icon coin-gold" data-tooltip="DOLMEN.Inventory.ColValue"></i>
+	<i class="fas fa-sparkles" data-tooltip="DOLMEN.Inventory.ColEffects"></i>
+	<i class="fas fa-bolt" data-tooltip="DOLMEN.Inventory.ColCharges"></i>
+	<i class="fas fa-weight-hanging" data-tooltip="DOLMEN.Inventory.ColWeight"></i>
 	<span class="item-quantity">{{localize "DOLMEN.Item.Quantity"}}</span>
 	<span class="item-controls"></span>
 </div>
@@ -178,8 +178,8 @@
 <div class="item-list-header {{this.typeLower}}-header">
 	<i class="fas {{#if this.isConsumable}}fa-flask{{else}}fa-mushroom{{/if}}"></i>
 	<span class="type-label">{{this.label}}</span>
-	<i class="fas fa-sparkles"></i>
-	<i class="fas fa-weight-hanging"></i>
+	<i class="fas fa-sparkles" data-tooltip="DOLMEN.Inventory.ColEffects"></i>
+	<i class="fas fa-weight-hanging" data-tooltip="DOLMEN.Inventory.ColWeight"></i>
 	<span class="item-quantity">{{localize "DOLMEN.Item.Quantity"}}</span>
 	<span class="item-controls"></span>
 </div>

@@ -1,0 +1,14 @@
+<section class="tab-content tab-stash {{tab.cssClass}}" data-group="primary" data-tab="stash">
+	<div class="vehicle-cargo-row">
+		<section class="stowed-items inventory boxed-section" data-item-list="stowed">
+			<h2><i class="fas fa-sack"></i> {{localize "DOLMEN.Party.Stash"}}</h2>
+			<div class="item-list stowed-list" data-item-list="stowed">
+				{{> "systems/dolmenwood/templates/shared/container-list.html"}}
+			</div>
+		</section>
+		<section class="vehicle-coins boxed-section">
+			<h2><i class="fas fa-coins"></i> {{localize "DOLMEN.Coins.Title"}}</h2>
+			{{> "systems/dolmenwood/templates/shared/coins-grid.html" gridClass="vehicle-coins-grid"}}
+		</section>
+	</div>
+</section>

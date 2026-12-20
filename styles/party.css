@@ -1,0 +1,175 @@
+/* ── Party sheet ── */
+
+/* a box like the ones in the tabs below (layout.css), whose styles only reach inside a tab */
+.dolmen.sheet.party .party-header {
+	display: grid;
+	grid-template-columns: 4rem 1fr auto;
+	grid-template-areas: "portrait main pool" "actions actions actions";
+	gap: 0.5rem 0.75rem;
+	align-items: center;
+	margin: 0.5rem;
+	padding: 0.5rem;
+	background-color: var(--dolmen-color-background);
+	border: 2px solid var(--dolmen-color-title-background);
+}
+
+.dolmen.sheet.party .party-header input:not([type="checkbox"]) {
+	background-color: var(--dolmen-color-box-background);
+	color: var(--dolmen-color-text);
+}
+
+/* wide enough for five-figure hoards */
+.dolmen.sheet.party .vehicle-coins {
+	width: 9.5rem;
+}
+
+.dolmen.sheet.party .vehicle-coins-grid .coin {
+	align-items: stretch;
+}
+
+.dolmen.sheet.party .vehicle-coins-grid .coin label {
+	margin: 0 0 0 1.6rem;
+}
+
+.dolmen.sheet.party .vehicle-coins-grid .coin-input {
+	gap: 0.5rem;
+}
+
+.dolmen.sheet.party .vehicle-coins-grid .coin-input input {
+	width: 0;
+	min-width: 0;
+}
+
+/* in a short window the tab scrolls, rather than squashing the cards */
+.dolmen.sheet.party .party-members {
+	flex: 0 0 auto;
+	gap: 0.5rem;
+}
+
+.dolmen.sheet.party .party-header-portrait {
+	grid-area: portrait;
+	width: 4rem;
+	height: 4rem;
+	object-fit: cover;
+	border: none;
+}
+
+.dolmen.sheet.party .party-header-portrait[data-action] {
+	cursor: pointer;
+}
+
+.dolmen.sheet.party .party-header-main {
+	grid-area: main;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.dolmen.sheet.party .party-header-name {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	font-size: 1.4rem;
+}
+
+.dolmen.sheet.party .party-header-status {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.dolmen.sheet.party .party-active-badge {
+	font-weight: bold;
+}
+
+.dolmen.sheet.party .party-may-take {
+	position: relative;
+	width: 1.5rem;
+	text-align: center;
+	font-size: 1.1rem;
+}
+
+/* the padlock is all that shows: the checkbox lies over it unseen */
+.dolmen.sheet.party .party-may-take input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.dolmen.sheet.party .party-may-take input:focus-visible + i {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.dolmen.sheet.party .party-xp-pool {
+	grid-area: pool;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 0.25rem 0.5rem;
+	border: 1px dashed currentColor;
+	border-radius: 0.25rem;
+}
+
+.dolmen.sheet.party .party-xp-pool input {
+	width: 6rem;
+	text-align: center;
+}
+
+.dolmen.sheet.party .party-header-actions {
+	grid-area: actions;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+}
+
+.dolmen.sheet.party .party-btn {
+	flex: 0 0 auto;
+	width: auto;
+	white-space: nowrap;
+}
+
+.dolmen.sheet.party .party-member-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+	gap: 0.375rem;
+	width: auto;
+	min-height: 3rem;
+}
+
+/* how to add members, until there is one */
+.dolmen.sheet.party .party-member-list:not(:empty) ~ .party-hint {
+	display: none;
+}
+
+.dolmen.sheet.party .party-member-card.drop-before {
+	box-shadow: -4px 0 0 var(--dolmen-color-h2);
+}
+
+.dolmen.sheet.party .party-member-card.drop-after {
+	box-shadow: 4px 0 0 var(--dolmen-color-h2);
+}
+
+.dolmen.sheet.party .party-sort {
+	align-self: flex-start;
+	margin: 0.375rem 0;
+}
+
+.dolmen.sheet.party .party-member-list:empty {
+	display: none;
+}
+
+.dolmen.sheet.party .party-hint {
+	margin: 0;
+	opacity: 0.7;
+	font-style: italic;
+}
+
+.party-move-lines {
+	margin: 0;
+	padding-left: 1.25rem;
+}

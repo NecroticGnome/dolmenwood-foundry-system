@@ -33,6 +33,7 @@ const layers = [
 			'combat-tracker.css',
 			'dungeon-tracker.css',
 			'party-viewer.css',
+			'party.css',
 			'effects.css',
 			'ui-theme.css'
 		]
