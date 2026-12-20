@@ -401,7 +401,7 @@
 							<span class="item-spell-rank" data-tooltip="DOLMEN.Magic.Items.RankHint">{{#if this.rank}}{{localize "DOLMEN.Magic.SpellRank"}} {{this.rank}}{{/if}}</span>
 							<span class="spell-controls">
 								{{#unless ../spent}}
-								<a class="spell-control" data-action="castItemSpell" title="{{localize 'DOLMEN.Magic.Cast'}}">
+								<a class="spell-control" data-action="castItemSpell" data-tooltip="DOLMEN.Magic.Cast" aria-label="{{localize 'DOLMEN.Magic.Cast'}}">
 									<i class="fas fa-sparkles"></i>
 								</a>
 								{{/unless}}
