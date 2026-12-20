@@ -188,7 +188,7 @@ export function flattenTraitObject(traitObj) {
 }
 
 /**
- * Get all active traits for the character (kindred + class or kindred-class).
+ * Get all active traits for the character (kindred + class, or kindred-class alone).
  * Reads from embedded Kindred/Class items first, then falls back to CONFIG for backward compatibility.
  * Deduplicates traits by ID to prevent double-application (e.g., Breggle kindred + Breggle class).
  * @param {Actor} actor - The actor
@@ -197,7 +197,7 @@ export function flattenTraitObject(traitObj) {
 export function getAllActiveTraits(actor) {
 	const traits = []
 	const seenIds = new Set()
-	const kindredItem = actor.items.find(i => i.type === 'Kindred')
+	const kindredItem = isKindredClass(actor) ? null : actor.items.find(i => i.type === 'Kindred')
 	const classItem = actor.items.find(i => i.type === 'Class')
 
 	// If we have embedded items, read traits from them
