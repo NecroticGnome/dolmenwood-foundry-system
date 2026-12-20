@@ -558,6 +558,15 @@ Hooks.once('init', function () {
 		default: ''
 	})
 
+	game.settings.register('dolmenwood', 'refereeOnlyChecks', {
+		name: 'DOLMEN.Settings.RefereeOnlyChecks',
+		hint: 'DOLMEN.Settings.RefereeOnlyChecksHint',
+		scope: 'world',
+		config: true,
+		type: Boolean,
+		default: true
+	})
+
 	registerCombatSettings()
 
 	game.settings.register('dolmenwood', 'randomizeCreatureHP', {

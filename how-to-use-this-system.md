@@ -44,6 +44,7 @@ Most of the Referee's tools are on the **Dolmenwood toolbar** in the scene contr
 ## Rolls
 
 - Click the die next to an ability, save or skill on the *Stats* tab to roll it.
+- As per the standard rules, only the Referee sees the results of Listen, Search and Detect Magic Checks. You can optionally turn this setting off (*Referee-Only Checks*) if you would like players to see the results as well.
 - Custom skills can be added to every adventurer with the *Custom Skills* setting (a comma-separated list), and then added to a character with the *+* next to the skill list.
 - Journal text can include clickable rolls:
   - `[Save vs Doom](save:doom)` rolls a save for the selected tokens. The saves are `doom`, `ray`, `hold`, `blast` and `spell`.
