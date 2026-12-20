@@ -159,6 +159,11 @@
         "htmlFields": [
           "description"
         ]
+      },
+      "Party": {
+        "htmlFields": [
+          "description"
+        ]
       }
     },
     "Item": {

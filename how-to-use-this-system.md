@@ -11,6 +11,7 @@
 - [Combat](#combat)
 - [Creatures](#creatures)
 - [Effects](#effects)
+- [The party](#the-party)
 - [The party viewer](#the-party-viewer)
 - [The dungeon tracker](#the-dungeon-tracker)
 - [The calendar](#the-calendar)
@@ -67,7 +68,7 @@ Most of the Referee's tools are on the **Dolmenwood toolbar** in the scene contr
 
 ## Inventory and encumbrance
 
-- Everything a character carries is on the *Inventory* tab with coins tracked in their own section.
+- Everything a character carries is on the *Inventory* tab with coins tracked in their own section. Type a new amount of coins, or a relative change such as `+40` or `-50`.
 - Items are either equipped or stowed. Use the icon on an item's row to move it between the two.
 - The *Encumbrance Method* setting chooses how load is counted:
   - *Weight (Full)*: every item and coin counts.
@@ -117,7 +118,7 @@ The Referee has four buttons at the top of the combat tracker:
 - Initiative is rolled by group, not by combatant. Friendly tokens join the *Party*, hostile tokens *Group A* and neutral tokens *Group D*. Use the group button on a combatant to move it to another group (Groups A–F).
 - Roll a group's initiative with the die in its header. Players can roll for the party. Right-click the die to enter a roll by hand.
 - The *Initiative Each Round* setting chooses what happens at the start of each round: keep the rolls, clear them (the default), or roll again.
-- **Add Party to Combat** adds everyone in the party viewer to the tracker.
+- **Add Party to Combat** adds the active party's members that have tokens on the scene.
 
 ### Declarations
 
@@ -130,7 +131,7 @@ Before initiative, each combatant can declare what they're doing with the declar
 - **Save as Macro** puts the attack, with all its options, on the hotbar.
 - Target a token before attacking to roll against its AC. With *Auto-Calculate Missile Range* on, the range comes from the distance to the target.
 - The damage card has buttons to apply the damage to the selected tokens: full, half, double, or adjusted for cold iron against fey. With *Auto-Apply Damage* on, a hit applies its damage to the target automatically.
-- Creatures at 0 HP are marked defeated (*Auto-Mark as Defeated at 0 HP*) and added to the kill log (*Auto-Add to Kill Log*).
+- Creatures at 0 HP are marked defeated (*Auto-Mark as Defeated at 0 HP*) and their XP is added to the active party's XP pool (*Auto-Add Kills to the Party XP Pool*).
 
 ![Reaction, morale and chance rolls, and an attack against a target, in chat](docs/images/chat-rolls.webp)
 
@@ -156,13 +157,31 @@ Before initiative, each combatant can declare what they're doing with the declar
 
 ![A character's Effects tab, and an effect that adds 1 to attacks and saves for 6 rounds](docs/images/effects.webp)
 
+## The party
+
+A **Party** actor holds the party's members, a shared stash of gear and coins, and an XP pool. Create one from the Actors directory, or with **Create Party** in the party viewer. For a guided tour, choose **Tour This Sheet** from the party sheet's window menu, or start *The Party Sheet* from Tour Management (GM only). The Tour uses an example party and changes nothing in your world.
+
+![The party sheet, with four members](docs/images/party-sheet.webp)
+
+- **Members:** drag adventurers, creatures and horses from the Actors directory onto the *Members* tab, or select their tokens and click **Add Selected** in the party viewer. Members are sorted by name: players, then retainers, mounts and creatures. Drag a card to set your own order, and click **Sort by Name** to go back.
+- **Stash:** drop treasure, gear and coins onto the *Stash* tab. Players drag gear from the stash onto a character they own, and use **Take Coins** and **Give Coins** to move coins. Dragging gear onto the party adds it to the stash.
+- **Padlock:** click the padlock beside the party's name to stop players taking from the stash, or to let them again. They can always give to it.
+- Every move posts a chat card saying who moved what.
+- Only the GM can change the party's stash, coins, XP pool and members. Players see the party. A player who has Owner permission to the Party Actor (the default is Observer permission) can also move its token and edit its notes. Note: Owners see any *secret* text in the notes.
+- **Divide Coins** shares the stash's coins between the party's adventurers by loot share. Coins that can't be split stay in the stash, unless you tick **Swap leftovers for smaller coins**.
+- **Typing amounts:** in the stash's coins and the XP pool, the GM can type a new amount, or a change such as `+40` or `-50`.
+- **XP pool:** add to it by hand by dropping creatures onto it, with **Convert Treasure to XP**, or automatically when creatures are defeated. **Divide XP** shares the pool between the adventurers by XP share and their XP bonus. XP that doesn't divide evenly stays in the pool.
+- **Convert Treasure to XP** gives 1 XP per 1 gp of treasure not counted yet, in the stash and on the adventurers. It lists what it found and asks first, then marks that treasure as counted.
+- Retainers take the XP and loot share set on their sheet's *Settings* tab.
+- A world can have several parties. If there's only one, it's the active party. Otherwise the GM picks the active party in the party viewer or with **Make Active** on its sheet.
+
 ## The party viewer
 
-- Turn it on with the party button on the Dolmenwood toolbar.
-- Select tokens and click **Add Selected** to add them to the party.
-- **Divide XP** splits experience between the party: an amount you enter, the party's new treasure, or the creatures in the kill log. Drop creatures onto it to add them to the log.
-- **Divide Coins** splits coins between the party.
-- Retainers take the XP and loot share set on their sheet's *Settings* tab.
+- Turn it on with the party button on the Dolmenwood toolbar. It shows the active party's members.
+- With several parties, the GM chooses the active one from the list at the top.
+- Select tokens and click **Add Selected** to add them to the active party.
+- **Divide XP** and **Divide Coins** share out the active party's XP pool and coins.
+- **Open Party Sheet** opens the active party.
 
 ![The party viewer](docs/images/party-viewer.webp)
 

@@ -1062,11 +1062,21 @@ export class HorseDataModel extends CreatureDataModel {
 		if (this.barding) {
 			this.final.ac += 2
 		}
+		// Worked out when read, not now: the load includes the rider's gear, and the rider may not be
+		// prepared yet. Speed effects add to the loaded speed, but can't move an immovable load.
+		const effectSpeed = this.final.speed - this.speed
+		Object.defineProperty(this.final, 'speed', {
+			enumerable: true,
+			get: () => {
+				this.computeEncumbrance()
+				return this.speed > 0 ? Math.max(0, this.speed + effectSpeed) : 0
+			}
+		})
 	}
 
 	/**
 	 * Compute total carried weight and adjust speeds based on load.
-	 * Called from the sheet's _prepareContext to ensure all actor data is ready.
+	 * Called whenever final.speed is read, and from the sheet's _prepareContext.
 	 */
 	computeEncumbrance() {
 		const method = game.settings?.get('dolmenwood', 'encumbranceMethod') || 'weight'
@@ -1094,7 +1104,9 @@ export class HorseDataModel extends CreatureDataModel {
 		}
 		// Rider equipment weight (always counted)
 		if (this.riderType === 'actor' && this.riderActorId) {
-			totalWeight += this._riderEncumbrance || 0
+			// slots: { equipped, stowed }; weight: a flat { current }
+			const enc = game.actors?.get(this.riderActorId)?.system.encumbranceResult
+			totalWeight += (enc?.equipped ? enc.equipped.current + enc.stowed.current : enc?.current) || 0
 		}
 
 		// Equipment and coins on horse (only when saddle supports storage)
@@ -1217,6 +1229,31 @@ export class VehicleDataModel extends foundry.abstract.TypeDataModel {
 				gold: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
 				pellucidium: new NumberField({ required: true, integer: true, min: 0, initial: 0 })
 			})
+		}
+	}
+}
+
+/**
+ * Data model for Party actors: a roster of member actors, a shared stash (embedded gear items and
+ * coins) and an XP pool. Only GMs change it (see module/party/party-guard.js).
+ */
+export class PartyDataModel extends foundry.abstract.TypeDataModel {
+	static defineSchema() {
+		return {
+			members: new ArrayField(new foundry.data.fields.ForeignDocumentField(foundry.documents.BaseActor)),
+			// Members stay in the order above, as the GM dragged them, rather than sorted by name
+			manualOrder: new BooleanField({ initial: false }),
+			coins: new SchemaField({
+				copper: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+				silver: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+				gold: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+				pellucidium: new NumberField({ required: true, integer: true, min: 0, initial: 0 })
+			}),
+			// Banked gold value of the stash's coins (already counted for treasure XP)
+			bankedGold: new NumberField({ required: true, min: 0, initial: 0 }),
+			xpPool: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+			playersMayTake: new BooleanField({ initial: true }),
+			description: new HTMLField({ required: false, blank: true, initial: '' })
 		}
 	}
 }
