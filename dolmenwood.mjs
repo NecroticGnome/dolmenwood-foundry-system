@@ -28,7 +28,7 @@ import { getReactionCategory } from './module/combat/combat-data.js'
 import { DolmenwoodCalendar, buildCalendarConfig } from './module/calendar/calendar-data.js'
 import { getFaSymbol, getRuneUsage } from './module/sheet/data-context.js'
 import { registerCombatSystem, registerCombatSettings } from './module/combat/combat.js'
-import { initDungeonTracker, toggleDungeonTracker, onLightSourcesChanged, onTrackerPausedChanged, onTurnCounterChanged, onRestBaselineChanged } from './module/dungeon-tracker/dungeon-tracker.js'
+import { initDungeonTracker, toggleDungeonTracker, onLightSourcesChanged, onTrackerPausedChanged, onTurnCounterChanged, onRestBaselineChanged, onTokenLightsChanged, handleLightSocket } from './module/dungeon-tracker/dungeon-tracker.js'
 import { initPartyViewer, togglePartyViewer, onActivePartyChanged } from './module/party-viewer/party-viewer.js'
 import { openCreatureImportDialog, importCreatureStatblock } from './module/creature-importer.js'
 import { runMigrations, fillCreatureTreasure } from './module/migrations.js'
@@ -401,6 +401,48 @@ Hooks.once('init', function () {
 		type: String,
 		default: ''
 	})
+
+	game.settings.register('dolmenwood', 'tokenLights', {
+		name: 'DOLMEN.DungeonTracker.TokenLights',
+		hint: 'DOLMEN.DungeonTracker.TokenLightsHint',
+		scope: 'world',
+		config: true,
+		type: Boolean,
+		default: true,
+		onChange: onTokenLightsChanged
+	})
+
+	game.settings.register('dolmenwood', 'playerLights', {
+		name: 'DOLMEN.DungeonTracker.PlayerLights',
+		hint: 'DOLMEN.DungeonTracker.PlayerLightsHint',
+		scope: 'world',
+		config: true,
+		type: Boolean,
+		default: false
+	})
+
+	const lightAnimations = { '': 'DOLMEN.DungeonTracker.LightAnimationNone' }
+	for (const [key, { label }] of Object.entries(CONFIG.Canvas.lightAnimations)) lightAnimations[key] = label
+	for (const [type, color] of [['torch', '#ff8800'], ['lantern', '#ffb84d']]) {
+		const label = type[0].toUpperCase() + type.slice(1)
+		game.settings.register('dolmenwood', `${type}Color`, {
+			name: `DOLMEN.DungeonTracker.${label}Color`,
+			hint: `DOLMEN.DungeonTracker.${label}ColorHint`,
+			scope: 'world',
+			config: true,
+			type: new foundry.data.fields.ColorField({ initial: color }),
+			onChange: onTokenLightsChanged
+		})
+		game.settings.register('dolmenwood', `${type}Animation`, {
+			name: `DOLMEN.DungeonTracker.${label}Animation`,
+			scope: 'world',
+			config: true,
+			type: String,
+			default: 'torch',
+			choices: lightAnimations,
+			onChange: onTokenLightsChanged
+		})
+	}
 
 	game.settings.register('dolmenwood', 'encounterAutoRoll', {
 		scope: 'world',
@@ -1061,6 +1103,7 @@ Hooks.once('ready', async function () {
 	game.socket.on('system.dolmenwood', handleCalendarSocket)
 	game.socket.on('system.dolmenwood', handleDamageSocket)
 	game.socket.on('system.dolmenwood', handlePartySocket)
+	game.socket.on('system.dolmenwood', handleLightSocket)
 
 	// Initialize rune refresh day tracking
 	const initCal = worldTimeToCalendar(game.time.worldTime)
