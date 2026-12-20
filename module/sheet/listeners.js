@@ -11,6 +11,7 @@ import { onMeleeAttackRoll, onMissileAttackRoll, onAttackRollContextMenu, onWeap
 import { onAbilityRoll, onSaveRoll, onSkillRoll, rollTrait, useTrait } from './roll-handlers.js'
 import { openXPDialog, openXPEditDialog, openAddSkillDialog, openCoinDialog, removeSkill, levelUp, levelDown } from './dialogs.js'
 import { createContextMenu } from './context-menu.js'
+import { spendCharge } from './item-spells.js'
 import { drawFromTable, drawFromTableRaw } from '../utils/roll-tables.js'
 import { stripSecrets } from '../utils/save-links.js'
 
@@ -1219,7 +1220,7 @@ export function setupChargesListeners(sheet) {
 			const used = charges.value || 0
 			if (used >= charges.max) return // all used up
 			const newUsed = used + 1
-			await item.update({ 'system.charges.value': newUsed })
+			await spendCharge(item)
 
 			// Post to chat
 			const desc = item.system.effects || stripSecrets(item.system.notes) || ''

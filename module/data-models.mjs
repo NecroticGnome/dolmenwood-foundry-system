@@ -1338,6 +1338,34 @@ export class GearDataModel extends ItemDataModel {
 	}
 }
 
+/** An item's maximum charges. No charges is saved as empty. */
+class MaxChargesField extends NumberField {
+	_cleanType(...args) {
+		return super._cleanType(...args) || null
+	}
+}
+
+// An item's charges, and the spells it casts: copies of the spell items, so they work without the
+// compendium they came from. Casting uses a charge, or has no limit if the item has no charges.
+function itemSpellFields() {
+	return {
+		charges: new SchemaField({
+			max: new MaxChargesField({ required: true, integer: true, min: 0, max: 99, initial: null }),
+			value: new NumberField({ required: true, integer: true, min: 0, max: 99, initial: 0 })
+		}),
+		castsSpells: new BooleanField({ required: true, initial: false }),
+		removeWhenEmpty: new BooleanField({ required: true, initial: false }),
+		spells: new ArrayField(new ObjectField(), { initial: [] }),
+		casterLevel: new NumberField({ required: true, integer: true, min: 0, max: 14, initial: 0 })
+	}
+}
+
+export class GenericItemDataModel extends GearDataModel {
+	static defineSchema() {
+		return { ...super.defineSchema(), ...itemSpellFields() }
+	}
+}
+
 export class ContainerDataModel extends GearDataModel {
 	static defineSchema() {
 		return {
@@ -1369,11 +1397,8 @@ export class TreasureDataModel extends GearDataModel {
 				blank: true,
 				initial: ""
 			}),
-			charges: new SchemaField({
-				max: new NumberField({ required: true, integer: true, min: 0, max: 99, initial: 0 }),
-				value: new NumberField({ required: true, integer: true, min: 0, max: 99, initial: 0 })
-			}),
-			banked: new BooleanField({ required: true, initial: false })
+			banked: new BooleanField({ required: true, initial: false }),
+			...itemSpellFields()
 		}
 	}
 }
@@ -1428,10 +1453,7 @@ export class WeaponDataModel extends GearDataModel {
 				min: 0,
 				initial: 0
 			}),
-			charges: new SchemaField({
-				max: new NumberField({ required: true, integer: true, min: 0, max: 99, initial: 0 }),
-				value: new NumberField({ required: true, integer: true, min: 0, max: 99, initial: 0 })
-			})
+			...itemSpellFields()
 		}
 	}
 }
@@ -1463,10 +1485,7 @@ export class ArmorDataModel extends GearDataModel {
 				initial: "armor",
 				choices: CHOICE_KEYS.armorTypes
 			}),
-			charges: new SchemaField({
-				max: new NumberField({ required: true, integer: true, min: 0, max: 99, initial: 0 }),
-				value: new NumberField({ required: true, integer: true, min: 0, max: 99, initial: 0 })
-			})
+			...itemSpellFields()
 		}
 	}
 }
@@ -1505,7 +1524,8 @@ export class ConsumableDataModel extends GearDataModel {
 				required: true,
 				blank: true,
 				initial: ""
-			})
+			}),
+			...itemSpellFields()
 		}
 	}
 }

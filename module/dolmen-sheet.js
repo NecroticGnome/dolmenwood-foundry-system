@@ -2,8 +2,6 @@
 import { buildChoices, buildChoicesWithBlank, formatWeaponProficiency, formatArmorProficiency, CHOICE_KEYS } from './utils/choices.js'
 import { getFutureDateKey, getFutureDateKeyByYears } from './calendar/calendar-time.js'
 import { addRuneRefreshNote } from './sheet/listeners.js'
-import { parseSaveLinks } from './chat-save.js'
-import { stripSecrets } from './utils/save-links.js'
 
 // Sheet module imports
 import {
@@ -32,6 +30,7 @@ import { createContextMenu } from './sheet/context-menu.js'
 import { onOpenItem, onIncreaseQty, onDecreaseQty, onToggleContainer, createDeleteItemHandler, onEquipItem, onStowItem, onRemoveFromContainer, moveFromOtherActor } from './sheet/inventory-actions.js'
 import { getEffectTargetLabel, getEffectListData } from './effect-fields.js'
 import { createChatMessage } from './sheet/chat-helpers.js'
+import { spellCardContent, prepareItemSpells, castItemSpell, openItemSpell } from './sheet/item-spells.js'
 import { takeFromItemPile } from './item-piles.js'
 import { TypedAmountsMixin } from './sheet/typed-amounts.js'
 
@@ -149,6 +148,8 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 			forgetSpell: DolmenSheet._onForgetSpell,
 			memorizeToSlot: DolmenSheet._onMemorizeToSlot,
 			castSpell: DolmenSheet._onCastSpell,
+			castItemSpell: DolmenSheet._onCastItemSpell,
+			openItemSpell: DolmenSheet._onOpenItemSpell,
 			setExhaustion: DolmenSheet._onSetExhaustion,
 			toggleContainer: onToggleContainer,
 			removeFromContainer: onRemoveFromContainer,
@@ -618,6 +619,7 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 		context.runeSpellsByMagnitude = groupRunesByMagnitude(runeSpells, actor)
 		context.hasGlamourSpells = glamourSpells.length > 0
 		context.hasRuneSpells = runeSpells.length > 0
+		context.itemSpells = prepareItemSpells(actor)
 
 		// Prepare knack abilities
 		context.knackTypeLabel = actor.system.knacks.type
@@ -1174,59 +1176,25 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 			}
 		}
 
-		// Build chat message
-		const sys = item.system
-		const typeLabels = {
-			Spell: 'DOLMEN.Magic.Arcane.Title',
-			HolySpell: 'DOLMEN.Magic.Holy.Title',
-			Glamour: 'DOLMEN.Magic.Fairy.Glamours',
-			Rune: 'DOLMEN.Magic.Fairy.Runes'
-		}
-		const typeLabel = game.i18n.localize(typeLabels[item.type] || typeLabels.Spell)
-
-		let fields = ''
-		if (sys.rank !== undefined) {
-			fields += `<div class="spell-field"><strong>${game.i18n.localize('DOLMEN.Magic.SpellRank')}:</strong> ${sys.rank}</div>`
-		}
-		if (sys.prayerName) {
-			fields += `<div class="spell-field"><strong>${game.i18n.localize('DOLMEN.Magic.Prayer')}:</strong> ${sys.prayerName}</div>`
-		}
-		if (sys.magnitude) {
-			fields += `<div class="spell-field"><strong>${game.i18n.localize('DOLMEN.Magic.Fairy.Magnitude')}:</strong> ${game.i18n.localize(`DOLMEN.Magic.Fairy.Magnitudes.${sys.magnitude}`)}</div>`
-		}
-		if (sys.range) {
-			fields += `<div class="spell-field"><strong>${game.i18n.localize('DOLMEN.Magic.Range')}:</strong> ${sys.range}</div>`
-		}
-		if (sys.duration) {
-			fields += `<div class="spell-field"><strong>${game.i18n.localize('DOLMEN.Magic.Duration')}:</strong> ${sys.duration}</div>`
-		}
-		if (sys.description) {
-			fields += `<div class="spell-description">${parseSaveLinks(stripSecrets(sys.description))}</div>`
-		}
-		if (sys.codexUuid) {
-			fields += `<div class="spell-codex-link">@UUID[${sys.codexUuid}]{${game.i18n.localize('DOLMEN.Magic.CodexLink')}}</div>`
-		}
-
-		const content = `
-			<div class="dolmen spell-card">
-				<div class="spell-header">
-					<img src="${item.img}" class="spell-card-image">
-					<div class="spell-info">
-						<h3>${item.name}</h3>
-						<span class="spell-type-label">${typeLabel}</span>
-					</div>
-				</div>
-				<div class="spell-body">${fields}</div>
-			</div>`
-
 		await createChatMessage({
 			speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-			content,
+			content: spellCardContent(item),
 			style: CONST.CHAT_MESSAGE_STYLES.OTHER
 		})
 
 		// Shrine spells are granted for a single casting
 		if (item.type === 'HolySpell' && item.system.shrine) await item.delete()
+	}
+
+	static async _onCastItemSpell(event, target) {
+		event.stopPropagation()
+		const item = this.actor.items.get(target.closest('[data-item-id]')?.dataset.itemId)
+		if (item) await castItemSpell(this.actor, item, Number(target.closest('[data-spell-index]').dataset.spellIndex))
+	}
+
+	static _onOpenItemSpell(_event, target) {
+		const item = this.actor.items.get(target.closest('[data-item-id]')?.dataset.itemId)
+		if (item) openItemSpell(item, Number(target.closest('[data-spell-index]').dataset.spellIndex))
 	}
 
 	static async _onSetExhaustion(_event, target) {

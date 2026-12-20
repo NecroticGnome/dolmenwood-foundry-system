@@ -158,14 +158,12 @@
 			<div class="form-field" style="flex: 1;"></div>
 		</div>
 		{{/if}}
-		{{#if (or isWeapon isArmor isTreasure)}}
-		<div class="form-row">
-			<div class="form-field" style="flex: 1;">
-				<label>{{localize "DOLMEN.Item.ChargesMax"}}</label>
-				<input type="number" name="system.charges.max" value="{{system.charges.max}}" min="0" max="99" step="1">
-			</div>
-			<div class="form-field" style="flex: 1;"></div>
-			<div class="form-field" style="flex: 1;"></div>
+		{{#if canHoldSpells}}
+		<div class="qualities-grid">
+			<label class="quality-option" data-tooltip="DOLMEN.Magic.Items.CastsSpellsHint">
+				<input type="checkbox" name="system.castsSpells" {{checked showSpells}} {{#if spellsLocked}}disabled{{/if}}>
+				<span>{{localize "DOLMEN.Magic.Items.CastsSpells"}}</span>
+			</label>
 		</div>
 		{{/if}}
 	</section>
@@ -317,6 +315,60 @@
 			{{else}}
 			<div class="effects-summary editor-content">{{{@root.enrichedEffects}}}</div>
 			{{/if}}
+		</div>
+	</section>
+	{{/if}}
+
+	{{#if showSpells}}
+	<!-- Spells cast from the item (wands, rods, staves, scrolls) -->
+	<section class="item-spells">
+		<h2>{{localize "DOLMEN.Magic.Items.Spells"}}</h2>
+		<div class="spell-list">
+			{{#each system.spells}}
+			<div class="spell-row" data-spell-index="{{@index}}" data-action="openItemSpell">
+				<img src="{{this.img}}" class="spell-image">
+				<span class="spell-name">{{this.name}}</span>
+				<span class="item-spell-rank" data-tooltip="DOLMEN.Magic.Items.RankHint">{{#if this.system.rank}}{{localize "DOLMEN.Magic.SpellRank"}} {{this.system.rank}}{{/if}}</span>
+				{{#if @root.editable}}
+				<span class="spell-controls">
+					<a class="spell-control" data-action="removeItemSpell" title="{{localize 'DOLMEN.Delete'}}"><i class="fas fa-square-x"></i></a>
+				</span>
+				{{/if}}
+			</div>
+			{{else}}
+			<div class="spell-list-empty"><span>{{localize "DOLMEN.Magic.Items.DropSpells"}}</span></div>
+			{{/each}}
+		</div>
+		<div class="qualities-grid charge-options">
+			<label class="quality-option" data-tooltip="DOLMEN.Item.HasChargesHint">
+				<input type="checkbox" class="has-charges" {{#if system.charges.max}}checked{{/if}}>
+				<span>{{localize "DOLMEN.Item.HasCharges"}}</span>
+			</label>
+			{{#if system.charges.max}}
+			<label class="quality-option" data-tooltip="DOLMEN.Item.RemoveWhenEmptyHint">
+				<input type="checkbox" name="system.removeWhenEmpty" {{checked system.removeWhenEmpty}}>
+				<span>{{localize "DOLMEN.Item.RemoveWhenEmpty"}}</span>
+			</label>
+			{{/if}}
+		</div>
+		<div class="form-row">
+			{{#if system.charges.max}}
+			<div class="form-field" style="flex: 1;" data-tooltip="DOLMEN.Item.ChargesMaxHint">
+				<label>{{localize "DOLMEN.Item.ChargesMax"}}</label>
+				<input type="number" name="system.charges.max" value="{{system.charges.max}}" min="0" max="99" step="1">
+			</div>
+			<div class="form-field" style="flex: 1;" data-tooltip="DOLMEN.Item.ChargesLeftHint">
+				<label>{{localize "DOLMEN.Item.ChargesLeft"}}</label>
+				<input type="number" class="charges-left" value="{{chargesLeft}}" min="0" max="{{system.charges.max}}" step="1">
+			</div>
+			{{/if}}
+			{{#if system.spells.length}}
+			<div class="form-field" style="flex: 1;" data-tooltip="DOLMEN.Magic.Items.CasterLevelHint">
+				<label>{{localize "DOLMEN.Magic.Items.CasterLevelLabel"}}</label>
+				<input type="number" name="system.casterLevel" value="{{system.casterLevel}}" min="0" max="14" step="1">
+			</div>
+			{{/if}}
+			<div class="form-field" style="flex: 1;"></div>
 		</div>
 	</section>
 	{{/if}}
