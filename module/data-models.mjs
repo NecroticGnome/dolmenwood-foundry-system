@@ -1119,7 +1119,7 @@ export class HorseDataModel extends CreatureDataModel {
 				for (const item of this.parent.items) {
 					if (ignoreIds.has(item.system.containerId)) continue
 					const w = isSlots ? (item.system.weightSlots || 0) : (item.system.weightCoins || 0)
-					const qty = item.system.quantity || 1
+					const qty = item.system.quantity ?? 1
 					// coin weight is per unit, gear slots per stack size
 					const stack = isSlots ? (item.system.stackSize || 1) : 1
 					totalWeight += stack > 1 ? w * Math.ceil(qty / stack) : w * qty
@@ -1308,7 +1308,7 @@ export class GearDataModel extends ItemDataModel {
 			quantity: new NumberField({
 				required: true,
 				integer: true,
-				min: 1,
+				min: 0,
 				initial: 1 }),
 			// the ammunition a generic item is (arrows, quarrels, sling stones), used up by missile attacks
 			ammoType: new StringField({

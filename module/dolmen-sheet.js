@@ -507,7 +507,7 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 		const toGold = { cp: 0.01, sp: 0.1, gp: 1, pp: 10 }
 		const treasureItemGold = (i) => {
 			const cost = i.system.cost || 0
-			const qty = i.system.quantity || 1
+			const qty = i.system.quantity ?? 1
 			return cost * qty * (toGold[i.system.costDenomination || 'gp'] || 1)
 		}
 		const treasureGold = (items, excludeBanked = false) => items

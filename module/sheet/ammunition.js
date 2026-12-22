@@ -36,7 +36,7 @@ export function getAmmoType(item) {
 export function getEquippedAmmo(actor, weapon) {
 	const kind = WEAPON_AMMO[weapon.system.weaponType]
 	if (!kind) return null
-	return actor.items.filter(i => i.system.equipped && getAmmoType(i) === kind)
+	return actor.items.filter(i => i.system.equipped && i.system.quantity !== 0 && getAmmoType(i) === kind)
 }
 
 /**
