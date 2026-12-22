@@ -5,7 +5,7 @@ This repository uses automated GitHub Actions to streamline the release process.
 ## How It Works
 
 ### 1. Create GitHub Release (Automated)
-**Trigger:** Push to `main` branch that changes `version.txt`
+**Trigger:** Push to `main` branch that changes `version.txt`, or run it from the Actions tab (to redo a release without changing `version.txt`)
 
 When you update the version number in `version.txt` and push to main, a GitHub Actions workflow automatically:
 - Creates a **draft release** on GitHub

@@ -38,6 +38,13 @@ jobs:
           git add styles/dolmenwood.min.css
           git diff --cached --quiet || git commit -m "Build minified CSS for release"
 
+      # the release action reads the committer from a push; a manual run uses whoever started it
+      - name: Set committer for manual runs
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          jq '.head_commit.committer = { username: .sender.login, email: "\(.sender.id)+\(.sender.login)@users.noreply.github.com" }' \
+            "$GITHUB_EVENT_PATH" > event.json && mv event.json "$GITHUB_EVENT_PATH"
+
       - name: Create GitHub Release
         uses: foundryvtt-dcc/foundry-release-action@main
         with:
