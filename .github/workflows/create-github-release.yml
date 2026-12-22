@@ -18,12 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Install dependencies
         run: npm ci
@@ -38,16 +38,17 @@ jobs:
           git add styles/dolmenwood.min.css
           git diff --cached --quiet || git commit -m "Build minified CSS for release"
 
-      # the release action reads the committer from a push; a manual run uses whoever started it
-      - name: Set committer for manual runs
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          jq '.head_commit.committer = { username: .sender.login, email: "\(.sender.id)+\(.sender.login)@users.noreply.github.com" }' \
-            "$GITHUB_EVENT_PATH" > event.json && mv event.json "$GITHUB_EVENT_PATH"
-
+      # The release action takes the committer from a push's head commit, which a manual run doesn't have.
+      # The runner rewrites the event file before each step, so the action is run here with a patched copy.
       - name: Create GitHub Release
-        uses: foundryvtt-dcc/foundry-release-action@main
-        with:
-          actionToken: ${{ secrets.GITHUB_TOKEN }}
-          manifestFileName: 'system.json'
-          manifestProtectedTrue: false
+        env:
+          INPUT_ACTIONTOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_MANIFESTFILENAME: system.json
+          INPUT_MANIFESTPROTECTEDTRUE: 'false'
+          INPUT_PACKAGELOCKFILE: package-lock.json
+          INPUT_PUBLICREPOSITORYANDBRANCH: foundryvtt-dcc/dcc-content/main
+        run: |
+          git clone --depth 1 https://github.com/foundryvtt-dcc/foundry-release-action "$RUNNER_TEMP/release-action"
+          jq '.head_commit //= { committer: { username: .sender.login, email: "\(.sender.id)+\(.sender.login)@users.noreply.github.com" } }' \
+            "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/event.json"
+          GITHUB_EVENT_PATH="$RUNNER_TEMP/event.json" node "$RUNNER_TEMP/release-action/index.js"
