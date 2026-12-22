@@ -79,14 +79,14 @@ export function onIncreaseQty(_event, target) {
 	const itemId = target.dataset.itemId ?? target.closest('[data-item-id]')?.dataset.itemId
 	if (!itemId) return
 	const item = this.actor.items.get(itemId)
-	if (item) item.update({ 'system.quantity': (item.system.quantity || 1) + 1 })
+	if (item) item.update({ 'system.quantity': (item.system.quantity ?? 0) + 1 })
 }
 
 export function onDecreaseQty(_event, target) {
 	const itemId = target.dataset.itemId ?? target.closest('[data-item-id]')?.dataset.itemId
 	if (!itemId) return
 	const item = this.actor.items.get(itemId)
-	if (item && item.system.quantity > 1) item.update({ 'system.quantity': item.system.quantity - 1 })
+	if (item && item.system.quantity > item.system.schema.fields.quantity.min) item.update({ 'system.quantity': item.system.quantity - 1 })
 }
 
 export function onToggleContainer(_event, target) {
@@ -135,11 +135,11 @@ export const GEAR_TYPES = ['Item', 'Weapon', 'Armor', 'Treasure', 'Foraged', 'Co
  * @returns {Promise<Item|null>} The item created on the target
  */
 export async function transferItem(source, target, item, { quantity, equipped = false, containerId = '' }) {
-	const available = item.system.quantity || 1
+	const available = item.system.quantity ?? 1
 	const isContainer = item.type === 'Container'
 	const itemData = item.toObject()
 	delete itemData._id
-	itemData.system.quantity = quantity
+	itemData.system.quantity = Math.min(quantity, available)
 	itemData.system.containerId = isContainer ? '' : containerId
 	itemData.system.equipped = containerId && !isContainer ? false : equipped
 	const [moved] = await target.createEmbeddedDocuments('Item', [itemData])

@@ -157,7 +157,7 @@ const GOLD_PER = { cp: 0.01, sp: 0.1, gp: 1, pp: 10 }
  */
 export function newTreasure({ coins, bankedGold, items }) {
 	const found = [...items].filter(i => i.type === 'Treasure' && !i.system.banked)
-		.map(i => ({ name: i.name, gold: (i.system.cost || 0) * (i.system.quantity || 1) * (GOLD_PER[i.system.costDenomination || 'gp'] || 1) }))
+		.map(i => ({ name: i.name, gold: (i.system.cost || 0) * (i.system.quantity ?? 1) * (GOLD_PER[i.system.costDenomination || 'gp'] || 1) }))
 	const newCoins = Math.max(0, coinsGold(coins) - (bankedGold || 0))
 	return { coins: newCoins, items: found, total: newCoins + found.reduce((sum, i) => sum + i.gold, 0) }
 }

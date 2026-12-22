@@ -31,3 +31,10 @@ test('nothing is spent without fuel', () => {
 	assert.equal(getSpentFuel('lantern', [item('Lantern (Hooded)'), item('Torch')]), null)
 	assert.equal(getSpentFuel('torch', []), null)
 })
+
+test('consumable oil flasks are fuel, empty stacks are not', () => {
+	const oil = item('Oil Flask', 1, 'Consumable')
+	assert.deepEqual(getSpentFuel('lantern', [item('Oil Flask', 0), oil]), { item: oil, left: 0 })
+	assert.equal(getSpentFuel('torch', [item('Torch', 0)]), null)
+	assert.deepEqual(findLightItems('torch', [item('Torch', 0)]), [])
+})

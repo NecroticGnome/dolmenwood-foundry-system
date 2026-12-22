@@ -573,7 +573,7 @@ export function groupRunesByMagnitude(runes, actor) {
 export function calcItemWeight(item, weightKey) {
 	const w = item.system[weightKey] || 0
 	if (!w) return 0
-	const qty = item.system.quantity || 1
+	const qty = item.system.quantity ?? 1
 	const stack = weightKey === 'weightSlots' ? (item.system.stackSize || 1) : 1
 	return stack > 1 ? w * Math.ceil(qty / stack) : w * qty
 }
@@ -675,7 +675,7 @@ export function prepareItemData(item) {
 		const cost = item.system.cost || 0
 		const denom = item.system.costDenomination || 'gp'
 		const toGold = { cp: 0.01, sp: 0.1, gp: 1, pp: 10 }
-		const qty = item.system.quantity || 1
+		const qty = item.system.quantity ?? 1
 		const raw = cost * qty * (toGold[denom] || 1)
 		data.valueInGold = raw % 1 === 0 ? raw : parseFloat(raw.toFixed(2))
 	}

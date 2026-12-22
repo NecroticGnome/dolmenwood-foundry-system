@@ -13,7 +13,7 @@ const FUEL_ITEMS = {
 }
 
 // "Torch" and "Oil Flask" can also be weapons, which are not the carried supply
-const matching = (items, pattern) => items.filter(i => i.type === 'Item' && pattern.test(i.name.trim()))
+const matching = (items, pattern) => items.filter(i => ['Item', 'Consumable'].includes(i.type) && i.system.quantity !== 0 && pattern.test(i.name.trim()))
 
 /**
  * The torches or lanterns among the items.
