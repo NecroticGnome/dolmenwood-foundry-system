@@ -205,11 +205,11 @@ function spendFuel(source) {
 async function showLightDialog(type) {
 	if (!game.user.isGM) return
 	if (!game.settings.get('dolmenwood', 'tokenLights')) return addLightSource(type)
-	const bearers = (canvas.scene?.tokens ?? [])
-		.filter(({ actor }) => actor?.hasPlayerOwner || actor?.type === 'Party')
+	const bearers = (canvas.scene?.tokens.contents ?? [])
 		.flatMap(token => {
-			const items = findLightItems(type, token.actor.items)
-			if (!items.length) return [{ token, item: null }]
+			const { actor } = token
+			const items = actor ? findLightItems(type, actor.items) : []
+			if (!items.length) return actor?.hasPlayerOwner || actor?.type === 'Party' ? [{ token, item: null }] : []
 			return (type === 'torch' ? items.slice(0, 1) : items).map(item => ({ token, item }))
 		})
 		.sort((a, b) => !!b.item - !!a.item || a.token.name.localeCompare(b.token.name))
