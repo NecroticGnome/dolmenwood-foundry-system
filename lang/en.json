@@ -908,6 +908,7 @@
 			"Miss": "Miss",
 			"VsAC": "vs AC {ac} ({name})",
 			"Unarmed": "Unarmed",
+			"Instrument": "Musical Instrument",
 			"PushEffect": "Defender must Save vs. Hold",
 			"ChargeEffect": "Charging: AC −1 this Round",
 			"Type": {
