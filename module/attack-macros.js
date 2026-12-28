@@ -7,7 +7,7 @@
 import {
 	performAttackRoll, getAttackModifiers,
 	getApplicableMeleeModifiers, getApplicableMissileModifiers,
-	isWeaponProficient, createUnarmedWeapon
+	isWeaponProficient, createUnarmedWeapon, createInstrumentWeapon
 } from './sheet/attack-rolls.js'
 import { parseSaveLinks } from './chat-save.js'
 
@@ -65,6 +65,8 @@ export async function executeMacroAttack(macro) {
 	let weapon
 	if (config.weaponId === 'unarmed') {
 		weapon = createUnarmedWeapon(actor)
+	} else if (config.weaponId === 'instrument') {
+		weapon = createInstrumentWeapon(actor)
 	} else {
 		weapon = actor.items.find(i => i.type === 'Weapon' && i.name === config.weaponName)
 	}

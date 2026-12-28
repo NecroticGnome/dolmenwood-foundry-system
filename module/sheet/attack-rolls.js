@@ -148,6 +148,25 @@ export function createUnarmedWeapon(actor) {
 	}
 }
 
+/**
+ * Create a pseudo-weapon for a woodgrue's musical instrument (Player's Book p55).
+ * @param {Actor} actor
+ * @returns {object|null} Instrument weapon-like object, or null without the trait
+ */
+export function createInstrumentWeapon(actor) {
+	if (!getAllActiveTraits(actor).some(t => t.id === 'instrumentsAsWeapons')) return null
+	return {
+		id: 'instrument',
+		name: game.i18n.localize('DOLMEN.Attack.Instrument'),
+		img: 'icons/tools/instruments/flute-simple-wood.webp',
+		system: {
+			damage: '1d4',
+			size: 'small',
+			qualities: ['melee']
+		}
+	}
+}
+
 /* -------------------------------------------- */
 /*  Attack Modifiers                            */
 /* -------------------------------------------- */
@@ -502,6 +521,14 @@ export function openMeleeWeaponMenu(sheet, weapons, attackMode, position, rollTy
 			<span class="weapon-damage">${unarmed.system.damage}</span>
 		</div>
 	`
+	const instrument = createInstrumentWeapon(sheet.actor)
+	if (instrument) html += `
+		<div class="weapon-menu-item" data-weapon-id="instrument" data-proficient="true">
+			<img src="${instrument.img}" alt="${instrument.name}" class="weapon-icon">
+			<span class="weapon-name">${instrument.name}</span>
+			<span class="weapon-damage">${instrument.system.damage}</span>
+		</div>
+	`
 
 	createContextMenu(sheet, {
 		html,
@@ -514,6 +541,8 @@ export function openMeleeWeaponMenu(sheet, weapons, attackMode, position, rollTy
 			let weapon
 			if (weaponId === 'unarmed') {
 				weapon = unarmed
+			} else if (weaponId === 'instrument') {
+				weapon = instrument
 			} else {
 				weapon = sheet.actor.items.get(weaponId)
 			}
