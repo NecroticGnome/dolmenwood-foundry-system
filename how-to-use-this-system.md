@@ -416,6 +416,8 @@ Any adjustment can scale by level with `adjustmentProgression`, `[{ "minLevel": 
 
 **`sizeRestriction`**: text only. A character's size comes from their kindred.
 
+One trait works by its `id` rather than its type: any trait with the id `instrumentsAsWeapons` adds *Musical Instrument* (1d4, melee) to the attack menu, alongside Unarmed. The woodgrue's is an `info` trait.
+
 ### Module settings
 
 Settings on `CONFIG.DOLMENWOOD` that a module can change within its `init` hook.
