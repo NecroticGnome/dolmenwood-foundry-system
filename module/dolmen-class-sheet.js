@@ -1,6 +1,6 @@
 /* global foundry, game */
 import { buildChoices, buildWeaponProfOptions, buildArmorProfOptions, buildClassSkillOptions, WEAPON_PROF_GROUPS, getWeaponTypesForGroup } from './utils/choices.js'
-import { extractJSON } from './utils/form-helpers.js'
+import { extractJSON, assignReplacing, warnInvalidJSON, watchJSONInputs } from './utils/form-helpers.js'
 import { openCodex } from './utils/codex.js'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
@@ -166,9 +166,9 @@ class DolmenClassSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 	_processFormData(event, form, formData) {
 		const flat = formData.object
 		const jsonFields = ['xpThresholds', 'spellProgression', 'glamourProgression', 'attackProgression', 'saveProgressions', 'skillProgressions', 'traits']
-		const jsonValues = extractJSON(flat, jsonFields, 'system')
+		const jsonValues = extractJSON(flat, jsonFields, 'system', (field, err) => warnInvalidJSON(this.element, field, err))
 		const result = foundry.utils.expandObject(flat)
-		Object.assign(result.system, jsonValues)
+		assignReplacing(result.system, jsonValues, this.item.system)
 		return result
 	}
 
@@ -181,6 +181,7 @@ class DolmenClassSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
 	_onRender(context, options) {
 		super._onRender(context, options)
+		watchJSONInputs(this.element)
 
 		// Restore scroll position after re-render
 		const scrollEl = this.element.querySelector('.class-details')

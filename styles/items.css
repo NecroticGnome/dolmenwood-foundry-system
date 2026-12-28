@@ -454,3 +454,24 @@
 	outline: none;
 	border-color: var(--dolmen-color-input-border-focus);
 }
+
+.sheet.dolmen.class .json-input.invalid,
+.sheet.dolmen.kindred .json-input.invalid {
+	border-color: var(--dolmen-color-failure);
+}
+
+.sheet.dolmen .json-save-row {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+}
+
+.sheet.dolmen .json-save {
+	flex: none;
+}
+
+.sheet.dolmen .json-error {
+	color: var(--dolmen-color-failure);
+	font-size: 0.75rem;
+}
