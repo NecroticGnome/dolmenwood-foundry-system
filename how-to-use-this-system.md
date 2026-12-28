@@ -334,6 +334,88 @@ A macro in a creature's treasure runs once when the treasure is rolled, with:
 
 Return a HTML string to show it on the treasure card or a document to automatically link to it.
 
+### Custom classes and kindreds
+
+A module can add classes and kindreds without any code. Put the Class and Kindred items in an Item compendium labelled **New Player Options**, and they appear in the character sheet's Kindred and Class drop-downs. Kindreds and classes in the world's Items directory appear too. The system's own compendiums take priority when an id matches.
+
+Start from a copy of a system class or kindred. Set a unique `classId` or `kindredId`. The drop-down shows the `DOLMEN.Classes.<classId>` or `DOLMEN.Kindreds.<kindredId>` translation if there is one, and the item's name if not. A class with `requiredKindred` set is a kindred-class: its traits replace the kindred's.
+
+#### Traits
+
+Traits are JSON on the item's *Traits* tab, in lists named `active`, `passive`, `info` and `restrictions`. The list a trait is in only affects its order on the character's Traits tab; its `traitType` decides what it does.
+
+```json
+{
+  "active": [
+    { "id": "myBoon", "nameKey": "Boon", "descKey": "Once a day, roll 2d6.", "traitType": "active",
+      "rollable": true, "rollFormula": "2d6", "maxUses": 1, "usageFrequency": "DOLMEN.Traits.OncePerDay" }
+  ],
+  "passive": [
+    { "id": "myHardy", "nameKey": "Hardy", "descKey": "+1 to saves vs Doom.", "traitType": "adjustment",
+      "adjustmentType": "static", "adjustmentTarget": "saves.doom", "adjustmentValue": 1 }
+  ]
+}
+```
+
+Every trait has:
+
+| Field              | Meaning                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `id`               | Unique. Uses and selections are stored by it. A kindred and a class trait with the same id apply once        |
+| `nameKey`          | The name: a translation key from your module's lang file, or plain text                                     |
+| `descKey`          | The description: a translation key from your module's lang file, or plain text                              |
+| `traitType`        | One of the types below                                                                                      |
+| `minLevel`         | Optional. Below this level the trait is hidden and its adjustments don't apply                              |
+| `hideFromTraitTab` | Optional. `true` to apply the trait without listing it                                                      |
+
+Fields a trait's type doesn't use are ignored.
+
+#### Trait types
+
+**`info`**: text only.
+
+**`active`**: something the character does.
+
+| Field                                | Meaning                                                                                                    |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `rollable`, `rollFormula`            | Adds a button that rolls the formula to chat                                                               |
+| `rollTarget`                         | Makes the roll an X-in-6 chance: it succeeds on this number or less                                        |
+| `maxUses`                            | Uses per day. Resting resets them                                                                          |
+| `usesPerLevel`                       | `true` for one use per level, instead of `maxUses`                                                         |
+| `usesProgression`                    | `[{ "minLevel": 1, "value": 1 }, { "minLevel": 5, "value": 2 }]`, instead of `maxUses`                     |
+| `usageFrequency`                     | The label beside the uses, such as `DOLMEN.Traits.OncePerDay`                                              |
+| `requiresSelection`, `selectionType` | A choice on the Traits tab. Only `"combatTalents"` (`"multi"`) and `"holyOrder"` (`"single"`) can be used  |
+| `unlockLevels`, `hintKey`            | The levels a choice is gained at, and a hint shown until all are                                           |
+
+The options of a choice are other traits with `"parentTrait"` set to the same name (`combatTalents` or `holyOrder`). They take effect only when chosen.
+
+**`adjustment`**: a bonus or penalty, set by `adjustmentType`.
+
+- **`static`**: always on. Adds `adjustmentValue` to `adjustmentTarget`, which is one of:
+  - `ac`, `attack`, `attack.melee`, `attack.missile`
+  - `hp.max`, `speed`, `magicResistance`, `xpModifier`
+  - `saves.doom`, `saves.ray`, `saves.hold`, `saves.blast`, `saves.spell`
+  - `abilities.<ability>.score`, `abilities.<ability>.mod`
+  - `skills.<skill>`
+- **`skillOverride`**: sets the skills in `adjustmentTargets`, such as `["skills.listen"]`, to `adjustmentValue` when that is better than the class's.
+- **`rollOption`**: a toggle offered when rolling `adjustmentTarget`. That's one of `attack`, `attack.melee`, `attack.missile`, `saves.all`, `saves.<save>`, `abilities.<ability>` or `skills.<skill>`.
+  - `adjustmentValue` is the bonus, and `damageValue` adds damage to attacks.
+  - `adjustmentCondition` is shown as when it applies.
+  - `rollOptionDefault: true` starts it ticked.
+  - Options sharing an `exclusiveGroup` can't be ticked together.
+  - `extraRollOptions` adds alternatives: `[{ "id", "nameKey", "value", "exclusiveGroup" }]`.
+- **`info`**: a reminder shown with `adjustmentCondition`. Nothing is applied.
+
+Any adjustment can scale by level with `adjustmentProgression`, `[{ "minLevel": 1, "value": 1 }, ...]`, in place of `adjustmentValue`. `requiresNoHeavyArmor: true` turns it off in medium or heavy armour. `customText: true` adds a text box to the trait, such as for a weapon's name, with `customTextHintKey` as its placeholder.
+
+`<ability>` is one of `strength`, `intelligence`, `wisdom`, `dexterity`, `constitution` or `charisma`. `<skill>` is one of `listen`, `search`, `survival`, or an extra skill such as `detectMagic`.
+
+**`naturalWeapon`**: replaces Unarmed in the attack menu. `damageProgression` is `[{ "minLevel": 1, "damage": "1d4" }, ...]`, and `iconPath` is an image for the attack.
+
+**`alignmentRestriction`**: `allowedAlignments` limits the alignment drop-down, such as `["lawful", "neutral"]`.
+
+**`sizeRestriction`**: text only. A character's size comes from their kindred.
+
 ### Module settings
 
 Settings on `CONFIG.DOLMENWOOD` that a module can change within its `init` hook.
