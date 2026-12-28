@@ -759,6 +759,9 @@
 			"TabDescription": "Description",
 			"CodexLink": "Journal Entry",
 			"CodexOpen": "Open",
+			"InvalidJSON": "Invalid JSON, {field} not saved: {error}",
+			"InvalidJSONHint": "Invalid JSON: {error}",
+			"SaveJSON": "Save",
 			"Size": {
 				"label": "Size",
 				"small": "Small",

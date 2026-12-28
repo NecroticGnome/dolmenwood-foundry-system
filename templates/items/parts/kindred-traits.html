@@ -4,6 +4,10 @@
 		<div class="form-group">
 			<label>{{localize "DOLMEN.Kindred.TraitsJSON"}}</label>
 			<textarea name="system.traits" rows="24" class="json-input">{{traitsJSON}}</textarea>
+			<div class="json-save-row">
+				<button type="submit" class="json-save"><i class="fas fa-save"></i> {{localize "DOLMEN.Item.SaveJSON"}}</button>
+				<span class="json-error" role="alert"></span>
+			</div>
 		</div>
 	</section>
 	<div class="codex-link-row">

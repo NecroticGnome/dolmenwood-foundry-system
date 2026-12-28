@@ -1,6 +1,6 @@
 /* global foundry, game */
 import { buildChoices, CHOICE_KEYS } from './utils/choices.js'
-import { rewriteCSV, extractJSON } from './utils/form-helpers.js'
+import { rewriteCSV, extractJSON, assignReplacing, warnInvalidJSON, watchJSONInputs } from './utils/form-helpers.js'
 import { openCodex } from './utils/codex.js'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
@@ -115,9 +115,9 @@ class DolmenKindredSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 	_processFormData(event, form, formData) {
 		const flat = formData.object
 		rewriteCSV(flat, 'system.languages')
-		const jsonValues = extractJSON(flat, ['traits', 'nameRollGroups'], 'system')
+		const jsonValues = extractJSON(flat, ['traits', 'nameRollGroups'], 'system', (field, err) => warnInvalidJSON(this.element, field, err))
 		const result = foundry.utils.expandObject(flat)
-		Object.assign(result.system, jsonValues)
+		assignReplacing(result.system, jsonValues, this.item.system)
 		return result
 	}
 
@@ -130,6 +130,7 @@ class DolmenKindredSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
 	_onRender(context, options) {
 		super._onRender(context, options)
+		watchJSONInputs(this.element)
 
 		// Tab click listeners
 		this.element.querySelectorAll('.tabs .item').forEach(tab => {

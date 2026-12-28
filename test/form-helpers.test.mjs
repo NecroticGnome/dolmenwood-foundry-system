@@ -25,8 +25,10 @@ test('extractJSON parses listed fields and removes them', () => {
 	assert.deepEqual(flat, { 'system.name': 'Goblin' })
 })
 
-test('extractJSON keeps invalid JSON in place', () => {
-	const flat = { 'system.attacks': '[not json' }
-	assert.deepEqual(extractJSON(flat, ['attacks'], 'system'), {})
-	assert.deepEqual(flat, { 'system.attacks': '[not json' })
+test('extractJSON drops invalid JSON and reports it', () => {
+	const flat = { 'system.attacks': '[not json', 'system.name': 'Goblin' }
+	const errors = []
+	assert.deepEqual(extractJSON(flat, ['attacks'], 'system', field => errors.push(field)), {})
+	assert.deepEqual(flat, { 'system.name': 'Goblin' })
+	assert.deepEqual(errors, ['attacks'])
 })
