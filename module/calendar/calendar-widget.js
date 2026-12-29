@@ -855,7 +855,8 @@ export function handleCalendarSocket(data) {
 		if (notes[data.key].length === 0) delete notes[data.key]
 		game.settings.set('dolmenwood', 'calendarNotes', notes)
 	} else if (data.action === 'updateCalendarNote') {
-		if (findNote(data.key, data.noteId)?.gmOnly) return
+		const note = findNote(data.key, data.noteId)
+		if (!note || note.gmOnly || hasSecrets(note)) return
 		saveNoteEdit(data.key, data.noteId, data.changes ?? {})
 	}
 }
@@ -877,6 +878,15 @@ function findNote(key, noteId) {
 }
 
 /**
+ * Whether a note's details have a secret block players can't see. The editor would show it to them.
+ */
+function hasSecrets(note) {
+	const template = document.createElement('template')
+	template.innerHTML = note.details || ''
+	return !!template.content.querySelector('section.secret:not(.revealed)')
+}
+
+/**
  * Show a note's full subject and details, with a button to edit them.
  */
 async function openNoteDetails(key, noteId) {
@@ -895,7 +905,9 @@ async function openNoteDetails(key, noteId) {
 		position: { width: 480 },
 		content,
 		buttons: [
-			{ action: 'edit', label: game.i18n.localize('DOLMEN.Edit'), icon: 'fas fa-pen-to-square' },
+			...(game.user.isGM || !hasSecrets(note)
+				? [{ action: 'edit', label: game.i18n.localize('DOLMEN.Edit'), icon: 'fas fa-pen-to-square' }]
+				: []),
 			{ action: 'close', label: game.i18n.localize('DOLMEN.Close'), icon: 'fas fa-times', default: true }
 		]
 	})
