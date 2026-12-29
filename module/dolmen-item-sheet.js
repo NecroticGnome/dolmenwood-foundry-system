@@ -1,6 +1,6 @@
-/* global foundry, game, fromUuid */
+/* global foundry, game, fromUuid, ui */
 import { buildChoices, buildChoicesWithBlank, buildQualityOptions, CHOICE_KEYS } from './utils/choices.js'
-import { EFFECT_FIELDS, BOOLEAN_TARGETS, getEffectTargetLabel, getEffectGroupForTarget, getEffectEntries } from './effect-fields.js'
+import { EFFECT_FIELDS, BOOLEAN_TARGETS, WEAPON_TYPE_TARGETS, getEffectTargetLabel, getEffectGroupForTarget, getEffectEntries } from './effect-fields.js'
 import { openCodex } from './utils/codex.js'
 import { mergeStatEffects } from './sheet/stat-effects.js'
 import { SPELL_TYPES, itemSpellData, itemSpellsUpdate, openItemSpell } from './sheet/item-spells.js'
@@ -203,6 +203,8 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 					targetLabel: getEffectTargetLabel(eff.target),
 					groupKey: group,
 					isBoolean: BOOLEAN_TARGETS.has(eff.target),
+					showWeaponType: WEAPON_TYPE_TARGETS.has(eff.target),
+					subTarget: eff.subTarget,
 					fieldChoices
 				}
 			})
@@ -215,6 +217,7 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 				whenEquipped: game.i18n.localize('DOLMEN.Effects.Condition.whenEquipped'),
 				whenInPossession: game.i18n.localize('DOLMEN.Effects.Condition.whenInPossession')
 			}
+			context.weaponTypeChoices = buildChoices('DOLMEN.Item.WeaponType', CHOICE_KEYS.weaponTypes)
 			// Build localized field choices per group for template selectOptions
 			context.effectFieldsByGroup = {}
 			for (const [groupKey, group] of Object.entries(EFFECT_FIELDS)) {
@@ -375,13 +378,19 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 					return
 				}
 				if (!droppedItem || droppedItem.type !== 'Effect') return
+				const entries = getEffectEntries(droppedItem.system)
+				if (entries.some(e => e.dice)) {
+					ui.notifications.warn(game.i18n.localize('DOLMEN.Effects.NoDiceOnGear'))
+					return
+				}
 				const effects = foundry.utils.deepClone(this.item.system.statEffects || [])
-				for (const entry of getEffectEntries(droppedItem.system)) {
+				for (const entry of entries) {
 					effects.push({
 						enabled: droppedItem.system.enabled,
 						target: entry.target,
 						value: entry.value,
 						effectType: entry.effectType,
+						subTarget: entry.subTarget,
 						condition: 'whenEquipped'
 					})
 				}

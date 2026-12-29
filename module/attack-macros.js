@@ -9,6 +9,7 @@ import {
 	getApplicableMeleeModifiers, getApplicableMissileModifiers,
 	isWeaponProficient, createUnarmedWeapon, createInstrumentWeapon
 } from './sheet/attack-rolls.js'
+import { getEffectDamage } from './effect-fields.js'
 import { parseSaveLinks } from './chat-save.js'
 
 /**
@@ -150,14 +151,7 @@ async function executeMacroMelee(sheet, weapon, attackMode, selectedModifiers, n
 				? `${damageFormula} + ${modDamageBonus}`
 				: `${damageFormula} - ${Math.abs(modDamageBonus)}`
 		}
-		// Effect-based damage bonuses (general + melee-specific + weapon type)
-		const wTypeDmg = sheet.actor.system.final.weaponTypeDamage?.[weapon.system.weaponType] || 0
-		const effectDmgBonus = (sheet.actor.system.final.damage || 0) + (sheet.actor.system.final.damageMelee || 0) + wTypeDmg
-		if (effectDmgBonus !== 0) {
-			damageFormula = effectDmgBonus > 0
-				? `${damageFormula} + ${effectDmgBonus}`
-				: `${damageFormula} - ${Math.abs(effectDmgBonus)}`
-		}
+		damageFormula += getEffectDamage(sheet.actor.system.final, 'melee', weapon.system.weaponType)
 	}
 	if (exhaustion !== 0) {
 		damageFormula = `${damageFormula} - ${Math.abs(exhaustion)}`
@@ -214,14 +208,7 @@ async function executeMacroMissile(sheet, weapon, selectedModifiers, numericMod,
 			? `${damageFormula} + ${modDamageBonus}`
 			: `${damageFormula} - ${Math.abs(modDamageBonus)}`
 	}
-	// Effect-based damage bonuses (general + missile-specific + weapon type)
-	const wTypeDmg = sheet.actor.system.final.weaponTypeDamage?.[weapon.system.weaponType] || 0
-	const effectDmgBonus = (sheet.actor.system.final.damage || 0) + (sheet.actor.system.final.damageMissile || 0) + wTypeDmg
-	if (effectDmgBonus !== 0) {
-		damageFormula = effectDmgBonus > 0
-			? `${damageFormula} + ${effectDmgBonus}`
-			: `${damageFormula} - ${Math.abs(effectDmgBonus)}`
-	}
+	damageFormula += getEffectDamage(sheet.actor.system.final, 'missile', weapon.system.weaponType)
 	const exhaustion = sheet.actor.system.exhaustion || 0
 	if (exhaustion !== 0) {
 		damageFormula = `${damageFormula} - ${Math.abs(exhaustion)}`

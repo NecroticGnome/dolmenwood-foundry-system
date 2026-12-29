@@ -45,6 +45,14 @@
 						<option value="{{this.key}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
 						{{/each}}
 					</select>
+					{{#if this.showWeaponType}}
+					<select name="system.statEffects.{{this.idx}}.subTarget" aria-label="{{localize 'DOLMEN.Effects.WeaponType'}}">
+						{{#unless this.subTarget}}<option value="" selected>{{localize "DOLMEN.Effects.ChooseWeaponType"}}</option>{{/unless}}
+						{{#each ../weaponTypeChoices}}
+						<option value="{{@key}}" {{#if (eq @key ../subTarget)}}selected{{/if}}>{{this}}</option>
+						{{/each}}
+					</select>
+					{{/if}}
 				</div>
 			</div>
 			{{/each}}

@@ -9,6 +9,7 @@
 import { GROUPS } from './combatant.js'
 import DolmenCombatant from './combatant.js'
 import DolmenCombatTracker from './combat-tracker.js'
+import { tickRoundEffects } from './round-effects.js'
 import { rollGroupInitiativeForCombat, rollInitiativeForGroup, GROUP_INITIATIVE_QUERY, handleGroupInitiativeQuery, firstTurn } from './combat-rolls.js'
 
 export default class DolmenCombat extends Combat {
@@ -126,15 +127,18 @@ export default class DolmenCombat extends Combat {
 	/* -------------------------------------------- */
 
 	/**
-	 * On a new round, clear declarations and reset or reroll initiative before the round's turn
-	 * events fire, so they see this round's order. Every path that advances the round (button,
+	 * On a round change, count round-based effects down (or back up). On a new round, also clear
+	 * declarations and reset or reroll initiative before the round's turn events fire, so they see
+	 * this round's order. Every path that changes the round (button,
 	 * keyboard, macro, nextTurn past the last combatant) ends up here, on the active GM only.
 	 */
 	async _manageTurnEvents() {
-		if (game.user.isActiveGM && this.started && this.previous?.round && this.current.round > this.previous.round) {
+		const direction = Math.sign(this.current.round - (this.previous?.round || this.current.round))
+		if (game.user.isActiveGM && this.started && direction !== 0) {
 			// the combatant updates below record a new previous state; the events need the old one
 			const previous = { ...this.previous }
-			await this.#startNewRound()
+			await tickRoundEffects(this.combatants, direction)
+			if (direction > 0) await this.#startNewRound()
 			this.previous = previous
 		}
 		return super._manageTurnEvents()

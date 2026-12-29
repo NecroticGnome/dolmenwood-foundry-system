@@ -279,6 +279,7 @@ export function computeAdjustedValues(actor, encumbranceSpeed = null) {
 		damageMissile: (adj.damageMissile || 0),
 		weaponTypeAttack: system._weaponTypeAttack || {},
 		weaponTypeDamage: system._weaponTypeDamage || {},
+		damageDice: system._damageDice || [],
 		saves: {
 			doom: system.saves.doom + (adj.saves.doom || 0) + getTraitAdj('saves.doom'),
 			ray: system.saves.ray + (adj.saves.ray || 0) + getTraitAdj('saves.ray'),

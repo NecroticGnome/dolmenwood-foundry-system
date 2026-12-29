@@ -29,7 +29,7 @@
 					{{else if (eq this.effectType "boolean")}}
 						<i class="fas fa-check"></i>
 					{{else}}
-						{{#if (gt this.value 0)}}+{{/if}}{{this.value}}
+						{{this.valueLabel}}
 					{{/if}}
 				</span>
 				<span class="item-controls">
