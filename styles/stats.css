@@ -341,6 +341,13 @@
 	width: 0;
 }
 
+.sheet.dolmen .tab-content .combat .hp-block label .rollable {
+	font-size: 0.9rem;
+	line-height: 1;
+	height: auto;
+	margin: 0;
+}
+
 .sheet.dolmen .tab-content .combat-stat input {
 	font-size: 1.25rem;
 	width: 3rem;

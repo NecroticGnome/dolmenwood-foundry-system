@@ -36,7 +36,8 @@ Most of the Referee's tools are on the **Dolmenwood toolbar** in the scene contr
 
 - Create a new Actor of type *Adventurer*.
 - On the *Stats* tab, choose a kindred and a class from the drop-downs. This adds them to the character from the Kindreds and Classes compendiums, along with their traits.
-- Enter your ability scores, hit points and alignment.
+- Roll or enter each ability score, and choose an alignment.
+- Click the d20 next to HP to roll level 1 hit points (the class's hit die + CON), or type them in.
 - With the premium module, click the d20 next to the name or the background to roll on the kindred's name or background tables.
 - Drag equipment, spells, glamours and runes from a compendium or the Items directory onto the sheet.
 
@@ -284,6 +285,29 @@ For example, a macro that rolls a save vs Doom for the selected tokens:
 
 ```js
 game.dolmenwood.rollSaveForControlled('doom')
+```
+
+### Creating characters
+
+Adventurer actors have methods for building a character, such as from a module's character creator. The rolls update the actor and post to chat.
+
+| Method                             | Description                                                                                                                                   |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setKindred(id, { autoRoll })`     | Sets the kindred by its `kindredId`. `autoRoll: false` skips the *Auto Roll Abilities and Details* setting                                    |
+| `setClass(id, { autoRoll })`       | Sets the class by its `classId`, and the kindred too for a kindred-class                                                                      |
+| `rollAbilities()`                  | Rolls 3d6 for each ability not yet set. Returns the rolled scores, such as `{ strength: 12 }`                                                 |
+| `rollCharacteristics()`            | Rolls age, lifespan, height, weight, birthday, background and appearance. Returns them, or `null` without a kindred                           |
+| `rollName(group)`                  | Rolls a name. `group` is one of the kindred's `system.nameRollGroups`, or the first if not given. Returns the name, or `null`                 |
+| `rollHitPoints()`                  | Rolls level 1 hit points, replacing the current ones. Returns `{ hp, die }` (`die` is before CON), or `null` without a class or above level 1 |
+
+Pass `autoRoll: false` when creating the actor to skip that setting's ability rolls:
+
+```js
+const actor = await Actor.create({ name: 'New Character', type: 'Adventurer' }, { autoRoll: false })
+await actor.setKindred('human', { autoRoll: false })
+await actor.setClass('fighter')
+await actor.rollAbilities()
+await actor.rollHitPoints()
 ```
 
 ### The `dolmenwood.ready` hook

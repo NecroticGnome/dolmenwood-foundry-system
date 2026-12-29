@@ -12,7 +12,7 @@ import { onAbilityRoll, onSaveRoll, onSkillRoll, rollTrait, useTrait } from './r
 import { openXPDialog, openXPEditDialog, openAddSkillDialog, openCoinDialog, removeSkill, levelUp, levelDown } from './dialogs.js'
 import { createContextMenu } from './context-menu.js'
 import { useItem, sendItemToChat } from './item-spells.js'
-import { drawFromTable, drawFromTableRaw } from '../utils/roll-tables.js'
+import { drawFromTable } from '../utils/roll-tables.js'
 
 const { DialogV2 } = foundry.applications.api
 
@@ -413,6 +413,23 @@ export function setupAbilitySetupListeners(sheet) {
 			sheet._focusAbility = key
 			await setAbility(key)
 		})
+	})
+}
+
+/**
+ * Setup the level 1 hit points roll. It asks first, as it replaces the current hit points.
+ * @param {DolmenSheet} sheet - The sheet instance
+ */
+export function setupHitPointsRollListener(sheet) {
+	sheet.element.querySelector('.roll-hp')?.addEventListener('click', async (event) => {
+		event.preventDefault()
+		const confirmed = await DialogV2.confirm({
+			window: { title: game.i18n.localize('DOLMEN.RollHitPoints') },
+			content: `<p>${game.i18n.localize('DOLMEN.RollHitPointsConfirm')}</p>`,
+			rejectClose: false,
+			modal: true
+		})
+		if (confirmed) await sheet.actor.rollHitPoints()
 	})
 }
 
@@ -848,64 +865,6 @@ export function setupBackgroundRollListener(sheet) {
 }
 
 /**
- * Parse a column value from a RollTable result's HTML description.
- * Description format: <table><tbody><tr><th>Column</th><td>Value</td></tr>...</tbody></table>
- * @param {string} html - The result description HTML
- * @param {string} column - The column header to extract (e.g. "Male", "Surname", "Rustic")
- * @returns {string|null} The extracted value, or null if not found
- */
-function parseNameColumn(html, column) {
-	const parser = new DOMParser()
-	const doc = parser.parseFromString(html, 'text/html')
-	for (const row of doc.querySelectorAll('tr')) {
-		const th = row.querySelector('th')
-		const td = row.querySelector('td')
-		if (th && td && th.textContent.trim() === column) {
-			return td.textContent.trim()
-		}
-	}
-	return null
-}
-
-/**
- * Roll a name from a single name roll group.
- * Draws from the RollTable once per column in group.rolls, parses each,
- * joins parts with a space, updates actor name, and posts a chat message.
- * @param {DolmenSheet} sheet - The sheet instance
- * @param {string} tableName - The RollTable name (e.g. "Human Names")
- * @param {object} group - Name roll group with label and rolls array
- */
-async function rollNameGroup(sheet, tableName, group) {
-	const parts = []
-	const draws = []
-	for (const column of group.rolls) {
-		const draw = await drawFromTableRaw(tableName)
-		if (!draw) return
-		const value = parseNameColumn(draw.result.description, column)
-		if (!value) return
-		parts.push(value)
-		draws.push({ draw, value })
-	}
-
-	const fullName = parts.join(' ')
-	await sheet.actor.update({ name: fullName })
-
-	const anchors = []
-	for (const { draw, value } of draws) {
-		const anchor = (await draw.roll.toAnchor({ classes: ['inline-dsn-hidden'] })).outerHTML
-		anchors.push(`${anchor}: ${value}`)
-	}
-
-	const labelSuffix = group.label ? ` (${game.i18n.localize(group.label)})` : ''
-	await createChatMessage({
-		speaker: ChatMessage.getSpeaker({ actor: sheet.actor }),
-		content: `<strong>${tableName}</strong>${labelSuffix}<br>${anchors.join('<br>')}`,
-		rolls: draws.map(d => d.draw.roll),
-		style: CONST.CHAT_MESSAGE_STYLES.OTHER
-	})
-}
-
-/**
  * Setup rollable icon listener for name field.
  * Reads nameRollGroups from the kindred item:
  * - 1 group: roll directly (no context menu)
@@ -928,10 +887,8 @@ export function setupNameRollListener(sheet) {
 			return
 		}
 
-		const tableName = `${kindredItem.name} Names`
-
 		if (groups.length === 1) {
-			await rollNameGroup(sheet, tableName, groups[0])
+			await sheet.actor.rollName(groups[0])
 		} else {
 			const position = { top: event.clientY, left: event.clientX }
 			const menuHtml = groups.map((g, i) =>
@@ -944,7 +901,7 @@ export function setupNameRollListener(sheet) {
 				onItemClick: async (item, menu) => {
 					menu.remove()
 					const group = groups[parseInt(item.dataset.groupIndex)]
-					await rollNameGroup(sheet, tableName, group)
+					await sheet.actor.rollName(group)
 				}
 			})
 		}
