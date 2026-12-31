@@ -302,6 +302,11 @@
 	box-shadow: 0 0 3px rgba(212, 168, 64, 0.6);
 }
 
+.light-bar.candle {
+	background: #f2dfae;
+	box-shadow: 0 0 3px rgba(242, 223, 174, 0.6);
+}
+
 .light-bar.paused {
 	opacity: 0.3;
 	box-shadow: none;
@@ -348,6 +353,7 @@
 
 .dungeon-light-controls {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 0.25rem;
 }
 
@@ -367,6 +373,11 @@
 	transition: background 0.15s ease;
 }
 
+/* The lights fill the first row, the other buttons the second */
+.dungeon-light-controls .tracker-light-btn {
+	flex-basis: 30%;
+}
+
 .dungeon-light-controls button:hover {
 	background: rgba(255, 255, 255, 0.18);
 }
@@ -377,6 +388,10 @@
 
 .dungeon-light-controls button .fa-lightbulb {
 	color: var(--dolmen-gold);
+}
+
+.dungeon-light-controls button .fa-candle-holder {
+	color: #f2dfae;
 }
 
 .dungeon-light-controls button .fa-hourglass {
@@ -472,6 +487,10 @@
 
 .dungeon-light-item .light-icon.lantern {
 	color: var(--dolmen-gold);
+}
+
+.dungeon-light-item .light-icon.candle {
+	color: #f2dfae;
 }
 
 .dungeon-light-item .light-icon.timer {
