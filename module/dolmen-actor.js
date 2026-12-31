@@ -1,5 +1,6 @@
 /*global Actor, ui, game, Roll, ChatMessage, CONST, CONFIG, foundry */
-import { drawFromTableRaw, drawFromTableSilent, parseNameColumn } from './utils/roll-tables.js'
+import { drawFromTableRaw, drawFromTableSilent, kindredTableNames, parseNameColumn } from './utils/roll-tables.js'
+import { originalDescription, playerOptionPacks } from './utils/original-names.js'
 import { createChatMessage } from './sheet/chat-helpers.js'
 import { computeEncumbrance, computeAdjustedValues, getRuneUsage } from './sheet/data-context.js'
 import { rollHitDie } from './sheet/dialogs.js'
@@ -109,9 +110,9 @@ class DolmenActor extends Actor {
 		const lines = []
 		// one draw for each column, e.g. a first name then a surname
 		for (const column of group.rolls) {
-			const draw = await drawFromTableRaw(tableName)
+			const draw = await drawFromTableRaw(kindredTableNames(kindredItem, 'Names'))
 			if (!draw) return null
-			const value = parseNameColumn(draw.result.description, column)
+			const value = parseNameColumn(draw.result.description, column, originalDescription(draw.result))
 			if (!value) return null
 			const anchor = (await draw.roll.toAnchor({ classes: ['inline-dsn-hidden'] })).outerHTML
 			parts.push(value)
@@ -531,7 +532,7 @@ class DolmenActor extends Actor {
 			if (entry) kindredDoc = await pack.getDocument(entry._id)
 		}
 		if (!kindredDoc) {
-			for (const p of game.packs.filter(p => p.metadata.label === 'New Player Options' && p.metadata.type === 'Item')) {
+			for (const p of playerOptionPacks()) {
 				const index = await p.getIndex({ fields: ['system.kindredId'] })
 				const entry = index.find(e => e.type === 'Kindred' && e.system?.kindredId === kindredId)
 				if (entry) {
@@ -600,7 +601,7 @@ class DolmenActor extends Actor {
 			if (entry) classDoc = await pack.getDocument(entry._id)
 		}
 		if (!classDoc) {
-			for (const p of game.packs.filter(p => p.metadata.label === 'New Player Options' && p.metadata.type === 'Item')) {
+			for (const p of playerOptionPacks()) {
 				const index = await p.getIndex({ fields: ['system.classId'] })
 				const entry = index.find(e => e.type === 'Class' && e.system?.classId === classId)
 				if (entry) {
@@ -765,15 +766,15 @@ class DolmenActor extends Actor {
 		// Roll background and appearance traits from RollTables
 		const hasFur = kindredItem.system.hasFur
 		const bodyField = hasFur ? 'Fur' : 'Body'
-		results.background = await drawFromTableSilent(`${kindredName} Backgrounds`) || ''
-		results.head = await drawFromTableSilent(`${kindredName} Head`) || ''
-		results.face = await drawFromTableSilent(`${kindredName} Face`) || ''
-		results.body = await drawFromTableSilent(`${kindredName} ${bodyField}`) || ''
-		results.demeanour = await drawFromTableSilent(`${kindredName} Demeanour`) || ''
-		results.dress = await drawFromTableSilent(`${kindredName} Dress`) || ''
-		results.speech = await drawFromTableSilent(`${kindredName} Speech`) || ''
-		results.beliefs = await drawFromTableSilent(`${kindredName} Beliefs`) || ''
-		results.desires = await drawFromTableSilent(`${kindredName} Desires`) || ''
+		results.background = await drawFromTableSilent(kindredTableNames(kindredItem, 'Backgrounds')) || ''
+		results.head = await drawFromTableSilent(kindredTableNames(kindredItem, 'Head')) || ''
+		results.face = await drawFromTableSilent(kindredTableNames(kindredItem, 'Face')) || ''
+		results.body = await drawFromTableSilent(kindredTableNames(kindredItem, bodyField)) || ''
+		results.demeanour = await drawFromTableSilent(kindredTableNames(kindredItem, 'Demeanour')) || ''
+		results.dress = await drawFromTableSilent(kindredTableNames(kindredItem, 'Dress')) || ''
+		results.speech = await drawFromTableSilent(kindredTableNames(kindredItem, 'Speech')) || ''
+		results.beliefs = await drawFromTableSilent(kindredTableNames(kindredItem, 'Beliefs')) || ''
+		results.desires = await drawFromTableSilent(kindredTableNames(kindredItem, 'Desires')) || ''
 
 		// Update actor with rolled values
 		await this.update({

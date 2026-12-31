@@ -9,15 +9,14 @@ export { parseSaveLinks }
 /**
  * Get an actor's magic resistance value.
  * Adventurers: computed from WIS mod + adjustments + traits (stored in system.final).
- * Creatures: +2 if they have a "Magic Resistance" special ability, otherwise 0.
+ * Creatures: +2 if they have a "Magic Resistance" special ability (in English or the current language), otherwise 0.
  * @param {Actor} actor
  * @returns {number}
  */
-function getActorMagicResistance(actor) {
+export function getActorMagicResistance(actor) {
 	if (actor.type === 'Adventurer') return actor.system.final?.magicResistance || 0
-	const hasAbility = actor.system.specialAbilities?.some(
-		a => a.name.toLowerCase() === 'magic resistance'
-	)
+	const names = ['magic resistance', game.i18n.localize('DOLMEN.Traits.MagicResistance').toLowerCase()]
+	const hasAbility = actor.system.specialAbilities?.some(a => names.includes(a.name.trim().toLowerCase()))
 	return hasAbility ? 2 : 0
 }
 

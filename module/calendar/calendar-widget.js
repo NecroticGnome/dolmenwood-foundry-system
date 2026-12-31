@@ -7,6 +7,7 @@ import {
 	getMoonChangesForMonth
 } from './calendar-time.js'
 import { applyNoteEdit } from './calendar-notes.js'
+import { originalDescription, originalName } from '../utils/original-names.js'
 import { drawFromTableRaw, findRollTable } from '../utils/roll-tables.js'
 import { isDungeonTrackerAnimating } from '../dungeon-tracker/dungeon-tracker.js'
 import { openTravelProcedureDialog } from '../travel/travel-procedure.js'
@@ -130,6 +131,18 @@ function parseWeatherDescription(desc) {
 }
 
 /**
+ * Read a weather table result. The effects and icon keywords are English, so a translated result also
+ * gives its original text, and its original effects when none are found in the translation.
+ * @param {TableResult} result - The weather table result
+ * @returns {{text: string, originalText: string, effects: string}}
+ */
+export function weatherFromResult(result) {
+	const { text, effects } = parseWeatherDescription(result.description || result.text || '')
+	const original = parseWeatherDescription(originalDescription(result))
+	return { text, originalText: original.text || text, effects: effects || original.effects }
+}
+
+/**
  * Return a Font Awesome icon class based on weather description keywords.
  */
 function getWeatherIcon(text) {
@@ -162,12 +175,12 @@ function currentWeatherTableName() {
  * Make a weather table result the current weather.
  * @param {TableResult} result - The weather table result
  * @param {number} roll - The roll it came from
- * @returns {Promise<{text: string, effects: string}>}
+ * @returns {Promise<{text: string, originalText: string, effects: string}>}
  */
 async function setWeather(result, roll) {
-	const { text, effects } = parseWeatherDescription(result.description || result.text || '')
-	await game.settings.set('dolmenwood', 'currentWeather', { text, effects, roll })
-	return { text, effects }
+	const weather = weatherFromResult(result)
+	await game.settings.set('dolmenwood', 'currentWeather', { ...weather, roll })
+	return weather
 }
 
 /**
@@ -180,15 +193,16 @@ async function onWeatherTableDraw(message) {
 	const total = message.rolls[0]?.total
 	if (!id || total === undefined) return
 	const names = Object.values(CONFIG.DOLMENWOOD.weatherTableNames)
+	const isWeather = doc => names.includes(doc.name) || names.includes(originalName(doc))
 	let table = game.tables.get(id)
 	if (!table) {
 		for (const pack of game.packs.filter(p => p.documentName === 'RollTable')) {
 			const entry = (await pack.getIndex()).get(id)
-			if (entry && names.includes(entry.name)) table = await pack.getDocument(id)
+			if (entry && isWeather(entry)) table = await pack.getDocument(id)
 			if (entry) break
 		}
 	}
-	if (!table || !names.includes(table.name)) return
+	if (!table || !isWeather(table)) return
 	const [result] = table.getResultsForRoll(total)
 	if (result) await setWeather(result, total)
 }
@@ -204,12 +218,12 @@ async function openSetWeatherDialog() {
 	const options = table.results.contents
 		.sort((a, b) => a.range[0] - b.range[0])
 		.map(r => {
-			const { text } = parseWeatherDescription(r.description || r.text || '')
+			const { text, originalText } = weatherFromResult(r)
 			const checked = text === current ? ' checked' : ''
 			return `<label class="calendar-unseason-option">
 				<input type="radio" name="weather" value="${r.id}"${checked}>
 				<span>${r.range[0]}${r.range[1] > r.range[0] ? `–${r.range[1]}` : ''}</span>
-				<i class="fa-solid ${getWeatherIcon(text)}"></i>
+				<i class="fa-solid ${getWeatherIcon(originalText)}"></i>
 				<span>${text}</span>
 			</label>`
 		}).join('')
@@ -253,7 +267,7 @@ async function rollWeather(autoRoll = false) {
 	if (!draw) return
 
 	const roll = draw.roll.total
-	const { text, effects } = await setWeather(draw.result, roll)
+	const { text, originalText, effects } = await setWeather(draw.result, roll)
 
 	// Build effect badges for chat
 	const effectLabels = {
@@ -268,7 +282,7 @@ async function rollWeather(autoRoll = false) {
 		}
 	}
 
-	const icon = getWeatherIcon(text)
+	const icon = getWeatherIcon(originalText)
 	const chatTitle = game.i18n.localize('DOLMEN.Calendar.Weather.ChatTitle')
 	const content = `
 		<div style="padding: 0.25rem 0;">
@@ -361,7 +375,7 @@ function renderWidget() {
 		: 'class="calendar-weather-text"'
 	const travelBtn = `<a class="calendar-travel-roll" data-tooltip="DOLMEN.Travel.Title" aria-label="${game.i18n.localize('DOLMEN.Travel.Title')}"><i class="fa-solid fa-route"></i></a>`
 	if (hasWeather) {
-		const wIcon = getWeatherIcon(weather.text)
+		const wIcon = getWeatherIcon(weather.originalText ?? weather.text)
 		let badges = ''
 		const badgeInfo = {
 			I: game.i18n.localize('DOLMEN.Calendar.Weather.Impeded'),

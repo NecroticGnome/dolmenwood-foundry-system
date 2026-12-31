@@ -1,5 +1,6 @@
 /* global game, Hooks, foundry, Roll, ChatMessage, CONFIG, canvas, fromUuidSync, ui */
 
+import { originalName } from '../utils/original-names.js'
 import { findRollTable } from '../utils/roll-tables.js'
 import { partyWrites } from '../party/party-rules.js'
 import { findLightItems, getLight, getSpentFuel } from './light-sources.js'
@@ -434,13 +435,12 @@ async function showSettingsDialog() {
 
 	const tableOptions = [`<option value=""${!encounterTable ? ' selected' : ''}>${noneLbl}</option>`]
 	// the world's tables and the compendiums', a name once (findRollTable draws the world's first)
-	const tableNames = new Set(game.tables.map(table => table.name))
-	for (const pack of game.packs.filter(p => p.documentName === 'RollTable')) {
-		for (const entry of await pack.getIndex()) tableNames.add(entry.name)
-	}
+	const tables = [...game.tables]
+	for (const pack of game.packs.filter(p => p.documentName === 'RollTable')) tables.push(...await pack.getIndex())
 	const prefixes = ['encounter table:', game.settings.get('dolmenwood', 'encounterTablePrefix').trim().toLowerCase()].filter(Boolean)
-	const listed = n => prefixes.some(p => n.toLowerCase().startsWith(p))
-	for (const name of [...tableNames].filter(listed).sort((a, b) => a.localeCompare(b))) {
+	const listed = table => [table.name, originalName(table)].some(n => prefixes.some(p => n?.toLowerCase().startsWith(p)))
+	const tableNames = new Set(tables.filter(listed).map(table => table.name))
+	for (const name of [...tableNames].sort((a, b) => a.localeCompare(b))) {
 		const sel = encounterTable === name ? ' selected' : ''
 		const safe = foundry.utils.escapeHTML(name)
 		tableOptions.push(`<option value="${safe}"${sel}>${safe}</option>`)

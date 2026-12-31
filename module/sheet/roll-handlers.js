@@ -7,6 +7,7 @@ import { createChatMessage } from './chat-helpers.js'
  */
 
 import { AdventurerDataModel } from '../data-models.mjs'
+import { getActorMagicResistance } from '../chat-save.js'
 import { getTraitRollOptions } from './trait-helpers.js'
 import { getDieIconFromFormula } from './attack-rolls.js'
 import { resolveD6Check, resolveD20Roll, withNaturalNote } from '../utils/natural-rolls.js'
@@ -161,9 +162,7 @@ export function onSaveRoll(sheet, saveKey, event) {
 	const modifiers = getTraitRollOptions(sheet.actor, `saves.${saveKey}`)
 
 	// Magic Resistance option (a negative Wisdom modifier is a penalty against magic)
-	const mr = sheet.actor.type === 'Adventurer'
-		? (sheet.actor.system.final?.magicResistance || 0)
-		: (sheet.actor.system.specialAbilities?.some(a => a.name.toLowerCase() === 'magic resistance') ? 2 : 0)
+	const mr = getActorMagicResistance(sheet.actor)
 	if (mr !== 0) {
 		modifiers.push({
 			id: 'magicResistance',

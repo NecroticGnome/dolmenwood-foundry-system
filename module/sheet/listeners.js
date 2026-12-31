@@ -12,7 +12,7 @@ import { onAbilityRoll, onSaveRoll, onSkillRoll, rollTrait, useTrait } from './r
 import { openXPDialog, openXPEditDialog, openAddSkillDialog, openCoinDialog, removeSkill, levelUp, levelDown } from './dialogs.js'
 import { createContextMenu } from './context-menu.js'
 import { useItem, sendItemToChat } from './item-spells.js'
-import { drawFromTable } from '../utils/roll-tables.js'
+import { drawFromTable, kindredTableNames } from '../utils/roll-tables.js'
 
 const { DialogV2 } = foundry.applications.api
 
@@ -855,9 +855,7 @@ export function setupBackgroundRollListener(sheet) {
 			ui.notifications.warn('DOLMEN.Notifications.NoKindredSelected', { localize: true })
 			return
 		}
-		const kindredLabel = kindredItem.name
-		const tableName = `${kindredLabel} Backgrounds`
-		const result = await drawFromTable(tableName)
+		const result = await drawFromTable(kindredTableNames(kindredItem, 'Backgrounds'))
 		if (result) {
 			await sheet.actor.update({ 'system.background.profession': result })
 		}
