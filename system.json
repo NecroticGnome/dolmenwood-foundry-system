@@ -4,7 +4,7 @@
   "description": "The official Dolmenwood game system from Necrotic Gnome, including a free Quick-Start adventure.",
   "version": "2.8.0",
   "compatibility": {
-    "minimum": "13.0",
+    "minimum": "13",
     "verified": "14"
   },
   "authors": [
