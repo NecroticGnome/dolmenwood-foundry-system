@@ -5,6 +5,8 @@
  * cannot shoot. All of this only with the Auto Consume Ammunition setting on.
  */
 
+import { originalName } from '../utils/original-names.js'
+
 // the missile weapons that shoot ammunition, and which kind
 export const WEAPON_AMMO = { longbow: 'arrow', shortbow: 'arrow', crossbow: 'quarrel', sling: 'stone' }
 
@@ -24,7 +26,8 @@ export function getAmmoType(item) {
 	if (item.type !== 'Item') return null
 	const set = item.system.ammoType
 	if (set && set !== 'none') return set
-	return Object.keys(AMMO_NAMES).find(kind => AMMO_NAMES[kind].test(item.name)) ?? null
+	const kindOf = name => Object.keys(AMMO_NAMES).find(kind => AMMO_NAMES[kind].test(name))
+	return kindOf(item.name) ?? kindOf(originalName(item) ?? '') ?? null
 }
 
 /**

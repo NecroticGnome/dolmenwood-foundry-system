@@ -7,7 +7,8 @@ import {
 	getMoonChangesForMonth
 } from './calendar-time.js'
 import { applyNoteEdit } from './calendar-notes.js'
-import { drawFromTableRaw, findRollTable, originalDescription, originalName } from '../utils/roll-tables.js'
+import { originalDescription, originalName } from '../utils/original-names.js'
+import { drawFromTableRaw, findRollTable } from '../utils/roll-tables.js'
 import { isDungeonTrackerAnimating } from '../dungeon-tracker/dungeon-tracker.js'
 import { openTravelProcedureDialog } from '../travel/travel-procedure.js'
 

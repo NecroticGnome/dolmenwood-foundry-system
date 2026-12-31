@@ -32,6 +32,7 @@ import { getEffectTargetLabel, getEffectListData } from './effect-fields.js'
 import { createChatMessage } from './sheet/chat-helpers.js'
 import { spellCardContent, prepareItemSpells, castItemSpell, openItemSpell } from './sheet/item-spells.js'
 import { takeFromItemPile } from './item-piles.js'
+import { findBundle, originalName, playerOptionPacks } from './utils/original-names.js'
 import { TypedAmountsMixin } from './sheet/typed-amounts.js'
 
 const TextEditor = foundry.applications.ux.TextEditor.implementation
@@ -268,9 +269,7 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 
 		// Build dropdown choices from compendia, module packs, and world items
 		// Priority: system compendium > "New Player Options" packs from modules > world items
-		const playerOptionPacks = game.packs.filter(p =>
-			p.metadata.label === 'New Player Options' && p.metadata.type === 'Item'
-		)
+		const optionPacks = playerOptionPacks()
 
 		const kindredMap = new Map()
 		const kindredPack = game.packs.get('dolmenwood.kindreds')
@@ -282,7 +281,7 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 				}
 			}
 		}
-		for (const pack of playerOptionPacks) {
+		for (const pack of optionPacks) {
 			const index = await pack.getIndex({ fields: ['system.kindredId'] })
 			for (const e of index.filter(e => e.type === 'Kindred' && e.system?.kindredId)) {
 				if (!kindredMap.has(e.system.kindredId)) {
@@ -316,7 +315,7 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 				}
 			}
 		}
-		for (const pack of playerOptionPacks) {
+		for (const pack of optionPacks) {
 			const index = await pack.getIndex({ fields: ['system.classId', 'system.requiredKindred'] })
 			for (const e of index.filter(e => e.type === 'Class' && e.system?.classId)) {
 				if (!classMap.has(e.system.classId)) {
@@ -1362,10 +1361,9 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 				let itemData = item.toObject()
 				itemData.system.equipped = targetList === 'equipped'
 				// Strip trailing "(N)" from name, set quantity
-				const qtyMatch = itemData.name.match(/\s*\((\d+)\)\s*$/)
-				if (qtyMatch) {
-					const qty = parseInt(qtyMatch[1]) || 1
-					const baseName = itemData.name.replace(/\s*\(\d+\)\s*$/, '').trim()
+				const bundle = findBundle(item, /\s*\((\d+)\)\s*$/)
+				if (bundle) {
+					const { count: qty, name: baseName } = bundle
 					// Try to find the base item in the same compendium
 					let found = false
 					const uuid = data.uuid || ''
@@ -1374,6 +1372,7 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 						const pack = game.packs.get(compMatch[1])
 						if (pack) {
 							const index = pack.index.find(e => e.name === baseName)
+								?? pack.index.find(e => bundle.originalName && originalName(e) === bundle.originalName)
 							if (index) {
 								const baseItem = await pack.getDocument(index._id)
 								if (baseItem) {
@@ -1398,10 +1397,10 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 					}
 				}
 				// Strip "(Bag of X)" from name, divide weight and cost by X
-				const bagMatch = itemData.name.match(/\s*\(Bag of (\d+)\)\s*$/i)
-				if (bagMatch) {
-					const bagQty = parseInt(bagMatch[1]) || 1
-					itemData.name = itemData.name.replace(/\s*\(Bag of \d+\)\s*$/i, '').trim()
+				const bag = !bundle && findBundle(item, /\s*\(Bag of (\d+)\)\s*$/i)
+				if (bag) {
+					const bagQty = bag.count
+					itemData.name = bag.name
 					if (bagQty > 1) {
 						if (itemData.system.weightCoins && (itemData.system.quantity || 1) === 1) itemData.system.weightCoins = +(itemData.system.weightCoins / bagQty).toFixed(2)
 						DolmenSheet._divideCost(itemData.system, bagQty)

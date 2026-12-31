@@ -1,5 +1,6 @@
 /*global Actor, ui, game, Roll, ChatMessage, CONST, CONFIG, foundry */
-import { drawFromTableRaw, drawFromTableSilent, kindredTableNames, originalDescription, parseNameColumn } from './utils/roll-tables.js'
+import { drawFromTableRaw, drawFromTableSilent, kindredTableNames, parseNameColumn } from './utils/roll-tables.js'
+import { originalDescription, playerOptionPacks } from './utils/original-names.js'
 import { createChatMessage } from './sheet/chat-helpers.js'
 import { computeEncumbrance, computeAdjustedValues, getRuneUsage } from './sheet/data-context.js'
 import { rollHitDie } from './sheet/dialogs.js'
@@ -531,7 +532,7 @@ class DolmenActor extends Actor {
 			if (entry) kindredDoc = await pack.getDocument(entry._id)
 		}
 		if (!kindredDoc) {
-			for (const p of game.packs.filter(p => p.metadata.label === 'New Player Options' && p.metadata.type === 'Item')) {
+			for (const p of playerOptionPacks()) {
 				const index = await p.getIndex({ fields: ['system.kindredId'] })
 				const entry = index.find(e => e.type === 'Kindred' && e.system?.kindredId === kindredId)
 				if (entry) {
@@ -600,7 +601,7 @@ class DolmenActor extends Actor {
 			if (entry) classDoc = await pack.getDocument(entry._id)
 		}
 		if (!classDoc) {
-			for (const p of game.packs.filter(p => p.metadata.label === 'New Player Options' && p.metadata.type === 'Item')) {
+			for (const p of playerOptionPacks()) {
 				const index = await p.getIndex({ fields: ['system.classId'] })
 				const entry = index.find(e => e.type === 'Class' && e.system?.classId === classId)
 				if (entry) {

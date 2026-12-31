@@ -1,23 +1,6 @@
 /* global game, ui */
 
-/**
- * A document's or index entry's name before Babele translated it.
- * Copies keep it when renamed, so try the current name first.
- * @param {object} doc - A document or compendium index entry
- * @returns {string|undefined}
- */
-export function originalName(doc) {
-	return doc.flags?.babele?.originalName ?? doc.originalName
-}
-
-/**
- * A table result's description before Babele translated it.
- * @param {TableResult} result
- * @returns {string|undefined}
- */
-export function originalDescription(result) {
-	return result.flags?.babele?.originalPayload?.description
-}
+import { originalName } from './original-names.js'
 
 /**
  * The names a kindred's table can have, for findRollTable: by its current name, then its original one.

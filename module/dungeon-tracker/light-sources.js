@@ -2,6 +2,8 @@
  * Torch and lantern rules (Player's Book p117): which items give light, how far, and what they burn.
  */
 
+import { matchesName } from '../utils/original-names.js'
+
 const LIGHT_ITEMS = {
 	torch: /^torch(es)?( \(\d+\))?$/i,
 	lantern: /^lantern( \((hooded|bullseye)\))?$/i
@@ -13,7 +15,7 @@ const FUEL_ITEMS = {
 }
 
 // "Torch" and "Oil Flask" can also be weapons, which are not the carried supply
-const matching = (items, pattern) => items.filter(i => ['Item', 'Consumable'].includes(i.type) && i.system.quantity !== 0 && pattern.test(i.name.trim()))
+const matching = (items, pattern) => items.filter(i => ['Item', 'Consumable'].includes(i.type) && i.system.quantity !== 0 && matchesName(i, pattern))
 
 /**
  * The torches or lanterns among the items.
@@ -32,7 +34,7 @@ export function findLightItems(type, items) {
  * @returns {{ dim: number, bright: number, angle: number }}
  */
 export function getLight(type, lantern) {
-	const bullseye = type === 'lantern' && /bullseye/i.test(lantern?.name ?? '')
+	const bullseye = type === 'lantern' && !!lantern && matchesName(lantern, /bullseye/i)
 	// 19 degrees is 20' wide at 60'
 	return bullseye ? { dim: 60, bright: 60, angle: 19 } : { dim: 30, bright: 30, angle: 360 }
 }

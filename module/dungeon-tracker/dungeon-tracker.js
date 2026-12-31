@@ -1,6 +1,7 @@
 /* global game, Hooks, foundry, Roll, ChatMessage, CONFIG, canvas, fromUuidSync, ui */
 
-import { findRollTable, originalName } from '../utils/roll-tables.js'
+import { originalName } from '../utils/original-names.js'
+import { findRollTable } from '../utils/roll-tables.js'
 import { partyWrites } from '../party/party-rules.js'
 import { findLightItems, getLight, getSpentFuel } from './light-sources.js'
 
