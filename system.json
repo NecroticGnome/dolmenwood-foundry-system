@@ -77,6 +77,26 @@
       "lang": "pl",
       "name": "Polski - Rasy",
       "path": "lang/pl-kindreds.json"
+    },
+    {
+      "lang": "it",
+      "name": "Italiano",
+      "path": "lang/it.json"
+    },
+    {
+      "lang": "it",
+      "name": "Italiano - Tratti",
+      "path": "lang/it-traits.json"
+    },
+    {
+      "lang": "it",
+      "name": "Italiano - Classi",
+      "path": "lang/it-classes.json"
+    },
+    {
+      "lang": "it",
+      "name": "Italiano - Genìe",
+      "path": "lang/it-kindreds.json"
     }
   ],
   "packFolders": [
