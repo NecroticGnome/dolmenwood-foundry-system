@@ -3,7 +3,7 @@
 import { originalName } from '../utils/original-names.js'
 import { findRollTable } from '../utils/roll-tables.js'
 import { partyWrites } from '../party/party-rules.js'
-import { findLightItems, getLight, getSpentFuel } from './light-sources.js'
+import { LIGHTS, findLightItems, getLight, getSpentFuel, pickLight } from './light-sources.js'
 
 const { DialogV2 } = foundry.applications.api
 
@@ -12,8 +12,6 @@ const TURN_SECONDS = 600 // 10 minutes
 const REST_THRESHOLD = 48 // 8 hours — prompt instead of auto-animate
 const SLIDE_NORMAL = 400
 const SLIDE_FAST = 150 // 1 hour (6 turns)
-const TORCH_DURATION = 6 // 6 turns = 1 hour
-const LANTERN_DURATION = 24 // 24 turns = 4 hours
 
 let previousWorldTime = null
 let widgetEl = null
@@ -156,7 +154,7 @@ function updateActorLight(uuid) {
 	if (!uuid) return
 	const setting = key => game.settings.get('dolmenwood', key)
 	// read now: lightSources can be replaced before the queued update runs
-	const lit = setting('tokenLights') ? lightSources.findLast(s => s.actor === uuid && !s.paused) : undefined
+	const lit = setting('tokenLights') ? pickLight(lightSources.filter(s => s.actor === uuid && !s.paused)) : undefined
 	queueTokenUpdate(async () => {
 		const actor = fromUuidSync(uuid)
 		if (!actor) return
@@ -188,7 +186,7 @@ export function onTokenLightsChanged() {
 }
 
 /**
- * Take the burnt torch or oil flask from the character.
+ * Take the burnt torch, candle or oil flask from the character.
  */
 function spendFuel(source) {
 	if (!source.actor || !game.settings.get('dolmenwood', 'tokenLights')) return
@@ -211,7 +209,7 @@ async function showLightDialog(type) {
 			const { actor } = token
 			const items = actor ? findLightItems(type, actor.items) : []
 			if (!items.length) return actor?.hasPlayerOwner || actor?.type === 'Party' ? [{ token, item: null }] : []
-			return (type === 'torch' ? items.slice(0, 1) : items).map(item => ({ token, item }))
+			return (type === 'lantern' ? items : items.slice(0, 1)).map(item => ({ token, item }))
 		})
 		.sort((a, b) => !!b.item - !!a.item || a.token.name.localeCompare(b.token.name))
 	if (!bearers.length) return addLightSource(type)
@@ -221,11 +219,9 @@ async function showLightDialog(type) {
 		const lantern = type === 'lantern' && item ? ` data-item="${item.id}"` : ''
 		return `<option value="${token.actor.uuid}"${lantern}>${foundry.utils.escapeHTML(label)}</option>`
 	})
-	const title = game.i18n.localize(type === 'torch'
-		? 'DOLMEN.DungeonTracker.Torch'
-		: 'DOLMEN.DungeonTracker.Lantern')
+	const { label, icon } = LIGHTS[type]
 	const choice = await DialogV2.prompt({
-		window: { title },
+		window: { title: game.i18n.localize(`DOLMEN.DungeonTracker.${label}`) },
 		content: `
 			<div class="form-group">
 				<label>${game.i18n.localize('DOLMEN.DungeonTracker.LightToken')}</label>
@@ -236,7 +232,7 @@ async function showLightDialog(type) {
 			</div>`,
 		ok: {
 			label: game.i18n.localize('DOLMEN.DungeonTracker.LightConfirm'),
-			icon: type === 'torch' ? 'fa-solid fa-fire-flame-curved' : 'fa-solid fa-lightbulb',
+			icon,
 			callback: (event, button) => button.form.elements.token.selectedOptions[0]
 		},
 		rejectClose: false
@@ -245,7 +241,7 @@ async function showLightDialog(type) {
 }
 
 /**
- * Whether a user may light an actor's torches and lanterns from the Token HUD.
+ * Whether a user may light an actor's torches, lanterns and candles from the Token HUD.
  */
 function canUseHudLights(user, actor) {
 	const setting = key => game.settings.get('dolmenwood', key)
@@ -257,7 +253,7 @@ function canUseHudLights(user, actor) {
 const findActorLight = (type, actor) => lightSources.findLast(s => s.type === type && s.actor === actor.uuid)
 
 /**
- * Light an actor's torch or lantern, or pause or resume the one they already lit.
+ * Light an actor's torch, lantern or candle, or pause or resume the one they already lit.
  */
 function toggleActorLight(type, actor) {
 	const source = findActorLight(type, actor)
@@ -281,7 +277,7 @@ function onHudLightClick(type, actor) {
 }
 
 /**
- * Socket handler — lights a player's torch or lantern on the active GM's client.
+ * Socket handler — lights a player's torch, lantern or candle on the active GM's client.
  * @param {object} data
  * @param {string} userId The sender, as given by the server
  */
@@ -290,7 +286,7 @@ export function handleLightSocket(data, userId) {
 	const { type, actorUuid } = data
 	const actor = fromUuidSync(actorUuid)
 	const user = game.users.get(userId)
-	if (!['torch', 'lantern'].includes(type) || !user || !canUseHudLights(user, actor)) return
+	if (!Object.keys(LIGHTS).includes(type) || !user || !canUseHudLights(user, actor)) return
 	const canLight = findLightItems(type, actor.items).length && getSpentFuel(type, actor.items)
 	if (findActorLight(type, actor) || canLight) toggleActorLight(type, actor)
 }
@@ -301,7 +297,7 @@ export function handleLightSocket(data, userId) {
 function onRenderTokenHUD(hud, html) {
 	const actor = hud.object?.actor
 	if (!canUseHudLights(game.user, actor)) return
-	for (const type of ['torch', 'lantern']) {
+	for (const [type, { label, icon }] of Object.entries(LIGHTS)) {
 		const source = findActorLight(type, actor)
 		if (!source && !findLightItems(type, actor.items).length) continue
 		const lit = !!source && !source.paused
@@ -309,8 +305,8 @@ function onRenderTokenHUD(hud, html) {
 		button.type = 'button'
 		button.className = `control-icon dolmen-light ${type}${lit ? ' active' : ''}`
 		button.dataset.tooltip = ''
-		button.ariaLabel = game.i18n.localize(`DOLMEN.DungeonTracker.${lit ? 'PutOut' : 'Light'}${type === 'torch' ? 'Torch' : 'Lantern'}`)
-		button.innerHTML = `<i class="fa-solid ${type === 'torch' ? 'fa-fire-flame-curved' : 'fa-lightbulb'}" inert></i>`
+		button.ariaLabel = game.i18n.localize(`DOLMEN.DungeonTracker.${lit ? 'PutOut' : 'Light'}${label}`)
+		button.innerHTML = `<i class="${icon}" inert></i>`
 		button.addEventListener('click', () => onHudLightClick(type, actor))
 		html.querySelector('.col.left')?.append(button)
 	}
@@ -318,11 +314,10 @@ function onRenderTokenHUD(hud, html) {
 
 function addLightSource(type, actor, item) {
 	if (!game.user.isGM) return
-	const duration = type === 'torch' ? TORCH_DURATION : LANTERN_DURATION
 	lightSources.push({
 		id: foundry.utils.randomID(),
 		type,
-		remaining: duration,
+		remaining: LIGHTS[type].turns,
 		paused: false,
 		...(actor && { actor }),
 		...(item && { item })
@@ -610,7 +605,7 @@ function renderLightBars() {
 		const turn = parseInt(sq.dataset.turn)
 		const offset = turn - turnCounter // 0 = current, 1 = next, etc.
 
-		// Light source bars (torch/lantern only)
+		// Light source bars (not other timers)
 		const barsForSquare = sources.filter(s =>
 			s.type !== 'timer' && offset >= 0 && offset < Math.min(s.remaining, 6)
 		)
@@ -670,17 +665,15 @@ function renderLightPanel() {
 		const controls = document.createElement('div')
 		controls.className = 'dungeon-light-controls'
 
-		const torchBtn = document.createElement('button')
-		torchBtn.type = 'button'
-		torchBtn.innerHTML = `<i class="fa-solid fa-fire-flame-curved"></i> ${game.i18n.localize('DOLMEN.DungeonTracker.Torch')}`
-		torchBtn.dataset.tooltip = 'DOLMEN.DungeonTracker.TorchHint'
-		torchBtn.addEventListener('click', () => showLightDialog('torch'))
-
-		const lanternBtn = document.createElement('button')
-		lanternBtn.type = 'button'
-		lanternBtn.innerHTML = `<i class="fa-solid fa-lightbulb"></i> ${game.i18n.localize('DOLMEN.DungeonTracker.Lantern')}`
-		lanternBtn.dataset.tooltip = 'DOLMEN.DungeonTracker.LanternHint'
-		lanternBtn.addEventListener('click', () => showLightDialog('lantern'))
+		for (const [type, { label, icon }] of Object.entries(LIGHTS)) {
+			const button = document.createElement('button')
+			button.type = 'button'
+			button.className = `tracker-light-btn ${type}`
+			button.innerHTML = `<i class="${icon}"></i> ${game.i18n.localize(`DOLMEN.DungeonTracker.${label}`)}`
+			button.dataset.tooltip = `DOLMEN.DungeonTracker.${label}Hint`
+			button.addEventListener('click', () => showLightDialog(type))
+			controls.appendChild(button)
+		}
 
 		const timerBtn = document.createElement('button')
 		timerBtn.type = 'button'
@@ -704,8 +697,6 @@ function renderLightPanel() {
 		settingsBtn.ariaLabel = game.i18n.localize(settingsBtn.dataset.tooltip)
 		settingsBtn.addEventListener('click', () => showSettingsDialog())
 
-		controls.appendChild(torchBtn)
-		controls.appendChild(lanternBtn)
 		controls.appendChild(timerBtn)
 		controls.appendChild(restBtn)
 		controls.appendChild(settingsBtn)
@@ -728,13 +719,12 @@ function renderLightPanel() {
 
 		let iconClass, label
 		if (source.type === 'timer') {
-			iconClass = 'fa-hourglass'
+			iconClass = 'fa-solid fa-hourglass'
 			label = source.name
 		} else {
-			iconClass = source.type === 'torch' ? 'fa-fire-flame-curved' : 'fa-lightbulb'
-			label = game.i18n.localize(source.type === 'torch'
-				? 'DOLMEN.DungeonTracker.Torch'
-				: 'DOLMEN.DungeonTracker.Lantern')
+			const light = LIGHTS[source.type]
+			iconClass = light.icon
+			label = game.i18n.localize(`DOLMEN.DungeonTracker.${light.label}`)
 			const bearer = fromUuidSync(source.actor)
 			if (bearer) label += ` – ${foundry.utils.escapeHTML(bearer.name)}`
 		}
@@ -743,7 +733,7 @@ function renderLightPanel() {
 			? `<i class="fa-solid fa-eye-slash light-gm-only" data-tooltip="DOLMEN.DungeonTracker.TimerGMOnly"></i>`
 			: ''
 		item.innerHTML = `
-			<i class="fa-solid ${iconClass} light-icon ${source.type}"></i>
+			<i class="${iconClass} light-icon ${source.type}"></i>
 			<span class="light-label">${label}</span>
 			${gmOnlyIcon}
 			<span class="light-remaining">${source.remaining}</span>`
@@ -831,13 +821,14 @@ async function postLightExpiryMessage(source) {
 		title = game.i18n.localize('DOLMEN.DungeonTracker.Timer')
 		icon = 'fa-solid fa-hourglass'
 	} else {
-		const key = source.type === 'torch' ? 'TorchExpired' : 'LanternExpired'
+		const light = LIGHTS[source.type]
+		const key = `${light.label}Expired`
 		const bearer = fromUuidSync(source.actor)
 		message = bearer
 			? game.i18n.format(`DOLMEN.DungeonTracker.${key}Named`, { name: foundry.utils.escapeHTML(bearer.name) })
 			: game.i18n.localize(`DOLMEN.DungeonTracker.${key}`)
 		title = game.i18n.localize('DOLMEN.DungeonTracker.LightExpiryTitle')
-		icon = source.type === 'torch' ? 'fa-solid fa-fire-flame-curved' : 'fa-solid fa-lightbulb'
+		icon = light.icon
 	}
 
 	const whisper = source.gmOnly ? game.users.filter(u => u.isGM).map(u => u.id) : []

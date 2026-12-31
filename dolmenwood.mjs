@@ -29,6 +29,7 @@ import { DolmenwoodCalendar, buildCalendarConfig } from './module/calendar/calen
 import { getFaSymbol, getRuneUsage } from './module/sheet/data-context.js'
 import { registerCombatSystem, registerCombatSettings } from './module/combat/combat.js'
 import { initDungeonTracker, toggleDungeonTracker, onLightSourcesChanged, onTrackerPausedChanged, onTurnCounterChanged, onRestBaselineChanged, onTokenLightsChanged, handleLightSocket } from './module/dungeon-tracker/dungeon-tracker.js'
+import { LIGHTS } from './module/dungeon-tracker/light-sources.js'
 import { initPartyViewer, togglePartyViewer, onActivePartyChanged } from './module/party-viewer/party-viewer.js'
 import { registerItemSpellsTour } from './module/item-spells-tour.js'
 import { openCreatureImportDialog, importCreatureStatblock } from './module/creature-importer.js'
@@ -424,8 +425,7 @@ Hooks.once('init', function () {
 
 	const lightAnimations = { '': 'DOLMEN.DungeonTracker.LightAnimationNone' }
 	for (const [key, { label }] of Object.entries(CONFIG.Canvas.lightAnimations)) lightAnimations[key] = label
-	for (const [type, color] of [['torch', '#ff8800'], ['lantern', '#ffb84d']]) {
-		const label = type[0].toUpperCase() + type.slice(1)
+	for (const [type, { label, color }] of Object.entries(LIGHTS)) {
 		game.settings.register('dolmenwood', `${type}Color`, {
 			name: `DOLMEN.DungeonTracker.${label}Color`,
 			hint: `DOLMEN.DungeonTracker.${label}ColorHint`,
