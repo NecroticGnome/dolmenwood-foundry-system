@@ -225,7 +225,7 @@ Hooks.once('init', function () {
 		},
 		/** @returns {string|null} The active unseason's key, or null */
 		getUnseason: () => game.settings.get('dolmenwood', 'activeUnseason') || null,
-		/** @returns {{ text: string, effects: string, roll: number }} Today's weather */
+		/** @returns {{ text: string, originalText: string, effects: string, roll: number }} Today's weather (originalText: before translation) */
 		getWeather: () => game.settings.get('dolmenwood', 'currentWeather'),
 		// a module's wilderness encounter roll (CONFIG.DOLMENWOOD.wildernessEncounter)
 		/** @returns {boolean} Whether a module provides the wilderness encounter roll */

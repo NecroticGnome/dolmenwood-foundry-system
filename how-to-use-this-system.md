@@ -265,7 +265,7 @@ The system exposes an API at `game.dolmenwood`, available from a module's `init`
 | `rollChance(target)`                                     | Rolls an X-in-6 check (succeeds on `target` or less) and posts it to chat                                             |
 | `rollSaveForControlled(saveKey, bonus = 0)`              | Rolls a save (`doom`, `ray`, `hold`, `blast`, `spell`) for each controlled token                                      |
 | `getReactionCategory(total)`                             | The reaction for a 2d6 reaction total                                                                                 |
-| `findRollTable(name, { quiet })`                         | Finds a roll table by name, in the world or a compendium                                                              |
+| `findRollTable(name, { quiet })`                         | Finds a roll table by name, or by its original name if Babele translated it, in the world or a compendium             |
 | `drawFromTable(name)`                                    | Draws from a table by name and posts it to chat. Returns the result text, or `null`                                   |
 | `drawFromTableSilent(name)`                              | Draws without a chat message. Returns the result text, or `null`                                                      |
 | `worldTimeToCalendar(worldTime)`                         | Converts world time to `{ year, monthKey, monthIndex, day, dayOfYear, hour, minute }`                                 |
@@ -277,7 +277,7 @@ The system exposes an API at `game.dolmenwood`, available from a module's `init`
 | `importCreatureStatblock(text, format = 'dolmenwood')`   | Parses a stat block (`'dolmenwood'` or `'ose'`) and creates a Creature actor, which it returns                        |
 | `openCreatureImportDialog()`                             | Opens the stat block import window. Resolves when it closes, returning the created actor or `null`                          |
 | `getUnseason()`                                          | The active unseason's key, or `null`                                                                                  |
-| `getWeather()`                                           | Today's weather: `{ text, effects, roll }`                                                                            |
+| `getWeather()`                                           | Today's weather: `{ text, originalText, effects, roll }`. `originalText` is the text before translation               |
 | `executeMacroAttack(macro)`                              | Runs an attack macro saved from the attack panel. Called from the macro as `game.dolmenwood.executeMacroAttack(this)` |
 | `isReady`                                                | `true` once the system has finished its ready work                                                                    |
 
