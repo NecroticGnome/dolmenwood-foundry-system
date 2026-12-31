@@ -215,7 +215,7 @@ A **Party** actor holds the party's members, a shared stash of gear and coins, a
 - The Referee can advance time by 10 minutes, an hour or 8 hours, set the date and time, and set the current unseason.
 - **Roll Weather** rolls the season's weather, and its effects on travel. With *Auto Weather* on, the weather is rolled each day.
 - The Referee can click the weather to pick it from the season's table.
-- Calendar notes can be added to any day, for everyone or for the Referee only, and can repeat weekly, monthly or yearly.
+- Calendar notes can be added to any day, for everyone or for the Referee only, and can repeat weekly, monthly or yearly. Click a note to read or edit its details.
 
 ![The calendar, with the date, time, season and moon](docs/images/calendar.webp)
 

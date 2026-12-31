@@ -6,11 +6,13 @@ import {
 	getCelestialPosition, ordinalDay, getDayName, getHoliday,
 	getMoonChangesForMonth
 } from './calendar-time.js'
+import { applyNoteEdit } from './calendar-notes.js'
 import { drawFromTableRaw, findRollTable } from '../utils/roll-tables.js'
 import { isDungeonTrackerAnimating } from '../dungeon-tracker/dungeon-tracker.js'
 import { openTravelProcedureDialog } from '../travel/travel-procedure.js'
 
 const { DialogV2 } = foundry.applications.api
+const { escapeHTML } = foundry.utils
 
 const ARC_WIDTH = 120
 const ARC_HEIGHT = 62
@@ -845,12 +847,112 @@ export function handleCalendarSocket(data) {
 		notes[data.key].push(data.note)
 		game.settings.set('dolmenwood', 'calendarNotes', notes)
 	} else if (data.action === 'deleteCalendarNote') {
+		// Players can't see GM-only notes, so they can't delete or edit them
+		if (findNote(data.key, data.noteId)?.gmOnly) return
 		const notes = foundry.utils.deepClone(game.settings.get('dolmenwood', 'calendarNotes'))
 		if (!notes[data.key]) return
 		notes[data.key] = notes[data.key].filter(n => n.id !== data.noteId)
 		if (notes[data.key].length === 0) delete notes[data.key]
 		game.settings.set('dolmenwood', 'calendarNotes', notes)
+	} else if (data.action === 'updateCalendarNote') {
+		const note = findNote(data.key, data.noteId)
+		if (!note || note.gmOnly || hasSecrets(note)) return
+		saveNoteEdit(data.key, data.noteId, data.changes ?? {})
 	}
+}
+
+/**
+ * Save an edited note to the world setting (GM only).
+ */
+async function saveNoteEdit(key, noteId, changes) {
+	const notes = foundry.utils.deepClone(game.settings.get('dolmenwood', 'calendarNotes'))
+	if (!applyNoteEdit(notes, key, noteId, changes)) return
+	await game.settings.set('dolmenwood', 'calendarNotes', notes)
+}
+
+/**
+ * Find a stored note by its date key and ID.
+ */
+function findNote(key, noteId) {
+	return game.settings.get('dolmenwood', 'calendarNotes')[key]?.find(n => n.id === noteId)
+}
+
+/**
+ * Whether a note's details have a secret block players can't see. The editor would show it to them.
+ */
+function hasSecrets(note) {
+	const template = document.createElement('template')
+	template.innerHTML = note.details || ''
+	return !!template.content.querySelector('section.secret:not(.revealed)')
+}
+
+/**
+ * Show a note's full subject and details, with a button to edit them.
+ */
+async function openNoteDetails(key, noteId) {
+	const note = findNote(key, noteId)
+	if (!note) return
+	const details = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+		foundry.utils.cleanHTML(note.details || ''), { secrets: game.user.isGM })
+	// An element, because DialogV2 strips parts of string content
+	const content = document.createElement('div')
+	content.innerHTML = `
+		<div class="calendar-note-subject">${escapeHTML(note.text)}</div>
+		<div class="calendar-note-details">${details || `<p class="calendar-notes-empty">${game.i18n.localize('DOLMEN.Calendar.Notes.NoDetails')}</p>`}</div>
+	`
+	const action = await DialogV2.wait({
+		window: { title: game.i18n.localize('DOLMEN.Calendar.Notes.Notification'), resizable: true },
+		position: { width: 480 },
+		content,
+		buttons: [
+			...(game.user.isGM || !hasSecrets(note)
+				? [{ action: 'edit', label: game.i18n.localize('DOLMEN.Edit'), icon: 'fas fa-pen-to-square' }]
+				: []),
+			{ action: 'close', label: game.i18n.localize('DOLMEN.Close'), icon: 'fas fa-times', default: true }
+		]
+	})
+	if (action === 'edit') await openNoteEditor(key, noteId)
+}
+
+/**
+ * Edit a note's subject and details. Players' edits are saved by the GM's client.
+ */
+async function openNoteEditor(key, noteId) {
+	const note = findNote(key, noteId)
+	if (!note) return
+	if (!game.users.activeGM) {
+		ui.notifications.warn(game.i18n.localize('DOLMEN.Calendar.Notes.NoGM'))
+		return
+	}
+	const changes = await DialogV2.wait({
+		window: { title: game.i18n.localize('DOLMEN.Calendar.Notes.EditNote'), resizable: true },
+		position: { width: 560 },
+		content: `
+			<div class="form-group">
+				<label>${game.i18n.localize('DOLMEN.Calendar.Notes.Subject')}</label>
+				<input type="text" name="text" value="${escapeHTML(note.text)}">
+			</div>
+			<div class="calendar-note-editor"></div>
+		`,
+		render: (event, dialog) => {
+			dialog.element.querySelector('.calendar-note-editor').replaceChildren(
+				foundry.applications.elements.HTMLProseMirrorElement.create({ name: 'details', value: foundry.utils.cleanHTML(note.details || '') }))
+		},
+		buttons: [
+			{
+				action: 'save', label: game.i18n.localize('DOLMEN.Save'), icon: 'fas fa-save', default: true,
+				callback: (event, button, dialog) => ({
+					text: dialog.element.querySelector('[name="text"]').value,
+					details: dialog.element.querySelector('prose-mirror').value
+				})
+			},
+			{ action: 'cancel', label: game.i18n.localize('DOLMEN.Cancel'), icon: 'fas fa-times' }
+		]
+	})
+	// Closed gives null, and Cancel gives its action name
+	if (typeof changes !== 'object' || !changes) return
+	if (game.user.isGM) await saveNoteEdit(key, noteId, changes)
+	else game.socket.emit('system.dolmenwood', { action: 'updateCalendarNote', key, noteId, changes })
 }
 
 /**
@@ -964,15 +1066,17 @@ function buildNotesPanel(year, monthKey, day) {
 			const badge = note.gmOnly
 				? `<span class="calendar-note-badge gm-only">${game.i18n.localize('DOLMEN.Calendar.Notes.GmOnly')}</span>`
 				: `<span class="calendar-note-badge everyone">${game.i18n.localize('DOLMEN.Calendar.Notes.Everyone')}</span>`
-			const recurrence = note.recurrence || 'none'
+			const recurrence = escapeHTML(note.recurrence || 'none')
+			const noteData = `data-note-id="${escapeHTML(note.id)}" data-origin-key="${escapeHTML(originKey)}"`
 			const recurrenceIcon = recurrence !== 'none'
 				? `<i class="fa-solid fa-rotate calendar-note-recurrence" data-tooltip="DOLMEN.Calendar.Notes.Recurrence${recurrence.charAt(0).toUpperCase() + recurrence.slice(1)}"></i>`
 				: ''
 			const canDelete = isGM || !note.gmOnly
 			const del = canDelete
-				? `<a class="calendar-note-delete" data-delete-note="${note.id}" data-origin-key="${originKey}" data-tooltip="DOLMEN.Calendar.Notes.DeleteNote" aria-label="${game.i18n.localize('DOLMEN.Calendar.Notes.DeleteNote')}"><i class="fa-solid fa-trash"></i></a>`
+				? `<a class="calendar-note-delete" data-delete-note ${noteData} data-tooltip="DOLMEN.Calendar.Notes.DeleteNote" aria-label="${game.i18n.localize('DOLMEN.Calendar.Notes.DeleteNote')}"><i class="fa-solid fa-trash"></i></a>`
 				: ''
-			return `<div class="calendar-note-item">${badge}${recurrenceIcon}<span class="calendar-note-text">${note.text}</span>${del}</div>`
+			const detailsIcon = note.details ? '<i class="fa-solid fa-align-left calendar-note-has-details"></i>' : ''
+			return `<div class="calendar-note-item">${badge}${recurrenceIcon}<button type="button" class="calendar-note-open" data-open-note ${noteData}><span>${escapeHTML(note.text)}</span>${detailsIcon}</button>${del}</div>`
 		}).join('')
 	}
 
@@ -1107,7 +1211,13 @@ function openNotesDialog() {
 
 		const delBtn = event.target.closest('[data-delete-note]')
 		if (delBtn && c.contains(delBtn)) {
-			deleteNote(delBtn.dataset.deleteNote, delBtn.dataset.originKey)
+			deleteNote(delBtn.dataset.noteId, delBtn.dataset.originKey)
+			return
+		}
+
+		const openBtn = event.target.closest('[data-open-note]')
+		if (openBtn && c.contains(openBtn)) {
+			openNoteDetails(openBtn.dataset.originKey, openBtn.dataset.noteId)
 			return
 		}
 
