@@ -13,6 +13,7 @@ import { getWeaponTypesForGroup, WEAPON_PROF_GROUPS } from '../utils/choices.js'
 import { createAttackMacro } from '../attack-macros.js'
 import { resolveD20Roll, withNaturalNote } from '../utils/natural-rolls.js'
 import { consumeAmmo } from './ammunition.js'
+import { getEffectDamage } from '../effect-fields.js'
 import { sendItemToChat } from './item-spells.js'
 
 /* -------------------------------------------- */
@@ -840,14 +841,7 @@ async function executeMeleeAttack(sheet, weapon, attackMode, selectedModifiers, 
 				? `${damageFormula} + ${modDamageBonus}`
 				: `${damageFormula} - ${Math.abs(modDamageBonus)}`
 		}
-		// Effect-based damage bonuses (general + melee-specific + weapon type)
-		const wTypeDmg = sheet.actor.system.final.weaponTypeDamage?.[weapon.system.weaponType] || 0
-		const effectDmgBonus = (sheet.actor.system.final.damage || 0) + (sheet.actor.system.final.damageMelee || 0) + wTypeDmg
-		if (effectDmgBonus !== 0) {
-			damageFormula = effectDmgBonus > 0
-				? `${damageFormula} + ${effectDmgBonus}`
-				: `${damageFormula} - ${Math.abs(effectDmgBonus)}`
-		}
+		damageFormula += getEffectDamage(sheet.actor.system.final, 'melee', weapon.system.weaponType)
 	}
 	if (exhaustion !== 0) {
 		damageFormula = `${damageFormula} - ${Math.abs(exhaustion)}`
@@ -1291,15 +1285,7 @@ async function executeMissileAttack(sheet, weapon, selectedModifiers, numericMod
 			? `${damageFormula} + ${modDamageBonus}`
 			: `${damageFormula} - ${Math.abs(modDamageBonus)}`
 	}
-	// Effect-based damage bonuses (general + missile-specific + weapon type)
-	const adjusted = sheet.actor.system.final
-	const wTypeDmg = adjusted.weaponTypeDamage?.[weapon.system.weaponType] || 0
-	const effectDmgBonus = (adjusted.damage || 0) + (adjusted.damageMissile || 0) + wTypeDmg
-	if (effectDmgBonus !== 0) {
-		damageFormula = effectDmgBonus > 0
-			? `${damageFormula} + ${effectDmgBonus}`
-			: `${damageFormula} - ${Math.abs(effectDmgBonus)}`
-	}
+	damageFormula += getEffectDamage(sheet.actor.system.final, 'missile', weapon.system.weaponType)
 	const exhaustion = sheet.actor.system.exhaustion || 0
 	if (exhaustion !== 0) {
 		damageFormula = `${damageFormula} - ${Math.abs(exhaustion)}`

@@ -1,7 +1,8 @@
-/* global foundry, game, fromUuid */
+/* global foundry, game, fromUuid, ui */
 import { buildChoices, buildChoicesWithBlank, buildQualityOptions, CHOICE_KEYS } from './utils/choices.js'
-import { EFFECT_FIELDS, BOOLEAN_TARGETS, getEffectTargetLabel, getEffectGroupForTarget, getEffectEntries } from './effect-fields.js'
+import { EFFECT_FIELDS, BOOLEAN_TARGETS, WEAPON_TYPE_TARGETS, getEffectTargetLabel, getEffectGroupForTarget, getEffectEntries } from './effect-fields.js'
 import { openCodex } from './utils/codex.js'
+import { mergeStatEffects } from './sheet/stat-effects.js'
 import { SPELL_TYPES, itemSpellData, itemSpellsUpdate, openItemSpell } from './sheet/item-spells.js'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
@@ -202,6 +203,8 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 					targetLabel: getEffectTargetLabel(eff.target),
 					groupKey: group,
 					isBoolean: BOOLEAN_TARGETS.has(eff.target),
+					showWeaponType: WEAPON_TYPE_TARGETS.has(eff.target),
+					subTarget: eff.subTarget,
 					fieldChoices
 				}
 			})
@@ -214,6 +217,7 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 				whenEquipped: game.i18n.localize('DOLMEN.Effects.Condition.whenEquipped'),
 				whenInPossession: game.i18n.localize('DOLMEN.Effects.Condition.whenInPossession')
 			}
+			context.weaponTypeChoices = buildChoices('DOLMEN.Item.WeaponType', CHOICE_KEYS.weaponTypes)
 			// Build localized field choices per group for template selectOptions
 			context.effectFieldsByGroup = {}
 			for (const [groupKey, group] of Object.entries(EFFECT_FIELDS)) {
@@ -236,6 +240,14 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 			}
 		}
 		return context
+	}
+
+	_processFormData(event, form, formData) {
+		const data = super._processFormData(event, form, formData)
+		if (data.system?.statEffects) {
+			data.system.statEffects = mergeStatEffects(this.item.system.statEffects, data.system.statEffects)
+		}
+		return data
 	}
 
 	_onChangeTab(tabId, group) {
@@ -366,13 +378,19 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 					return
 				}
 				if (!droppedItem || droppedItem.type !== 'Effect') return
+				const entries = getEffectEntries(droppedItem.system)
+				if (entries.some(e => e.dice)) {
+					ui.notifications.warn(game.i18n.localize('DOLMEN.Effects.NoDiceOnGear'))
+					return
+				}
 				const effects = foundry.utils.deepClone(this.item.system.statEffects || [])
-				for (const entry of getEffectEntries(droppedItem.system)) {
+				for (const entry of entries) {
 					effects.push({
 						enabled: droppedItem.system.enabled,
 						target: entry.target,
 						value: entry.value,
 						effectType: entry.effectType,
+						subTarget: entry.subTarget,
 						condition: 'whenEquipped'
 					})
 				}
@@ -380,7 +398,8 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 			})
 		}
 
-		// Gear effects tab: group dropdown change → update field dropdown
+		// Gear effects tab: group dropdown change → update field dropdown,
+		// which now has the group's first field selected for the form to save
 		const effectRows = this.element.querySelectorAll('.stat-effect-row')
 		for (const row of effectRows) {
 			const groupSelect = row.querySelector('.effect-group-select')
@@ -397,14 +416,6 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 					opt.textContent = game.i18n.localize(label)
 					fieldSelect.appendChild(opt)
 				}
-				// Update the item with the first field of the new group
-				const idx = row.dataset.effectIdx
-				const firstField = Object.keys(group.fields)[0]
-				const isBoolean = BOOLEAN_TARGETS.has(firstField)
-				const updates = {}
-				updates[`system.statEffects.${idx}.target`] = firstField
-				updates[`system.statEffects.${idx}.effectType`] = isBoolean ? 'boolean' : 'numeric'
-				this.item.update(updates)
 			})
 		}
 	}

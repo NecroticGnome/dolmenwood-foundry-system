@@ -1118,30 +1118,6 @@ Hooks.once('ready', async function () {
 	Hooks.callAll('dolmenwood.ready', game.dolmenwood)
 })
 
-// Decrement round-based effect durations when combat round advances
-Hooks.on('combatRound', async (combat) => {
-	if (game.user !== game.users.activeGM) return
-	for (const combatant of combat.combatants) {
-		const actor = combatant.actor
-		if (!actor) continue
-		const roundEffects = actor.items.filter(i =>
-			i.type === 'Effect' && i.system.enabled && i.system.duration === 'rounds'
-		)
-		const toDelete = []
-		const toUpdate = []
-		for (const effect of roundEffects) {
-			const remaining = effect.system.durationValue - 1
-			if (remaining <= 0) {
-				toDelete.push(effect.id)
-			} else {
-				toUpdate.push({ _id: effect.id, 'system.durationValue': remaining })
-			}
-		}
-		if (toUpdate.length) await actor.updateEmbeddedDocuments('Item', toUpdate)
-		if (toDelete.length) await actor.deleteEmbeddedDocuments('Item', toDelete)
-	}
-})
-
 // Compute expiry timestamp for time-based effect durations
 function computeExpiresAt(duration, durationValue) {
 	const SECONDS = { turns: 600, hours: 3600, days: 86400 }

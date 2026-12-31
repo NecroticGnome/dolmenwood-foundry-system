@@ -1,5 +1,5 @@
-/* global foundry, game */
-import { BOOLEAN_TARGETS, WEAPON_TYPE_TARGETS, getEffectGroupForTarget, getEffectFieldsForActor, getEffectEntries } from './effect-fields.js'
+/* global foundry, game, ui, Roll */
+import { BOOLEAN_TARGETS, WEAPON_TYPE_TARGETS, DAMAGE_TARGETS, getEffectGroupForTarget, getEffectFieldsForActor, getEffectEntries } from './effect-fields.js'
 import { CHOICE_KEYS } from './utils/choices.js'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
@@ -78,6 +78,7 @@ class DolmenEffectSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
 		context.currentField = entry.target
 		context.isBoolean = BOOLEAN_TARGETS.has(entry.target)
+		context.showDice = DAMAGE_TARGETS.has(entry.target)
 		context.showWeaponType = WEAPON_TYPE_TARGETS.has(entry.target)
 		context.weaponTypeChoices = {}
 		for (const wt of CHOICE_KEYS.weaponTypes) {
@@ -111,6 +112,7 @@ class DolmenEffectSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 		const entry = data.entry
 		delete data.entry
 		if (!entry) return data
+		if (!DAMAGE_TARGETS.has(entry.target)) entry.dice = ''
 
 		data.system ??= {}
 		if (this._entryIndex === 0) {
@@ -126,7 +128,7 @@ class DolmenEffectSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
 	static async _onAddEntry() {
 		const additional = foundry.utils.deepClone(this.item.system.additionalEffects)
-		additional.push({ target: 'abilities.strength.score', value: 0, effectType: 'numeric', subTarget: '' })
+		additional.push({ target: 'abilities.strength.score', value: 0, effectType: 'numeric', subTarget: '', dice: '' })
 		this._entryIndex = additional.length
 		await this.item.update({ 'system.additionalEffects': additional })
 	}
@@ -139,12 +141,13 @@ class DolmenEffectSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 		const additional = foundry.utils.deepClone(this.item.system.additionalEffects)
 		if (!additional.length) return
 		if (this._entryIndex === 0) {
-			const { target, value, effectType, subTarget } = additional.shift()
+			const { target, value, effectType, subTarget, dice } = additional.shift()
 			await this.item.update({
 				'system.target': target,
 				'system.value': value,
 				'system.effectType': effectType,
 				'system.subTarget': subTarget,
+				'system.dice': dice,
 				'system.additionalEffects': additional
 			})
 		} else {
@@ -206,6 +209,7 @@ class DolmenEffectSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 			const firstField = Object.keys(group.fields)[0]
 			this._updateBooleanState(html, firstField)
 			this._updateWeaponTypeState(html, firstField)
+			this._updateDiceState(html, firstField)
 
 			fieldSelect.dispatchEvent(new Event('change', { bubbles: true }))
 		})
@@ -214,6 +218,15 @@ class DolmenEffectSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 		fieldSelect?.addEventListener('change', () => {
 			this._updateBooleanState(html, fieldSelect.value)
 			this._updateWeaponTypeState(html, fieldSelect.value)
+			this._updateDiceState(html, fieldSelect.value)
+		})
+
+		// Runs before the form's own change handler, so a formula that can't be rolled is never saved
+		html.querySelector('input[name="entry.dice"]')?.addEventListener('change', ({ target: input }) => {
+			input.value = input.value.trim()
+			if (!input.value || Roll.validate(input.value)) return
+			ui.notifications.warn(game.i18n.format('DOLMEN.Effects.InvalidDice', { formula: input.value }))
+			input.value = input.defaultValue
 		})
 
 		// Duration dropdown change → show/hide amount field
@@ -228,6 +241,11 @@ class DolmenEffectSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 	_updateWeaponTypeState(html, target) {
 		const row = html.querySelector('.effect-weapon-type-row')
 		if (row) row.style.display = WEAPON_TYPE_TARGETS.has(target) ? '' : 'none'
+	}
+
+	_updateDiceState(html, target) {
+		const row = html.querySelector('.effect-dice-row')
+		if (row) row.style.display = DAMAGE_TARGETS.has(target) ? '' : 'none'
 	}
 
 	_updateBooleanState(html, target) {

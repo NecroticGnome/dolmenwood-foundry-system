@@ -8,7 +8,7 @@ import { createChatMessage } from './sheet/chat-helpers.js'
 import { createContextMenu } from './sheet/context-menu.js'
 import { getDieIconFromFormula, getAttackTarget, buildDamageFlags } from './sheet/attack-rolls.js'
 import { parseSaveLinks } from './chat-save.js'
-import { getEffectFieldsForActor, getEffectEntries, getEffectListData } from './effect-fields.js'
+import { getEffectFieldsForActor, getEffectEntries, getEffectDamage, getEffectListData } from './effect-fields.js'
 import { prepareItemData, groupItemsByType, calcItemWeight, groupSpellsByRank, prepareMemorizedSlots } from './sheet/data-context.js'
 import { onOpenItem, onIncreaseQty, onDecreaseQty, onToggleContainer, onDropItemSimple, createDeleteItemHandler } from './sheet/inventory-actions.js'
 import { setupAdjustableInputListeners } from './sheet/listeners.js'
@@ -1034,19 +1034,13 @@ class DolmenCreatureSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
 		// Attack type: roll attack and damage dice
 		const effectAtk = this.actor.system.final?.attack || 0
-		const effectDmg = this.actor.system.final?.damage || 0
 		const totalBonus = attack.attackBonus + rangeMod + effectAtk
 		const modSign = totalBonus >= 0 ? '+' : ''
 		const atkFormula = `1d20${modSign}${totalBonus}`
 		const atkRoll = new Roll(atkFormula)
 		await atkRoll.evaluate()
 
-		let dmgFormula = attack.attackDamage
-		if (effectDmg !== 0) {
-			dmgFormula = effectDmg > 0
-				? `${dmgFormula} + ${effectDmg}`
-				: `${dmgFormula} - ${Math.abs(effectDmg)}`
-		}
+		const dmgFormula = attack.attackDamage + getEffectDamage(this.actor.system.final)
 		const dmgRoll = new Roll(dmgFormula)
 		await dmgRoll.evaluate()
 		if (dmgRoll.total < 1) dmgRoll._total = 1
@@ -1089,7 +1083,7 @@ class DolmenCreatureSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 					<div class="roll-section damage-section">
 						<label>${game.i18n.localize('DOLMEN.Attack.DamageRoll')}</label>
 						<div class="roll-result ${diceIcon}">${dmgAnchor.outerHTML}</div>
-						<span class="roll-breakdown">${attack.attackDamage}</span>
+						<span class="roll-breakdown">${dmgFormula}</span>
 					</div>
 					${effectSection}
 				</div>

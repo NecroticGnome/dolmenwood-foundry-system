@@ -163,6 +163,7 @@ Before initiative, each combatant can declare what they're doing with the declar
 - Adventurers and items have an *Effects* tab. An item's effects apply when it's equipped, or while it's carried.
 - An effect can change ability scores, saves, AC, attack and damage, speed, skills, spell slots, encumbrance and the XP modifier.
 - Effects can last a number of rounds, turns, hours or days, until a rest, until the next day, or for ever.
+- A weapon damage effect can add *Bonus Dice*, such as 2d6, to each damage roll. For a sword that burns for 1d6 rounds, add the effect to the character, choose the weapon's type, and enter the rounds you rolled. For dice that are always on, use the weapon's *Damage Formula*.
 - An effect can have several parts. Use the arrows and *+* in the effect's details to move between them and add more.
 - The *Advanced* mode can target any value on the character by its data path.
 

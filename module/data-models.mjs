@@ -381,6 +381,7 @@ export class AdventurerDataModel extends ActorDataModel {
 		this._customSkillEffects = {}
 		this._weaponTypeAttack = {}
 		this._weaponTypeDamage = {}
+		this._damageDice = []
 
 		if (!items) return
 
@@ -426,6 +427,7 @@ export class AdventurerDataModel extends ActorDataModel {
 			if (item.type === 'Effect' && item.system.enabled) {
 				for (const entry of getEffectEntries(item.system)) {
 					applyEffect(entry.target, entry.value, entry.effectType, entry.subTarget)
+					if (entry.dice) this._damageDice.push(entry)
 				}
 			}
 		}
@@ -440,7 +442,7 @@ export class AdventurerDataModel extends ActorDataModel {
 				if (!eff.enabled) continue
 				const active = eff.condition === 'whenInPossession' || item.system.equipped
 				if (active) {
-					applyEffect(eff.target, eff.value, eff.effectType)
+					applyEffect(eff.target, eff.value, eff.effectType, eff.subTarget)
 				}
 			}
 		}
@@ -956,13 +958,16 @@ export class CreatureDataModel extends ActorDataModel {
 	 */
 	_aggregateCreatureEffects() {
 		const items = this.parent?.items
+		const damageDice = []
 		const adj = { 'hp.max': 0, ac: 0, attack: 0, damage: 0, speed: 0,
 			'saves.doom': 0, 'saves.ray': 0, 'saves.hold': 0, 'saves.blast': 0, 'saves.spell': 0 }
 
 		if (items) {
 			for (const item of items) {
 				if (item.type !== 'Effect' || !item.system.enabled) continue
-				for (const { target, value } of getEffectEntries(item.system)) {
+				for (const entry of getEffectEntries(item.system)) {
+					const { target, value } = entry
+					if (entry.dice) damageDice.push(entry)
 					if (target === 'saves.all') {
 						for (const save of ['doom', 'ray', 'hold', 'blast', 'spell']) {
 							adj[`saves.${save}`] += (value || 0)
@@ -979,6 +984,7 @@ export class CreatureDataModel extends ActorDataModel {
 			ac: this.ac + adj.ac,
 			attack: adj.attack,
 			damage: adj.damage,
+			damageDice,
 			speed: this.speed + adj.speed,
 			saves: {
 				doom: this.saves.doom + adj['saves.doom'],
@@ -1332,6 +1338,7 @@ export class GearDataModel extends ItemDataModel {
 				target: new StringField({ required: true, blank: false, initial: 'abilities.strength.score' }),
 				value: new NumberField({ required: true, integer: true, initial: 0 }),
 				effectType: new StringField({ required: true, blank: false, initial: 'numeric' }),
+				subTarget: new StringField({ required: false, blank: true, initial: '' }),
 				condition: new StringField({ required: true, blank: false, initial: 'whenEquipped' })
 			}), { initial: [] })
 		}
@@ -1806,12 +1813,15 @@ export class EffectDataModel extends ItemDataModel {
 				blank: true,
 				initial: ''
 			}),
-			// Further effect details beyond the first (target/value/effectType/subTarget above)
+			// Bonus damage dice (e.g. "2d6"), rolled as well as the value. Only for DAMAGE_TARGETS
+			dice: new StringField({ required: false, blank: true, initial: '' }),
+			// Further effect details beyond the first (target/value/effectType/subTarget/dice above)
 			additionalEffects: new ArrayField(new SchemaField({
 				target: new StringField({ required: true, blank: false, initial: 'abilities.strength.score' }),
 				value: new NumberField({ required: true, integer: true, initial: 0 }),
 				effectType: new StringField({ required: true, blank: false, initial: 'numeric' }),
-				subTarget: new StringField({ required: false, blank: true, initial: '' })
+				subTarget: new StringField({ required: false, blank: true, initial: '' }),
+				dice: new StringField({ required: false, blank: true, initial: '' })
 			}), { initial: [] }),
 			duration: new StringField({
 				required: true,

@@ -1,4 +1,4 @@
-/* global game */
+/* global game, Roll */
 
 /**
  * Effect field mapping configuration.
@@ -132,6 +132,11 @@ for (const group of Object.values(EFFECT_FIELDS)) {
 const WEAPON_TYPE_TARGETS = new Set(['attackType', 'damageType'])
 
 /**
+ * Set of effect targets that can add dice as well as a flat value.
+ */
+const DAMAGE_TARGETS = new Set(['damage', 'damageMelee', 'damageMissile', 'damageType'])
+
+/**
  * Set of boolean effect targets (magic enable flags).
  */
 const BOOLEAN_TARGETS = new Set([
@@ -174,6 +179,7 @@ const CREATURE_EXCLUDED_GROUPS = new Set(['abilities', 'skills', 'magic', 'encum
 const CREATURE_EXCLUDED_FIELDS = new Set([
 	'magicResistance',
 	'attackMelee', 'attackMissile', 'damageMelee', 'damageMissile',
+	'attackType', 'damageType',
 	'movement.exploring', 'movement.overland'
 ])
 
@@ -203,11 +209,38 @@ function getEffectFieldsForActor(actorType) {
  * List all effect detail entries of an Effect item: the original single-entry
  * fields first, followed by any additional entries.
  * @param {object} system - The Effect item's system data
- * @returns {{target: string, value: number, effectType: string, subTarget: string}[]}
+ * @returns {{target: string, value: number, effectType: string, subTarget: string, dice: string}[]}
  */
 function getEffectEntries(system) {
-	const { target, value, effectType, subTarget } = system
-	return [{ target, value, effectType, subTarget }, ...(system.additionalEffects || [])]
+	const { target, value, effectType, subTarget, dice } = system
+	return [{ target, value, effectType, subTarget, dice }, ...(system.additionalEffects || [])]
+}
+
+/**
+ * Write a dice formula as a term to add to another formula: "2d6" becomes " + 2d6".
+ * @param {string} dice - Dice formula, optionally with a leading sign
+ * @returns {string} The signed term
+ */
+function signedDice(dice) {
+	const [, sign, rest] = dice.trim().match(/^([+-]?)\s*(.*)$/)
+	return ` ${sign || '+'} ${rest}`
+}
+
+/**
+ * Build the damage that effects add to an attack, ready to append to its damage formula.
+ * @param {object} final - The actor's system.final
+ * @param {string} [attackType] - 'melee' or 'missile' (creature attacks have neither)
+ * @param {string} [weaponType] - The weapon's type, for effects limited to one
+ * @returns {string} For example " + 1 + 2d6", or '' without any
+ */
+function getEffectDamage(final, attackType, weaponType) {
+	const typeTarget = { melee: 'damageMelee', missile: 'damageMissile' }[attackType]
+	const flat = (final?.damage || 0) + (final?.[typeTarget] || 0) + (final?.weaponTypeDamage?.[weaponType] || 0)
+	const dice = (final?.damageDice || []).filter(({ target, subTarget, dice }) =>
+		(target === 'damage' || target === typeTarget || (target === 'damageType' && subTarget === weaponType))
+		&& Roll.validate(dice))
+	const flatTerm = flat ? ` ${flat > 0 ? '+' : '-'} ${Math.abs(flat)}` : ''
+	return flatTerm + dice.map(d => signedDice(d.dice)).join('')
 }
 
 /**
@@ -215,14 +248,21 @@ function getEffectEntries(system) {
  * target and value (target shown as "Multiple" when there are several entries),
  * plus a tooltip summary of all entries.
  * @param {object} system - The Effect item's system data
- * @returns {object} { target, value, effectType, targetLabel, extraCount, summary }
+ * @returns {object} { target, value, valueLabel, effectType, targetLabel, extraCount, summary }
  */
 function getEffectListData(system) {
 	const entries = getEffectEntries(system)
-	const formatValue = e => e.effectType === 'boolean' ? '✓' : `${e.value > 0 ? '+' : ''}${e.value}`
+	const formatValue = e => {
+		if (e.effectType === 'boolean') return '✓'
+		const flat = `${e.value > 0 ? '+' : ''}${e.value}`
+		if (!e.dice) return flat
+		const dice = signedDice(e.dice).replaceAll(' ', '')
+		return e.value ? `${flat} ${dice}` : dice
+	}
 	return {
 		target: system.target,
 		value: system.value,
+		valueLabel: formatValue(entries[0]),
 		effectType: system.effectType,
 		targetLabel: entries.length > 1
 			? game.i18n.localize('DOLMEN.Effects.Multiple')
@@ -232,4 +272,4 @@ function getEffectListData(system) {
 	}
 }
 
-export { EFFECT_FIELDS, VALID_EFFECT_TARGETS, BOOLEAN_TARGETS, WEAPON_TYPE_TARGETS, getEffectTargetLabel, getEffectGroupForTarget, getEffectFieldsForActor, getEffectEntries, getEffectListData }
+export { EFFECT_FIELDS, VALID_EFFECT_TARGETS, BOOLEAN_TARGETS, WEAPON_TYPE_TARGETS, DAMAGE_TARGETS, getEffectTargetLabel, getEffectGroupForTarget, getEffectFieldsForActor, getEffectEntries, getEffectDamage, getEffectListData }
