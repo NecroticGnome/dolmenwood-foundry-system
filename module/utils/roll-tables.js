@@ -59,3 +59,23 @@ export async function drawFromTableSilent(tableName) {
 	if (!draw) return null
 	return draw.result.description || draw.result.name || null
 }
+
+/**
+ * Parse a column value from a RollTable result's HTML description.
+ * Description format: <table><tbody><tr><th>Column</th><td>Value</td></tr>...</tbody></table>
+ * @param {string} html - The result description HTML
+ * @param {string} column - The column header to extract (e.g. "Male", "Surname", "Rustic")
+ * @returns {string|null} The extracted value, or null if not found
+ */
+export function parseNameColumn(html, column) {
+	const parser = new DOMParser()
+	const doc = parser.parseFromString(html, 'text/html')
+	for (const row of doc.querySelectorAll('tr')) {
+		const th = row.querySelector('th')
+		const td = row.querySelector('td')
+		if (th && td && th.textContent.trim() === column) {
+			return td.textContent.trim()
+		}
+	}
+	return null
+}

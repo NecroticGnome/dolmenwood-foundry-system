@@ -20,7 +20,7 @@ import {
 	setupAbilityRollListeners, setupAbilitySetupListeners, setupSaveRollListeners,
 	setupSkillRollListeners, setupUnitConversionListeners, setupLanguagesListener,
 	setupDetailsRollListeners, setupExtraDetailsRollListeners,
-	setupBackgroundRollListener, setupNameRollListener,
+	setupBackgroundRollListener, setupNameRollListener, setupHitPointsRollListener,
 	setupTraitListeners, setupAdjustableInputListeners,
 	setupRuneUsageListeners, setupKnackUsageListeners,
 	setupChargesListeners, setupTreasureBankToggle
@@ -674,6 +674,9 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 		// Check if ready to level up
 		context.canLevelUp = actor.system.xp.nextLevel > 0 && actor.system.xp.value >= actor.system.xp.nextLevel
 
+		// Level 1 hit points can be rolled once there's a class
+		context.canRollHP = actor.system.level === 1 && !!classItem && !context.rollsLocked
+
 		// Compute available skill points for customize skills option
 		context.skillPoints = actor.system.customizeSkills ? computeSkillPoints(actor) : 0
 
@@ -903,6 +906,7 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 		setupExtraDetailsRollListeners(this)
 		setupBackgroundRollListener(this)
 		setupNameRollListener(this)
+		setupHitPointsRollListener(this)
 		setupTraitListeners(this)
 		setupRuneUsageListeners(this)
 		setupKnackUsageListeners(this)

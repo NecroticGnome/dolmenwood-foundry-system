@@ -303,6 +303,27 @@ export function removeSkill(sheet, index) {
 }
 
 /**
+ * Roll a class's hit die + the character's CON modifier, minimum 1.
+ * @param {Actor} actor - The adventurer
+ * @param {string} formula - The hit die, e.g. "1d6"
+ * @returns {Promise<{roll: Roll, hp: number, html: string}>} The roll, the hit points, and the chat card's roll section
+ */
+export async function rollHitDie(actor, formula) {
+	const sys = actor.system
+	// Constitution modifier after adjustments (effects, traits)
+	const conMod = sys.final?.abilities?.constitution?.mod ?? sys.abilities.constitution.mod
+	const roll = await new Roll(formula).evaluate()
+	const rollAnchor = (await roll.toAnchor({ classes: ['inline-dsn-hidden'] })).outerHTML
+	const conLabel = conMod >= 0 ? `+${conMod}` : String(conMod)
+	const html = `
+		<div class="roll-section">
+			<div class="roll-result ${getDieIconFromFormula(formula)}">${rollAnchor}</div>
+			<div class="roll-breakdown">${game.i18n.format('DOLMEN.LevelUpHPBreakdown', { formula, conMod: conLabel })}</div>
+		</div>`
+	return { roll, hp: Math.max(1, roll.total + conMod), html }
+}
+
+/**
  * Level up the character: increment level, roll HP, update XP threshold.
  * If XP is insufficient, prompts for confirmation before proceeding.
  * @param {DolmenSheet} sheet - The sheet instance
@@ -328,27 +349,12 @@ export async function levelUp(sheet) {
 
 	const doLevelUp = async () => {
 		let hpGain
-		let formula = ''
-		// Constitution modifier after adjustments (effects, traits)
-		const conMod = sys.final?.abilities?.constitution?.mod ?? sys.abilities.constitution.mod
 		let rollBody = ''
 		let hpRoll = null
 
 		if (newLevel <= 10) {
 			// Roll hit die + CON modifier, minimum 1
-			formula = hitDice.die
-			hpRoll = await new Roll(formula).evaluate()
-			const roll = hpRoll
-			hpGain = Math.max(1, roll.total + conMod)
-
-			const rollAnchor = (await roll.toAnchor({ classes: ['inline-dsn-hidden'] })).outerHTML
-			const conLabel = conMod >= 0 ? `+${conMod}` : String(conMod)
-			const iconClass = getDieIconFromFormula(formula)
-			rollBody = `
-				<div class="roll-section">
-					<div class="roll-result ${iconClass}">${rollAnchor}</div>
-					<div class="roll-breakdown">${game.i18n.format('DOLMEN.LevelUpHPBreakdown', { formula, conMod: conLabel })}</div>
-				</div>`
+			({ roll: hpRoll, hp: hpGain, html: rollBody } = await rollHitDie(actor, hitDice.die))
 		} else {
 			// Flat bonus, no CON modifier
 			hpGain = hitDice.flat

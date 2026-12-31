@@ -1,7 +1,8 @@
 /*global Actor, ui, game, Roll, ChatMessage, CONST, CONFIG, foundry */
-import { drawFromTableSilent } from './utils/roll-tables.js'
+import { drawFromTableRaw, drawFromTableSilent, parseNameColumn } from './utils/roll-tables.js'
 import { createChatMessage } from './sheet/chat-helpers.js'
 import { computeEncumbrance, computeAdjustedValues, getRuneUsage } from './sheet/data-context.js'
+import { rollHitDie } from './sheet/dialogs.js'
 
 // the ability scores a new character sets one by one
 const ABILITY_KEYS = ['strength', 'intelligence', 'wisdom', 'dexterity', 'constitution', 'charisma']
@@ -60,22 +61,25 @@ class DolmenActor extends Actor {
 		super._onCreate(data, options, userId)
 		// with Auto Roll Abilities and Details on, a new character's abilities are rolled at once (by its creator)
 		if (userId !== game.user.id || this.type !== 'Adventurer') return
-		if (!game.settings.get('dolmenwood', 'autoRollCharacter')) return
-		if (this.getFlag('dolmenwood', 'unsetAbilities')?.length) this._rollAbilities()
+		if (options.autoRoll === false || !game.settings.get('dolmenwood', 'autoRollCharacter')) return
+		if (this.getFlag('dolmenwood', 'unsetAbilities')?.length) this.rollAbilities()
 	}
 
 	/**
 	 * Roll 3d6 for each ability not yet set, and send the results to chat.
-	 * @private
+	 * @returns {Promise<Object<string, number>>} The rolled scores by ability, empty if all were already set
 	 */
-	async _rollAbilities() {
+	async rollAbilities() {
 		const keys = this.getFlag('dolmenwood', 'unsetAbilities') || []
+		if (!keys.length) return {}
+		const scores = {}
 		const updateData = { 'flags.dolmenwood.unsetAbilities': [] }
 		const rolls = []
 		const lines = []
 		for (const key of keys) {
 			const roll = await new Roll('3d6').evaluate()
 			rolls.push(roll)
+			scores[key] = roll.total
 			updateData[`system.abilities.${key}.score`] = roll.total
 			const label = game.i18n.localize(`DOLMEN.Abilities.${key.charAt(0).toUpperCase()}${key.slice(1)}`)
 			const rollAnchor = (await roll.toAnchor({ classes: ['inline-dsn-hidden'] })).outerHTML
@@ -88,6 +92,77 @@ class DolmenActor extends Actor {
 			rolls,
 			style: CONST.CHAT_MESSAGE_STYLES.OTHER
 		})
+		return scores
+	}
+
+	/**
+	 * Roll a name on the kindred's names table, set it, and send it to chat.
+	 * @param {{label: string, rolls: string[]}} [group] - One of the kindred's nameRollGroups (the first by default)
+	 * @returns {Promise<string|null>} The name, or null when there is no kindred, group or table
+	 */
+	async rollName(group = this.getKindredItem()?.system.nameRollGroups?.[0]) {
+		const kindredItem = this.getKindredItem()
+		if (!kindredItem || !group) return null
+		const tableName = `${kindredItem.name} Names`
+		const parts = []
+		const rolls = []
+		const lines = []
+		// one draw for each column, e.g. a first name then a surname
+		for (const column of group.rolls) {
+			const draw = await drawFromTableRaw(tableName)
+			if (!draw) return null
+			const value = parseNameColumn(draw.result.description, column)
+			if (!value) return null
+			const anchor = (await draw.roll.toAnchor({ classes: ['inline-dsn-hidden'] })).outerHTML
+			parts.push(value)
+			rolls.push(draw.roll)
+			lines.push(`${anchor}: ${value}`)
+		}
+
+		const name = parts.join(' ')
+		await this.update({ name })
+
+		const labelSuffix = group.label ? ` (${game.i18n.localize(group.label)})` : ''
+		await createChatMessage({
+			speaker: ChatMessage.getSpeaker({ actor: this }),
+			content: `<strong>${tableName}</strong>${labelSuffix}<br>${lines.join('<br>')}`,
+			rolls,
+			style: CONST.CHAT_MESSAGE_STYLES.OTHER
+		})
+		return name
+	}
+
+	/**
+	 * Roll a level 1 character's hit points (hit die + CON, minimum 1), set them, and send them to chat.
+	 * @returns {Promise<{hp: number, die: number}|null>} The hit points and the die before CON, or null when the character has no class or is above level 1
+	 */
+	async rollHitPoints() {
+		const formula = this.getClassItem()?.system.hitDice?.die
+		if (!formula || this.system.level !== 1) return null
+		const { roll, hp, html } = await rollHitDie(this, formula)
+		// effects and traits can raise the maximum, and a new character starts at full
+		const bonus = (this.system.final?.hp?.max ?? this.system.hp.max) - this.system.hp.max
+		await this.update({ 'system.hp.max': hp, 'system.hp.value': Math.max(0, hp + bonus) })
+		await createChatMessage({
+			speaker: ChatMessage.getSpeaker({ actor: this }),
+			content: `
+				<div class="dolmen level-card">
+					<div class="level-header">
+						<i class="fas fa-heart"></i>
+						<div class="level-info">
+							<h3>${game.i18n.localize('DOLMEN.HitPoints')}</h3>
+							<span class="level-label">${game.i18n.format('DOLMEN.LevelUpTo', { level: 1 })}</span>
+						</div>
+					</div>
+					<div class="level-body">
+						${html}
+						<div class="level-summary">${hp} ${game.i18n.localize('DOLMEN.Combat.HP')}</div>
+					</div>
+				</div>`,
+			rolls: [roll],
+			style: CONST.CHAT_MESSAGE_STYLES.OTHER
+		})
+		return { hp, die: roll.total }
 	}
 
 	/** @override */
@@ -438,9 +513,11 @@ class DolmenActor extends Actor {
 	/**
 	 * Set the actor's kindred by creating/replacing the embedded Kindred item.
 	 * @param {string} kindredId - The kindred ID to set (e.g., "grimalkin", "human")
+	 * @param {object} [options]
+	 * @param {boolean} [options.autoRoll] - False to never roll the kindred's details, whatever the Auto Roll setting
 	 * @returns {Promise<void>}
 	 */
-	async setKindred(kindredId) {
+	async setKindred(kindredId, { autoRoll = true } = {}) {
 		if (!kindredId) return
 
 		const existing = this.getKindredItem()
@@ -497,7 +574,7 @@ class DolmenActor extends Actor {
 		await this.update({ 'system.languages': newLanguages })
 
 		// with Auto Roll Abilities and Details on, roll the new kindred's details and send them to chat
-		if (game.settings.get('dolmenwood', 'autoRollCharacter')) await this._rollCharacteristics()
+		if (autoRoll && game.settings.get('dolmenwood', 'autoRollCharacter')) await this.rollCharacteristics()
 	}
 
 	/**
@@ -505,9 +582,11 @@ class DolmenActor extends Actor {
 	 * If the class requires a specific kindred (kindred-class), enforce it.
 	 * Automatically adds class-specific skills to the character.
 	 * @param {string} classId - The class ID to set (e.g., "fighter", "elf")
+	 * @param {object} [options]
+	 * @param {boolean} [options.autoRoll] - Passed to setKindred when the class sets the kindred
 	 * @returns {Promise<void>}
 	 */
-	async setClass(classId) {
+	async setClass(classId, { autoRoll = true } = {}) {
 		if (!classId) return
 
 		const existing = this.getClassItem()
@@ -548,7 +627,7 @@ class DolmenActor extends Actor {
 
 		// If this class requires a specific kindred (kindred-class), enforce it
 		if (classDoc.system.requiredKindred) {
-			await this.setKindred(classDoc.system.requiredKindred)
+			await this.setKindred(classDoc.system.requiredKindred, { autoRoll })
 		}
 
 		// Reset skills to match new class progression
@@ -621,11 +700,11 @@ class DolmenActor extends Actor {
 	 * Roll all character characteristics when kindred is set.
 	 * Rolls age, lifespan, height, weight, birthday, background, and appearance traits.
 	 * Sends results to chat and updates actor.
-	 * @private
+	 * @returns {Promise<object|null>} The rolled values, or null without a kindred
 	 */
-	async _rollCharacteristics() {
+	async rollCharacteristics() {
 		const kindredItem = this.getKindredItem()
-		if (!kindredItem) return
+		if (!kindredItem) return null
 
 		const kindredName = kindredItem.name
 		const results = {}
@@ -719,6 +798,12 @@ class DolmenActor extends Actor {
 
 		// Send results to chat
 		await this._sendCharacteristicsToChat(kindredName, results, hasFur, allRolls)
+		return results
+	}
+
+	/** The old name of rollCharacteristics, which published macros call. */
+	_rollCharacteristics() {
+		return this.rollCharacteristics()
 	}
 
 	/**

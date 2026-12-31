@@ -275,7 +275,7 @@
 			<h2>{{localize "DOLMEN.Combat.Title"}}</h2>
 			<div class="combat-grid">
 				<div class="combat-stat hp-block">
-					<label>{{localize "DOLMEN.Combat.HP"}}</label>
+					<label>{{localize "DOLMEN.Combat.HP"}}{{#if @root.canRollHP}} <i class="fa fa-dice-d20 rollable roll-hp" data-tooltip="DOLMEN.RollHitPoints"></i>{{/if}}</label>
 					<div class="hp-values">
 						<input type="number" name="system.hp.value" value="{{system.hp.value}}" min="0" class="hp-current">
 						<span class="hp-separator">/</span>
