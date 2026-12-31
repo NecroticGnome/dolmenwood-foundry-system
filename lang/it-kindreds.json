@@ -1,0 +1,73 @@
+{
+	"DOLMEN": {
+		"Kindreds": {
+			"breggle": "Breggolo",
+			"elf": "Elfo",
+			"grimalkin": "Grimalchino",
+			"human": "Umano",
+			"mossling": "Muschiolino",
+			"woodgrue": "Spaventaboschi"
+		},
+		"KindredDetails": {
+			"Title": "Dettagli della genìa",
+			"KindredType": "Tipo di genìa",
+			"CurrentAge": "Età attuale",
+			"Lifespan": "Longevità",
+			"Height": "Altezza",
+			"Weight": "Peso",
+			"Feet": "(piedi)",
+			"Cm": "(cm)",
+			"Lbs": "(lb)",
+			"Kg": "(kg)",
+			"Imperial": "Imperiale",
+			"Metric": "Metrico",
+			"UnitSystem": "Sistema di misura",
+			"ValueYears": "{value} anni",
+			"HeightFormat": "{feet} ({cm} cm)",
+			"WeightFormat": "{lbs} lb ({kg} kg)"
+		},
+		"Languages": {
+			"woldish": "Pianese",
+			"gaffe": "Belaccio",
+			"caprice": "Caprizio",
+			"sylvan": "Silvano",
+			"highElfish": "Alto elfico",
+			"mewl": "Miagolese",
+			"mulch": "Pacciamese",
+			"EditTitle": "Modifica lingue",
+			"None": "Nessuna lingua",
+			"Custom": "Personalizzata",
+			"CustomPlaceholder": "Inserisci il nome della lingua"
+		},
+		"KindredSheetTitle": "Scheda della genìa",
+		"NameRoll": {
+			"Male": "Maschile",
+			"Female": "Femminile",
+			"Unisex": "Unisex",
+			"Rustic": "Rustico",
+			"Courtly": "Cortese"
+		},
+		"Kindred": {
+			"Title": "Genìa",
+			"Name": "Nome della genìa",
+			"TabDetails": "Dettagli",
+			"TabTraits": "Tratti",
+			"Identity": "Identità",
+			"PhysicalCharacteristics": "Caratteristiche fisiche",
+			"CulturalTraits": "Tratti culturali",
+			"KindredId": "ID della genìa",
+			"LocalizationKey": "Chiave di localizzazione",
+			"Size": "Taglia",
+			"CreatureType": "Tipo di creatura",
+			"HasFur": "Ha la pelliccia",
+			"AgeFormula": "Formula per l’età",
+			"LifespanFormula": "Formula per la longevità",
+			"HeightFormula": "Formula per l’altezza (pollici)",
+			"WeightFormula": "Formula per il peso (libbre)",
+			"Languages": "Lingue madri",
+			"NameRollGroups": "Gruppi per il tiro dei nomi (JSON)",
+			"Traits": "Tratti (JSON)",
+			"TraitsJSON": "Definizione dei tratti"
+		}
+	}
+}
