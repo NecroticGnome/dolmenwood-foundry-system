@@ -10,6 +10,7 @@ const { DialogV2 } = foundry.applications.api
 
 import { computeXPModifier } from './data-context.js'
 import { getDieIconFromFormula } from './attack-rolls.js'
+import { parseCSV } from '../utils/form-helpers.js'
 
 /**
  * Open the XP add dialog.
@@ -203,9 +204,7 @@ export function openAddSkillDialog(sheet) {
 	}).join('')
 
 	// World-level custom skills from settings
-	const customSkillsSetting = game.settings.get('dolmenwood', 'customSkills') || ''
-	const worldCustomSkills = customSkillsSetting.split(',').map(s => s.trim()).filter(Boolean)
-	const worldOptions = worldCustomSkills
+	const worldOptions = parseCSV(game.settings.get('dolmenwood', 'customSkills'))
 		.filter(name => !currentSkills.some(s => s.customName === name))
 		.map(name => `<option value="_world:${name}">${name}</option>`)
 		.join('')

@@ -42,7 +42,7 @@
 	<!-- Kindred Traits -->
 	{{#if hasKindredTraits}}
 	<section class="kindred-traits boxed-section">
-		<h2>{{kindredName}} {{localize "DOLMEN.Traits.Title"}}</h2>
+		<h2>{{kindredTitle}} {{localize "DOLMEN.Traits.Title"}}</h2>
 		<section class="two-columns traits-grid">
 			{{#each kindredTraits}}
 			<section class="trait boxed-section {{this.traitType}}" data-trait-id="{{this.id}}">
@@ -81,7 +81,7 @@
 	<!-- Class Traits -->
 	{{#if hasClassTraits}}
 	<section class="class-traits boxed-section">
-		<h2>{{className}} {{localize "DOLMEN.Traits.Title"}}</h2>
+		<h2>{{classTitle}} {{localize "DOLMEN.Traits.Title"}}</h2>
 		<section class="two-columns traits-grid">
 			{{#each classTraits}}
 			<section class="trait boxed-section {{this.traitType}}" data-trait-id="{{this.id}}">

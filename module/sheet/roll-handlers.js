@@ -11,6 +11,7 @@ import { getActorMagicResistance } from '../chat-save.js'
 import { getTraitRollOptions } from './trait-helpers.js'
 import { getDieIconFromFormula } from './attack-rolls.js'
 import { resolveD6Check, resolveD20Roll, withNaturalNote } from '../utils/natural-rolls.js'
+import { parseCSV } from '../utils/form-helpers.js'
 
 /* -------------------------------------------- */
 /*  Helpers                                     */
@@ -387,6 +388,19 @@ export function onSkillRoll(sheet, skillKey, targetOverride, event, customName) 
 const REFEREE_ONLY_SKILLS = ['listen', 'search', 'detectMagic']
 
 /**
+ * Whether only the Referee may see a skill check's result.
+ * @param {string} skillKey
+ * @param {string} [customName] - Name of a custom skill, looked up in the Referee-Only Custom Skills setting
+ * @returns {boolean}
+ */
+function isRefereeOnly(skillKey, customName) {
+	if (!game.settings.get('dolmenwood', 'refereeOnlyChecks')) return false
+	if (REFEREE_ONLY_SKILLS.includes(skillKey)) return true
+	const name = customName?.trim().toLowerCase()
+	return parseCSV(game.settings.get('dolmenwood', 'refereeOnlyCustomSkills')).some(s => s.toLowerCase() === name)
+}
+
+/**
  * Perform a skill check roll. Success if d6 >= skill target.
  * @param {Actor} actor - The rolling adventurer
  * @param {string} skillKey - The skill key
@@ -411,7 +425,7 @@ export async function performSkillCheck(actor, skillKey, targetOverride = null, 
 
 	const skillName = customName || game.i18n.localize(`DOLMEN.Skills.${skillKey}`)
 
-	const blind = REFEREE_ONLY_SKILLS.includes(skillKey) && game.settings.get('dolmenwood', 'refereeOnlyChecks')
+	const blind = isRefereeOnly(skillKey, customName)
 
 	const roll = new Roll(`1d6${signedTerm(rollModifier)}`)
 	// Manual dice entry would show the player the result

@@ -1,4 +1,5 @@
 /* global game */
+import { playerOptionPacks } from './original-names.js'
 
 /**
  * Utility functions for building localized choice objects for dropdowns and selects.
@@ -30,6 +31,50 @@ export function buildChoicesWithBlank(namespace, keys, blankLabel = " ") {
 		none: blankLabel,
 		...buildChoices(namespace, keys)
 	}
+}
+
+/**
+ * The name of a kindred or class: its translation if there is one, else the given name.
+ * @param {string} type - 'Kindred' or 'Class'
+ * @param {string} id - The kindredId or classId
+ * @param {string} name
+ * @returns {string}
+ */
+export function playerOptionName(type, id, name) {
+	const key = `DOLMEN.${type === 'Kindred' ? 'Kindreds' : 'Classes'}.${id}`
+	const localized = game.i18n.localize(key)
+	return localized !== key ? localized : name
+}
+
+/**
+ * The kindreds or classes to choose from. When an id is used twice, the first wins:
+ * system compendium > "New Player Options" packs from modules > world items.
+ * @param {string} type - 'Kindred' or 'Class'
+ * @returns {Promise<{id: string, label: string, isKindredClass: boolean}[]>} Sorted by label
+ */
+export async function getPlayerOptions(type) {
+	const [packId, idField] = type === 'Kindred' ? ['dolmenwood.kindreds', 'kindredId'] : ['dolmenwood.classes', 'classId']
+	const packs = [game.packs.get(packId), ...playerOptionPacks()].filter(Boolean)
+	const fields = [`system.${idField}`, 'system.requiredKindred']
+	const indexes = await Promise.all(packs.map(pack => pack.getIndex({ fields })))
+	const options = new Map()
+	for (const entry of [...indexes, game.items].flatMap(source => [...source])) {
+		const id = entry.system?.[idField]
+		if (entry.type !== type || !id || options.has(id)) continue
+		options.set(id, { id, label: playerOptionName(type, id, entry.name), isKindredClass: !!entry.system.requiredKindred })
+	}
+	return [...options.values()].sort((a, b) => a.label.localeCompare(b.label))
+}
+
+/**
+ * Build the kindred choices for a dropdown.
+ * @param {string} [currentId] - Kept as a choice even when no such kindred is found (e.g. its module is off)
+ * @returns {Promise<Object>} Object mapping kindred ids to labels
+ */
+export async function buildKindredChoices(currentId) {
+	const choices = Object.fromEntries((await getPlayerOptions('Kindred')).map(o => [o.id, o.label]))
+	if (currentId) choices[currentId] ??= playerOptionName('Kindred', currentId, currentId)
+	return choices
 }
 
 /**

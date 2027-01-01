@@ -1,5 +1,14 @@
 /* global foundry, game, ui */
 /**
+ * Split comma-separated text into trimmed, non-empty entries.
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function parseCSV(text) {
+	return (text || '').split(',').map(s => s.trim()).filter(Boolean)
+}
+
+/**
  * Rewrite a comma-separated string in a flat object as indexed entries.
  * e.g. "system.languages" = "woldish, elvish" → "system.languages.0" = "woldish", "system.languages.1" = "elvish"
  * @param {object} obj - Flat key-value object to modify in-place
@@ -7,7 +16,7 @@
  */
 export function rewriteCSV(obj, key) {
 	if (typeof obj[key] !== 'string') return
-	const items = obj[key].split(',').map(s => s.trim()).filter(s => s.length > 0)
+	const items = parseCSV(obj[key])
 	delete obj[key]
 	items.forEach((item, i) => {
 		obj[`${key}.${i}`] = item
