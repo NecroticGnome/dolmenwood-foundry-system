@@ -34,6 +34,7 @@ import { spellCardContent, prepareItemSpells, castItemSpell, openItemSpell } fro
 import { takeFromItemPile } from './item-piles.js'
 import { findBundle, originalName, playerOptionPacks } from './utils/original-names.js'
 import { TypedAmountsMixin } from './sheet/typed-amounts.js'
+import { showMetricFields } from './utils/units.js'
 
 const TextEditor = foundry.applications.ux.TextEditor.implementation
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api
@@ -912,6 +913,7 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 		setupChargesListeners(this)
 		setupTreasureBankToggle(this)
 		setupAdjustableInputListeners(this)
+		showMetricFields(this.element)
 
 		// Setup kindred and class select listeners
 		// These are handled separately to prevent form submission interference

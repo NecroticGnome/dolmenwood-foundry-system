@@ -6,8 +6,8 @@
 			<div class="encumbrance-grid">
 				{{#unless (eq encumbranceMethod "disabled")}}
 				<div class="encumbrance-stat">
-					<label>{{localize "DOLMEN.Encumbrance.Speed"}}</label>
-					<span class="encumbrance-value {{#if isEncumbered}}has-penalty{{/if}}">{{encumbranceSpeed}}</span>
+					<label>{{localize "DOLMEN.Encumbrance.Speed"}}{{distanceUnit}}</label>
+					<span class="encumbrance-value {{#if isEncumbered}}has-penalty{{/if}}">{{distance encumbranceSpeed}}</span>
 				</div>
 				{{/unless}}
 				{{#if (eq encumbranceMethod "slots")}}

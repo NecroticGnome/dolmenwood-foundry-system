@@ -6,6 +6,7 @@
 
 import { parseStatblock, parseOSEStatblock } from './creature-parser.js'
 import { buildChoices, CHOICE_KEYS } from './utils/choices.js'
+import { feetValue, showMetricFields } from './utils/units.js'
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api
 
@@ -159,10 +160,11 @@ class CreatureImporter extends HandlebarsApplicationMixin(ApplicationV2) {
 			}))
 		}
 		if (parts.includes('preview')) {
+			showMetricFields(this.element)
 			this.element.querySelector('[data-application-part="preview"]').addEventListener('change', event => {
 				const input = event.target
 				if (!input.name || !this.#result?.data) return
-				this.#edits[input.name] = input.type === 'number' ? (Number(input.value) || 0) : input.value
+				this.#edits[input.name] = input.type === 'number' ? (Number('feet' in input.dataset ? feetValue(input) : input.value) || 0) : input.value
 			})
 		}
 	}

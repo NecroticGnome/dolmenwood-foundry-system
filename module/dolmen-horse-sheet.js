@@ -12,6 +12,7 @@ import { prepareItemData, groupItemsByType, calcItemWeight } from './sheet/data-
 import { setupAdjustableInputListeners } from './sheet/listeners.js'
 import { onOpenItem, onDeleteItem, onIncreaseQty, onDecreaseQty, onToggleContainer, onDropItemSimple } from './sheet/inventory-actions.js'
 import { TypedAmountsMixin } from './sheet/typed-amounts.js'
+import { displayText, showMetricFields } from './utils/units.js'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
 const { ActorSheetV2 } = foundry.applications.sheets
@@ -167,7 +168,7 @@ class DolmenHorseSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(Acto
 				enrichedEffect: attack.attackEffect
 					? await foundry.applications.ux.TextEditor.implementation.enrichHTML(attack.attackEffect, { async: true, secrets: game.user.isGM })
 					: '',
-				tooltipEffect: (attack.attackEffect || '')
+				tooltipEffect: displayText(attack.attackEffect || '')
 					.replace(/\[([^\]]+)\]\((?:save|ability|skill):\w+\)/g, '$1')
 					.replace(/\[\[\/r (\d+d\d+(?:[+-]\d+)?)\]\]/g, '$1')
 			}))
@@ -292,6 +293,7 @@ class DolmenHorseSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(Acto
 
 		// Adjustable input listeners (AC with barding bonus)
 		setupAdjustableInputListeners(this)
+		showMetricFields(this.element)
 
 		// Tab listeners
 		this.element.querySelectorAll('.tabs .item').forEach(tab => {

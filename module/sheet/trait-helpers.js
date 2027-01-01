@@ -6,6 +6,7 @@
  */
 
 import { parseSaveLinks } from '../utils/save-links.js'
+import { displayText } from '../utils/units.js'
 
 /**
  * Resolve damage from a damageProgression array for a given level.
@@ -399,7 +400,7 @@ function prepareTrait(actor, trait, level) {
 	const prepared = {
 		id: trait.id,
 		name: game.i18n.localize(trait.nameKey),
-		description: parseSaveLinks(game.i18n.localize(trait.descKey)),
+		description: parseSaveLinks(displayText(game.i18n.localize(trait.descKey))),
 		rollable: trait.rollable || false,
 		rollFormula: trait.rollFormula || null,
 		rollTarget: trait.rollTarget || null,
@@ -624,7 +625,7 @@ export function buildCustomSections(actor) {
 				const slot = {
 					index: i,
 					selected: selectedId,
-					description: child ? parseSaveLinks(game.i18n.localize(child.descKey)) : ''
+					description: child ? parseSaveLinks(displayText(game.i18n.localize(child.descKey))) : ''
 				}
 				if (child && traitHasCustomText(child)) {
 					// Key by slot AND talent id: the same talent can be taken at
@@ -644,7 +645,7 @@ export function buildCustomSections(actor) {
 			const child = childTraits.find(t => t.id === selectedId)
 			slots.push({
 				selected: selectedId,
-				description: child ? parseSaveLinks(game.i18n.localize(child.descKey)) : ''
+				description: child ? parseSaveLinks(displayText(game.i18n.localize(child.descKey))) : ''
 			})
 		}
 

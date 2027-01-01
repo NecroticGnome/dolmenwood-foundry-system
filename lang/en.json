@@ -308,7 +308,8 @@
 				"Dungeon": "Dungeon",
 				"Outdoors": "Outdoors",
 				"BothSurprised": "both surprised",
-				"Feet": "feet"
+				"Feet": "feet",
+				"FeetMetric": "metres"
 			},
 			"ActionOrder": {
 				"Movement": "Movement (no move when casting)",
@@ -341,7 +342,9 @@
 			"Exploring": "Exploring",
 			"Overland": "Overland",
 			"FeetPerRound": "Feet / Round",
+			"FeetPerRoundMetric": "Metres / Round",
 			"FeetPerTurn": "Feet / Turn",
+			"FeetPerTurnMetric": "Metres / Turn",
 			"TravelPoints": "Travel Points / day",
 			"BaseSpeed": "Base Speed",
 			"BaseSpeedHint": "The character's base movement speed before encumbrance and adjustments."
@@ -1226,6 +1229,9 @@
 			"AutoConsumeAmmoHint": "Missile attacks with bows, crossbows and slings use up one piece of the character's equipped arrows, quarrels or sling stones with each attack. Can't shoot without matching ammunition equipped.",
 			"AutoMissileRange": "Auto-Calculate Missile Range",
 			"AutoMissileRangeHint": "Automatically determine missile attack range (Close/Medium/Long) from the distance between the attacker's token and the target, instead of asking. Requires the attacker to have a token on the scene and exactly one target; otherwise the manual range menu is shown. Attacks beyond long range are rolled at long range with an out-of-range note.",
+			"MetricUnits": "Use Metric Units",
+			"MetricUnitsHint": "Show and enter distances in metres and kilometres (10 feet = 3 m, 6 miles = 10 km). Rules still use feet. Text editors keep the original text, and existing scenes keep their own grid units.",
+			"MetricUnitsUnavailable": "Metric units don't work with this version of Foundry, so distances are shown in feet.",
 			"AutomatedKillLog": "Auto-Add Kills to the Party XP Pool",
 			"AutomatedKillLogHint": "When a creature is defeated (HP drops to 0 or it is marked defeated), add its XP to the active party's XP pool.",
 			"AutoMarkDefeated": "Auto-Mark as Defeated at 0 HP",
@@ -1601,7 +1607,9 @@
 				"Normal": "Normal encounter tables"
 			},
 			"Distance": "{feet} feet away",
+			"DistanceMetric": "{feet} metres away",
 			"DistanceHalved": "{feet} feet away (halved for poor visibility)",
+			"DistanceHalvedMetric": "{feet} metres away (halved for poor visibility)",
 			"Route": {
 				"road": "Road",
 				"track": "Track",
@@ -1616,6 +1624,7 @@
 				"route": "Route",
 				"chance": "Terrain (Lost/Encounters)",
 				"speed": "Party's Speed (mounted 40, cart or wagon 30)",
+				"speedMetric": "Party's Speed (mounted 12 m, cart or wagon 9 m)",
 				"speedParty": "Slowest party member ({points} Travel Points)",
 				"speedValue": "Speed {speed} ({points} Travel Points)",
 				"forcedMarch": "Forced march (+50% Travel Points)",

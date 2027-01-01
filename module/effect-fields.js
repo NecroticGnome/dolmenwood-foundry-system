@@ -1,4 +1,5 @@
 /* global game, Roll */
+import { distance, isMetric } from './utils/units.js'
 
 /**
  * Effect field mapping configuration.
@@ -137,6 +138,11 @@ const WEAPON_TYPE_TARGETS = new Set(['attackType', 'damageType'])
 const DAMAGE_TARGETS = new Set(['damage', 'damageMelee', 'damageMissile', 'damageType'])
 
 /**
+ * Set of effect targets measured in feet.
+ */
+const DISTANCE_TARGETS = new Set(['speed', 'movement.exploring'])
+
+/**
  * Set of boolean effect targets (magic enable flags).
  */
 const BOOLEAN_TARGETS = new Set([
@@ -254,7 +260,8 @@ function getEffectListData(system) {
 	const entries = getEffectEntries(system)
 	const formatValue = e => {
 		if (e.effectType === 'boolean') return '✓'
-		const flat = `${e.value > 0 ? '+' : ''}${e.value}`
+		const isDistance = DISTANCE_TARGETS.has(e.target)
+		const flat = `${e.value > 0 ? '+' : ''}${isDistance ? distance(e.value) : e.value}${isDistance && isMetric() ? ' m' : ''}`
 		if (!e.dice) return flat
 		const dice = signedDice(e.dice).replaceAll(' ', '')
 		return e.value ? `${flat} ${dice}` : dice
@@ -272,4 +279,4 @@ function getEffectListData(system) {
 	}
 }
 
-export { EFFECT_FIELDS, VALID_EFFECT_TARGETS, BOOLEAN_TARGETS, WEAPON_TYPE_TARGETS, DAMAGE_TARGETS, getEffectTargetLabel, getEffectGroupForTarget, getEffectFieldsForActor, getEffectEntries, getEffectDamage, getEffectListData }
+export { EFFECT_FIELDS, VALID_EFFECT_TARGETS, BOOLEAN_TARGETS, WEAPON_TYPE_TARGETS, DAMAGE_TARGETS, DISTANCE_TARGETS, getEffectTargetLabel, getEffectGroupForTarget, getEffectFieldsForActor, getEffectEntries, getEffectDamage, getEffectListData }

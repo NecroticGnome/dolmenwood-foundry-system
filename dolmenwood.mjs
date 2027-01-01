@@ -43,6 +43,7 @@ import { EFFECT_FIELDS } from './module/effect-fields.js'
 import { registerClassDataSetting, migrateClassData } from './module/class-data-migration.js'
 import { registerItemPilesIntegration } from './module/item-piles.js'
 import { registerEditorLinkMenu } from './module/editor-links.js'
+import { distance, distanceLabel, distanceUnit, isMetric, startMetric } from './module/utils/units.js'
 
 const { Actors, Items } = foundry.documents.collections
 
@@ -509,6 +510,9 @@ Hooks.once('init', function () {
 		if (!array || !Array.isArray(array)) return ''
 		return array.join(separator || ', ')
 	})
+	Handlebars.registerHelper('distance', feet => distance(feet))
+	Handlebars.registerHelper('distanceUnit', () => distanceUnit())
+	Handlebars.registerHelper('distanceLabel', key => distanceLabel(key))
 
 	// Register Handlebars partials. Not awaited: Foundry doesn't wait for init, so anything after an
 	// await here could run after Foundry has set up sheets, and the sheets would never register.
@@ -662,6 +666,19 @@ Hooks.once('init', function () {
 		type: Boolean,
 		default: false
 	})
+
+	game.settings.register('dolmenwood', 'metricUnits', {
+		name: 'DOLMEN.Settings.MetricUnits',
+		hint: 'DOLMEN.Settings.MetricUnitsHint',
+		scope: 'world',
+		config: true,
+		type: Boolean,
+		default: false,
+		requiresReload: true
+	})
+	if (isMetric() && !startMetric()) {
+		Hooks.once('ready', () => game.user.isGM && ui.notifications.warn('DOLMEN.Settings.MetricUnitsUnavailable', { localize: true }))
+	}
 
 	game.settings.register('dolmenwood', 'autoMarkDefeated', {
 		name: 'DOLMEN.Settings.AutoMarkDefeated',

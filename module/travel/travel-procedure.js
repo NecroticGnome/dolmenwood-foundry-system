@@ -3,6 +3,7 @@
 import { TERRAIN_CHANCE, TRAVEL_SPEEDS, losingDirectionChance, inSix, encounterDistance, travelPoints, partyTravelPoints } from './travel-rules.js'
 import { findRollTable } from '../utils/roll-tables.js'
 import { getActiveParty, memberActors } from '../party/party.js'
+import { distance, distanceLabel, distanceText, isMetric } from '../utils/units.js'
 
 const { DialogV2 } = foundry.applications.api
 const { escapeHTML } = foundry.utils
@@ -109,12 +110,13 @@ async function encounterCheck(title, chance, poorVisibility, unseason) {
 
 	const distanceRoll = await new Roll('2d6').evaluate()
 	rolls.push(distanceRoll)
-	const feet = encounterDistance(distanceRoll.total, poorVisibility)
-	const distanceLabel = t(poorVisibility ? 'DistanceHalved' : 'Distance', { feet })
+	const feet = distance(encounterDistance(distanceRoll.total, poorVisibility))
+	const distanceKey = poorVisibility ? 'DistanceHalved' : 'Distance'
+	const awayLabel = t(isMetric() ? `${distanceKey}Metric` : distanceKey, { feet })
 	html += `
 		<div class="roll-section">
 			<div class="roll-result">${await anchor(distanceRoll)}</div>
-			<span class="roll-label">${distanceLabel}</span>
+			<span class="roll-label">${awayLabel}</span>
 		</div>`
 	return { html, rolls }
 }
@@ -309,14 +311,14 @@ export async function openTravelProcedureDialog() {
 
 	const speedOptions = [
 		...(partyPoints === null ? [] : [['party', t('Field.speedParty', { points: partyPoints })]]),
-		...TRAVEL_SPEEDS.map(speed => [String(speed), t('Field.speedValue', { speed, points: speed / 5 })])
+		...TRAVEL_SPEEDS.map(speed => [String(speed), t('Field.speedValue', { speed: isMetric() ? distanceText(speed) : speed, points: speed / 5 })])
 	].map(([value, label]) => `<option value="${value}"${value === v.speed ? ' selected' : ''}>${label}</option>`).join('')
 
 	const content = `
 		<div class="dolmen travel-procedure-form">
 			<div class="form-group"><label>${t('Field.route')}</label><select name="route">${routeOptions}</select></div>
 			<div class="form-group"><label>${t('Field.chance')}</label><select name="chance">${terrainOptions}</select></div>
-			<div class="form-group"><label>${t('Field.speed')}</label><select name="speed">${speedOptions}</select></div>
+			<div class="form-group"><label>${distanceLabel('DOLMEN.Travel.Field.speed')}</label><select name="speed">${speedOptions}</select></div>
 			${box('forcedMarch', v.forcedMarch)}
 			${box('impeded', v.impeded)}
 			${box('noRisk', v.noRisk)}

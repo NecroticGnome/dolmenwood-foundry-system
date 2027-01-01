@@ -1,7 +1,8 @@
 /* global foundry, game, fromUuid, ui */
 import { buildChoices, buildChoicesWithBlank, buildQualityOptions, CHOICE_KEYS } from './utils/choices.js'
-import { EFFECT_FIELDS, BOOLEAN_TARGETS, WEAPON_TYPE_TARGETS, getEffectTargetLabel, getEffectGroupForTarget, getEffectEntries } from './effect-fields.js'
+import { EFFECT_FIELDS, BOOLEAN_TARGETS, DISTANCE_TARGETS, WEAPON_TYPE_TARGETS, getEffectTargetLabel, getEffectGroupForTarget, getEffectEntries } from './effect-fields.js'
 import { openCodex } from './utils/codex.js'
+import { showMetricFields } from './utils/units.js'
 import { mergeStatEffects } from './sheet/stat-effects.js'
 import { SPELL_TYPES, itemSpellData, itemSpellsUpdate, openItemSpell } from './sheet/item-spells.js'
 
@@ -203,6 +204,7 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 					targetLabel: getEffectTargetLabel(eff.target),
 					groupKey: group,
 					isBoolean: BOOLEAN_TARGETS.has(eff.target),
+					isDistance: DISTANCE_TARGETS.has(eff.target),
 					showWeaponType: WEAPON_TYPE_TARGETS.has(eff.target),
 					subTarget: eff.subTarget,
 					fieldChoices
@@ -264,6 +266,7 @@ class DolmenItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
 	_onRender(context, options) {
 		super._onRender(context, options)
+		showMetricFields(this.element)
 
 		// Tab click listeners
 		this.element.querySelectorAll('.tabs .item').forEach(tab => {

@@ -7,6 +7,7 @@
 
 import { AdventurerDataModel } from '../data-models.mjs'
 import { computeTraitAdjustments, getAllActiveTraits, isWearingHeavyArmor, resolveAdjustmentValue } from './trait-helpers.js'
+import { displayText, distance, isMetric } from '../utils/units.js'
 
 /**
  * Compute XP modifier from prime abilities.
@@ -353,7 +354,7 @@ export function prepareKnackAbilities(knackType, level, knackUsage = {}) {
 
 		return {
 			level: knackLevel,
-			description: game.i18n.localize(`DOLMEN.Magic.Knacks.Abilities.${knackType}.level${knackLevel}`),
+			description: displayText(game.i18n.localize(`DOLMEN.Magic.Knacks.Abilities.${knackType}.level${knackLevel}`)),
 			unlocked,
 			isDaily: isDaily && unlocked,
 			usageKey,
@@ -624,7 +625,8 @@ export function groupItemsByType(items) {
  * @returns {string} HTML string with icon and tooltip
  */
 export function getFaSymbol(quality, item) {
-	const ranges = `${item.system.rangeShort}/${item.system.rangeMedium}/${item.system.rangeLong}`
+	const { rangeShort, rangeMedium, rangeLong } = item.system
+	const ranges = `${[rangeShort, rangeMedium, rangeLong].map(distance).join('/')}${isMetric() ? ' m' : ''}`
 	const title = game.i18n.localize(`DOLMEN.Item.Quality.${quality}`)
 	if (quality === "melee") return '<i class="fas fa-sword tooltip"><span class="tooltiptext">' + title + '</span></i>'
 	if (quality === "missile") return '<i class="fas fa-bow-arrow tooltip"><span class="tooltiptext">'+title+' ('+ranges+')'+'</span></i>'
@@ -656,7 +658,7 @@ export function prepareItemData(item) {
 		isArmor: item.type === 'Armor',
 		cssClass: item.type.toLowerCase(),
 		hasEffects: ['Treasure', 'Foraged', 'Consumable'].includes(item.type) && !!(item.system?.effects),
-		tooltipEffects: (item.system?.effects || '')
+		tooltipEffects: displayText(item.system?.effects || '')
 			.replace(/\[([^\]]+)\]\((?:save|ability|skill):\w+\)/g, '$1')
 			.replace(/\[\[\/r (\d+d\d+(?:[+-]\d+)?)\]\]/g, '$1')
 	}

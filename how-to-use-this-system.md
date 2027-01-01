@@ -226,6 +226,10 @@ A **Party** actor holds the party's members, a shared stash of gear and coins, a
 - **Colour Theme:** a dozen themes inspired by the books, plus a high-contrast theme. *Apply Theme to Interface* also recolours Foundry's own interface. Both are set per player, unless the GM turns on *Force Theme for All Players*.
 - **Hide Journal Art:** hides the books' artwork in the Dolmenwood journals. Set per player.
 - **Show Welcome Message:** shows the welcome dialog on load.
+- **Use Metric Units:** shows and accepts distances in metres and kilometres (10′ = 3 m, 6 miles = 10 km), for everyone in the world. Sheets, chat, rulers, area templates and the books' text are converted, and new scenes use 1.5 m squares.
+  - Rules still use whole feet, so 10 m is saved as 33′ and shows as 9.9 m. Multiples of 1.5 m are exact.
+  - Text editors, effect descriptions, item names such as *Rope (50′ Long)*, numbers written as words, square feet, maps and Foundry's own windows stay as written.
+  - Existing scenes keep their grid, and their rulers, area templates and token elevation (including the box in the right-click menu) use metres. If you change a scene's grid to metres yourself, convert its placed lights and token vision too, and relight any burning torches.
 
 The combat, encumbrance and creature settings are described in their sections above.
 

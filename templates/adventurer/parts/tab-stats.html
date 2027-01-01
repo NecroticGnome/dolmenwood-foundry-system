@@ -355,13 +355,13 @@
 			<div class="movement-grid">
 				<div class="movement-stat">
 					<label>{{localize "DOLMEN.Movement.Speed"}}</label>
-					<span class="stat-value">{{adjusted.speed}}</span>
-					<span class="unit">{{localize "DOLMEN.Movement.FeetPerRound"}}</span>
+					<span class="stat-value">{{distance adjusted.speed}}</span>
+					<span class="unit">{{distanceLabel "DOLMEN.Movement.FeetPerRound"}}</span>
 				</div>
 				<div class="movement-stat">
 					<label>{{localize "DOLMEN.Movement.Exploring"}}</label>
-					<span class="stat-value">{{adjusted.movement.exploring}}</span>
-					<span class="unit">{{localize "DOLMEN.Movement.FeetPerTurn"}}</span>
+					<span class="stat-value">{{distance adjusted.movement.exploring}}</span>
+					<span class="unit">{{distanceLabel "DOLMEN.Movement.FeetPerTurn"}}</span>
 				</div>
 				<div class="movement-stat">
 					<label>{{localize "DOLMEN.Movement.Overland"}}</label>

@@ -19,7 +19,7 @@
 		<label>{{localize "DOLMEN.Combat.AC"}}<input type="number" name="ac" value="{{data.ac}}"></label>
 		<label>{{localize "DOLMEN.Creature.HPDice"}}<input type="text" name="hpDice" value="{{data.hpDice}}"></label>
 		<label>{{localize "DOLMEN.Combat.HP"}}<input type="number" name="hpValue" value="{{data.hpValue}}" min="0"></label>
-		<label>{{localize "DOLMEN.Movement.Speed"}}<input type="number" name="speed" value="{{data.speed}}" min="0"></label>
+		<label>{{localize "DOLMEN.Movement.Speed"}}{{distanceUnit}}<input type="number" name="speed" value="{{data.speed}}" min="0" data-feet></label>
 		<label>{{localize "DOLMEN.Creature.Morale"}}<input type="number" name="morale" value="{{data.morale}}" min="2" max="12"></label>
 		<label>{{localize "DOLMEN.Creature.XPAward"}}<input type="number" name="xpAward" value="{{data.xpAward}}" min="0"></label>
 	</div>
