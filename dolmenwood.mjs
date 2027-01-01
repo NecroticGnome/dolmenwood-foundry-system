@@ -28,6 +28,8 @@ import { getReactionCategory } from './module/combat/combat-data.js'
 import { DolmenwoodCalendar, buildCalendarConfig } from './module/calendar/calendar-data.js'
 import { getFaSymbol, getRuneUsage } from './module/sheet/data-context.js'
 import { registerCombatSystem, registerCombatSettings } from './module/combat/combat.js'
+import { initPhaseBar } from './module/combat/phase-bar.js'
+import { registerPhaseBarTour } from './module/combat/phase-tour.js'
 import { initDungeonTracker, toggleDungeonTracker, onLightSourcesChanged, onTrackerPausedChanged, onTurnCounterChanged, onRestBaselineChanged, onTokenLightsChanged, handleLightSocket } from './module/dungeon-tracker/dungeon-tracker.js'
 import { LIGHTS } from './module/dungeon-tracker/light-sources.js'
 import { initPartyViewer, togglePartyViewer, onActivePartyChanged } from './module/party-viewer/party-viewer.js'
@@ -1087,7 +1089,9 @@ Hooks.once('ready', async function () {
 	initCalendarWidget()
 	initDungeonTracker()
 	initPartyViewer()
+	initPhaseBar()
 	registerPartyTour()
+	registerPhaseBarTour()
 	registerItemSpellsTour()
 
 	// Set turn marker to system image

@@ -31,6 +31,7 @@ const layers = [
 			'vehicle.css',
 			'calendar.css',
 			'combat-tracker.css',
+			'phase-bar.css',
 			'dungeon-tracker.css',
 			'party-viewer.css',
 			'party.css',

@@ -117,9 +117,9 @@ Click the bed icon next to HP on the *Stats* tab to rest. An overnight rest rest
 
 The Referee has four buttons at the top of the combat tracker:
 
-- **Surprise Check:** rolls 1d6 for each side. A side is surprised on a 1–2.
+- **Surprise Roll:** rolls 1d6 for each side. A side is surprised on a 1–2. If every creature the party faces is hidden, players see only the party's roll, and the Referee gets both privately.
 - **Encounter Distance:** rolls 2d6 × 10 feet in a dungeon, or × 30 feet outdoors.
-- **Reaction Roll:** rolls 2d6 plus a CHA modifier, and shows the monsters' reaction.
+- **Reaction Roll:** rolls 2d6 plus a Charisma Modifier, and shows the monsters' reaction.
 - **Morale Check:** rolls 2d6 against a morale score.
 
 ![The combat tracker, with the encounter roll buttons, the Party and Group A, and declarations](docs/images/combat-tracker.webp)
@@ -128,12 +128,37 @@ The Referee has four buttons at the top of the combat tracker:
 
 - Initiative is rolled by group, not by combatant. Friendly tokens join the *Party*, hostile tokens *Group A* and neutral tokens *Group D*. Use the group button on a combatant to move it to another group (Groups A–F).
 - Roll a group's initiative with the die in its header. Players can roll for the party. Right-click the die to enter a roll by hand.
-- The *Initiative Each Round* setting chooses what happens at the start of each round: keep the rolls, clear them (the default), or roll again.
+- If every combatant in a group is hidden, its initiative isn't shown to players in chat. The Referee gets the full result privately.
+- The *Initiative Each Round* setting chooses what happens at the start of each Round: keep the rolls, clear them (the default), or roll again.
 - **Add Party to Combat** adds the active party's members that have tokens on the scene.
 
 ### Declarations
 
-Before initiative, each combatant can declare what they're doing with the declaration button on their row: casting a spell, using a rune or glamour (*Magic*), or fleeing (*Flee*). The optional charge and parry declarations can be turned on with the *Optional Combat Rules* setting~~.~~
+Before initiative, each combatant can declare what they're doing with the declaration button on their row: casting a spell or using a fairy rune (*Magic*), or fleeing from melee (*Flee*). Glamours need not be declared and cannot be disrupted. The optional charge and parry declarations can be turned off with the *Optional Combat Rules* setting.
+
+### The combat phase bar
+
+Turn on the *Combat Phase Bar* setting (off by default) to show everyone a bar that steps through each Round in the order of the Player's Book. The combat tracker still works alongside it, and the bar follows when the tracker passes the turn to another side.
+
+For a guided tour, click the question mark in the corner of the bar, or select *The Combat Phase Bar* from Tour Management. Referees and players get their own version. It uses an example fight and changes nothing in your world, and it works before the bar is turned on.
+
+![The combat phase bar during the Party's movement, with the combat tracker and glowing tokens](docs/images/combat-phase-bar.webp)
+
+- **Before combat**, the Referee sees the surprise, distance and reaction rolls, and can change which sides are surprised. Start the fight with **Begin Combat** on the bar, as declarations come before initiative.
+- **Declarations:** players choose for their own characters, including *Nothing*. Everyone sees what each character is doing and who hasn't answered. The Referee can choose for anyone.
+- **Initiative:** players can roll for their side. The Referee's button rolls for every side that hasn't. Tied sides can roll again, or resolve their actions simultaneously. With *Initiative Each Round* set to roll again, the rolls wait until declarations are done.
+- **Each side acts**, highest initiative first: movement, missile attacks, magic, melee attacks. Its tokens glow in the group's colour. The die after a side's name is its initiative roll. Surprised sides cannot act in the first Round.
+  - Point at a phase to see its rules. Declarations that matter in the phase are shown under the portraits, such as who is fleeing from melee, or whose spell or rune can still be disrupted.
+- **Morale** comes last, only when a Morale Check is needed: the first time a combatant on a side is killed, and when half of the side has been killed or defeated. A creature encountered alone checks when it is first harmed, and at 1/4 or less Hit Points.
+- To end the fight, use **End Combat** in the combat tracker.
+- If a side joins mid-Round and rolls higher than the side that is acting, the bar shows its actions as already done. Step back to let it act.
+- A player's Declare and Roll buttons are highlighted until they have been used, and the bar is outlined while that player's side acts.
+- Point at a portrait to highlight its token, or click it to ping. Drag the bar by its handle to move it, and double-click the handle to put it back.
+- If the bar is in the way, collapse it to one small row with the arrow at its end. Players can still declare and roll from it, and the Referee can still step on and make Morale Checks. Each user's choice is remembered.
+
+Players aren't shown hidden combatants, or what creatures declare, on the bar or in the combat tracker.
+
+Each user can turn off the glow (*Glow Around the Acting Side*) and stop the declarations opening by themselves (*Open Declarations Each Round*). While the bar is on, Reaction Rolls and Morale Checks are shown to the Referee only, unless *Private Reaction Rolls and Morale Checks* is turned off.
 
 ### Attacking
 
@@ -259,7 +284,7 @@ The system exposes an API at `game.dolmenwood`, available from a module's `init`
 | Member                                                   | Description                                                                                                           |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `rollReaction(chaMod = 0)`                               | Rolls 2d6 + CHA modifier and posts it to chat. Returns `{ roll, total, category }`                                    |
-| `rollSurprise()`                                         | Rolls 1d6 for each side (surprised on 1–2). Returns `{ friendly, hostile }`, each `{ roll, surprised }`               |
+| `rollSurprise(combat = game.combat)`                     | Rolls 1d6 for each side (surprised on 1–2). Returns `{ friendly, hostile }`, each `{ roll, surprised }`               |
 | `rollMoraleCheck(morale)`                                | Rolls 2d6 against a morale score. Returns `{ roll, morale, passed }`                                                  |
 | `rollEncounterDistance(environment = 'dungeon')`         | Rolls 2d6 × 10 ft (`'dungeon'`) or × 30 ft (`'outdoors'`). Returns `{ roll, multiplier, distance }`                   |
 | `rollChance(target)`                                     | Rolls an X-in-6 check (succeeds on `target` or less) and posts it to chat                                             |

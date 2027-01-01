@@ -9,7 +9,9 @@
 import { GROUPS } from './combatant.js'
 import DolmenCombatant from './combatant.js'
 import DolmenCombatTracker from './combat-tracker.js'
+import { rollsAtRoundStart, forgetRound } from './combat-phases.js'
 import { tickRoundEffects } from './round-effects.js'
+import { refreshPhaseBar } from './phase-bar.js'
 import { rollGroupInitiativeForCombat, rollInitiativeForGroup, GROUP_INITIATIVE_QUERY, handleGroupInitiativeQuery, firstTurn } from './combat-rolls.js'
 
 export default class DolmenCombat extends Combat {
@@ -154,7 +156,8 @@ export default class DolmenCombat extends Combat {
 		if (updates.length) await this.updateEmbeddedDocuments('Combatant', updates, { turnEvents: false })
 		// clearing initiative reorders the turns and Foundry follows the active combatant: start from the top
 		if (mode !== 'keep') await this.update({ turn: firstTurn(this) }, { turnEvents: false, diff: false })
-		if (mode === 'reroll') await rollGroupInitiativeForCombat(this, { turnEvents: false })
+		await forgetRound(this)
+		if (rollsAtRoundStart(mode)) await rollGroupInitiativeForCombat(this, { turnEvents: false })
 	}
 }
 
@@ -201,5 +204,58 @@ export function registerCombatSettings() {
 		config: true,
 		type: Boolean,
 		default: true
+	})
+
+	game.settings.register('dolmenwood', 'combatPhaseBar', {
+		name: 'DOLMEN.Combat.Settings.PhaseBar',
+		hint: 'DOLMEN.Combat.Settings.PhaseBarHint',
+		scope: 'world',
+		config: true,
+		type: Boolean,
+		default: false,
+		onChange: refreshPhaseBar
+	})
+
+	game.settings.register('dolmenwood', 'combatPhaseBarPrivate', {
+		name: 'DOLMEN.Combat.Settings.PhaseBarPrivate',
+		hint: 'DOLMEN.Combat.Settings.PhaseBarPrivateHint',
+		scope: 'world',
+		config: true,
+		type: Boolean,
+		default: true
+	})
+
+	game.settings.register('dolmenwood', 'combatPhaseBarDeclare', {
+		name: 'DOLMEN.Combat.Settings.PhaseBarDeclare',
+		hint: 'DOLMEN.Combat.Settings.PhaseBarDeclareHint',
+		scope: 'client',
+		config: true,
+		type: Boolean,
+		default: true
+	})
+
+	game.settings.register('dolmenwood', 'combatPhaseBarGlow', {
+		name: 'DOLMEN.Combat.Settings.PhaseBarGlow',
+		hint: 'DOLMEN.Combat.Settings.PhaseBarGlowHint',
+		scope: 'client',
+		config: true,
+		type: Boolean,
+		default: true,
+		onChange: refreshPhaseBar
+	})
+
+	game.settings.register('dolmenwood', 'combatPhaseBarCollapsed', {
+		scope: 'client',
+		config: false,
+		type: Boolean,
+		default: false,
+		onChange: refreshPhaseBar
+	})
+
+	game.settings.register('dolmenwood', 'combatPhaseBarPosition', {
+		scope: 'client',
+		config: false,
+		type: Object,
+		default: {}
 	})
 }

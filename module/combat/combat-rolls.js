@@ -9,6 +9,7 @@ import { createChatMessage } from '../sheet/chat-helpers.js'
 
 import { GROUPS } from './combatant.js'
 import { GROUP_CONFIG, getReactionCategory } from './combat-data.js'
+import { privateChecks } from './combat-phases.js'
 
 /* -------------------------------------------- */
 /*  Helpers                                     */
@@ -47,15 +48,52 @@ export function firstTurn(combat) {
 /*  Group Initiative                            */
 /* -------------------------------------------- */
 
+const groupLabel = groupId => game.i18n.localize(GROUP_CONFIG[groupId]?.labelKey || 'DOLMEN.Combat.Group.GroupA')
+
+/**
+ * Post initiative to chat. Groups with every combatant hidden are left off the card, and the GM gets
+ * the full result in private.
+ * @param {Combat} combat - The active combat encounter
+ * @param {{ groupId: number, total: number, roll?: Roll }[]} results - Without a roll if entered by hand
+ * @param {string} alias - Who the card is from
+ */
+async function postInitiative(combat, results, alias) {
+	const manual = results.some(r => !r.roll)
+	const card = rows => ({
+		content: `
+		<div class="dolmen combat-roll">
+			<div class="roll-header">
+				<i class="fa-solid ${manual ? 'fa-pen-to-square' : 'fa-dice-d6'}"></i>
+				<div class="roll-info">
+					<h3>${game.i18n.localize('DOLMEN.Combat.GroupInitiative')}</h3>
+				</div>
+			</div>
+			<div class="roll-body">
+				${rows.map(({ groupId, total }) => `<div class="group-row" style="border-left: 3px solid ${GROUP_CONFIG[groupId]?.color || '#999'};"><strong>${groupLabel(groupId)}:</strong> ${total}${manual ? ` <em>(${game.i18n.localize('DOLMEN.Combat.ManualEntry')})</em>` : ''}</div>`).join('')}
+			</div>
+		</div>`,
+		speaker: { alias },
+		...(!manual && { sound: CONFIG.sounds.dice })
+	})
+	const shown = results.filter(({ groupId }) => combat.combatants.some(c => c.dispositionGroup === groupId && !c.hidden))
+	const secret = shown.length < results.length
+	if (shown.length || !secret) {
+		await createChatMessage({ ...card(shown), ...(!manual && { rolls: shown.map(r => r.roll) }) })
+	}
+	// no rolls on this one: Foundry tells everyone about a private message that has them
+	if (secret) await createChatMessage(card(results), { gmOnly: true })
+}
+
 /**
  * Roll 1d6 group initiative for each group in the combat.
  * All combatants in a group share the same initiative value, defeated ones included so they keep
  * their place in the order.
  * @param {Combat} combat - The active combat encounter
  * @param {object} [options] - Update options
+ * @param {number[]} [groupIds] - Roll only for these groups
  * @returns {Promise<object>} Map of groupId → roll result
  */
-export async function rollGroupInitiativeForCombat(combat, options = {}) {
+export async function rollGroupInitiativeForCombat(combat, options = {}, groupIds = null) {
 	const groups = new Map()
 	for (const c of combat.combatants) {
 		if (!groups.has(c.dispositionGroup)) groups.set(c.dispositionGroup, [])
@@ -64,19 +102,15 @@ export async function rollGroupInitiativeForCombat(combat, options = {}) {
 
 	const results = {}
 	const updates = []
-	const chatParts = []
-	const allRolls = []
+	const rolled = []
 
 	for (const [groupId, combatants] of groups) {
 		if (combatants.every(c => c.isDefeated)) continue
+		if (groupIds && !groupIds.includes(groupId)) continue
 		const roll = new Roll('1d6')
 		await roll.evaluate()
-		allRolls.push(roll)
+		rolled.push({ groupId, total: roll.total, roll })
 		results[groupId] = roll.total
-
-		const config = GROUP_CONFIG[groupId]
-		const label = game.i18n.localize(config?.labelKey || 'DOLMEN.Combat.Group.GroupA')
-		chatParts.push(`<div class="group-row" style="border-left: 3px solid ${config?.color || '#999'};"><strong>${label}:</strong> ${roll.total}</div>`)
 
 		for (const c of combatants) {
 			updates.push({ _id: c.id, initiative: roll.total })
@@ -92,23 +126,7 @@ export async function rollGroupInitiativeForCombat(combat, options = {}) {
 		await combat.update({ turn: firstTurn(combat) }, { ...options })
 	}
 
-	await createChatMessage({
-		content: `
-		<div class="dolmen combat-roll">
-			<div class="roll-header">
-				<i class="fa-solid fa-dice-d6"></i>
-				<div class="roll-info">
-					<h3>${game.i18n.localize('DOLMEN.Combat.GroupInitiative')}</h3>
-				</div>
-			</div>
-			<div class="roll-body">
-				${chatParts.join('')}
-			</div>
-		</div>`,
-		rolls: allRolls,
-		sound: CONFIG.sounds.dice,
-		speaker: { alias: game.i18n.localize('DOLMEN.Combat.Encounter') }
-	})
+	await postInitiative(combat, rolled, game.i18n.localize('DOLMEN.Combat.Encounter'))
 
 	return results
 }
@@ -128,26 +146,7 @@ export async function rollInitiativeForGroup(combat, groupId) {
 
 	await applyOrAskGM(combat, groupId, roll.total)
 
-	const config = GROUP_CONFIG[groupId]
-	const label = game.i18n.localize(config?.labelKey || 'DOLMEN.Combat.Group.GroupA')
-
-	await createChatMessage({
-		content: `
-		<div class="dolmen combat-roll">
-			<div class="roll-header">
-				<i class="fa-solid fa-dice-d6"></i>
-				<div class="roll-info">
-					<h3>${game.i18n.localize('DOLMEN.Combat.GroupInitiative')}</h3>
-				</div>
-			</div>
-			<div class="roll-body">
-				<div class="group-row" style="border-left: 3px solid ${config?.color || '#999'};"><strong>${label}:</strong> ${roll.total}</div>
-			</div>
-		</div>`,
-		rolls: [roll],
-		sound: CONFIG.sounds.dice,
-		speaker: { alias: label }
-	})
+	await postInitiative(combat, [{ groupId, total: roll.total, roll }], groupLabel(groupId))
 
 	return roll.total
 }
@@ -168,24 +167,7 @@ export async function setGroupInitiative(combat, groupId, value) {
 
 	await applyOrAskGM(combat, groupId, value)
 
-	const config = GROUP_CONFIG[groupId]
-	const label = game.i18n.localize(config?.labelKey || 'DOLMEN.Combat.Group.GroupA')
-
-	await createChatMessage({
-		content: `
-		<div class="dolmen combat-roll">
-			<div class="roll-header">
-				<i class="fa-solid fa-pen-to-square"></i>
-				<div class="roll-info">
-					<h3>${game.i18n.localize('DOLMEN.Combat.GroupInitiative')}</h3>
-				</div>
-			</div>
-			<div class="roll-body">
-				<div class="group-row" style="border-left: 3px solid ${config?.color || '#999'};"><strong>${label}:</strong> ${value} <em>(${game.i18n.localize('DOLMEN.Combat.ManualEntry')})</em></div>
-			</div>
-		</div>`,
-		speaker: { alias: label }
-	})
+	await postInitiative(combat, [{ groupId, total: value }], groupLabel(groupId))
 
 	return value
 }
@@ -232,7 +214,7 @@ export async function rollMoraleCheck(morale) {
 		rolls: [roll],
 		sound: CONFIG.sounds.dice,
 		speaker: { alias: game.i18n.localize('DOLMEN.Combat.Encounter') }
-	})
+	}, { gmOnly: privateChecks() })
 
 	return { roll, morale, passed }
 }
@@ -276,7 +258,7 @@ export async function rollReaction(chaMod = 0) {
 		rolls: [roll],
 		sound: CONFIG.sounds.dice,
 		speaker: { alias: game.i18n.localize('DOLMEN.Combat.Encounter') }
-	})
+	}, { gmOnly: privateChecks() })
 
 	return { roll, total: roll.total, category }
 }
@@ -286,10 +268,12 @@ export async function rollReaction(chaMod = 0) {
 /* -------------------------------------------- */
 
 /**
- * Roll surprise for each side (1d6, surprised on 1-2).
+ * Roll surprise for each side (1d6, surprised on 1-2). Creatures that are all hidden are left off the
+ * players' card.
+ * @param {Combat} [combat] - To tell which creatures are hidden
  * @returns {Promise<object>} { friendly: {roll, surprised}, hostile: {roll, surprised} }
  */
-export async function rollSurprise() {
+export async function rollSurprise(combat = game.combat) {
 	const friendlyRoll = new Roll('1d6')
 	const hostileRoll = new Roll('1d6')
 	await friendlyRoll.evaluate()
@@ -298,15 +282,17 @@ export async function rollSurprise() {
 	const friendlySurprised = friendlyRoll.total <= 2
 	const hostileSurprised = hostileRoll.total <= 2
 
-	const friendlyLabel = game.i18n.localize(GROUP_CONFIG[GROUPS.FRIENDLY].labelKey)
-	const hostileLabel = game.i18n.localize(GROUP_CONFIG[GROUPS.GROUP_A].labelKey)
-	const surprisedText = game.i18n.localize('DOLMEN.Combat.Surprised')
-	const notSurprisedText = game.i18n.localize('DOLMEN.Combat.NotSurprised')
-
-	const friendlyAnchor = await friendlyRoll.toAnchor({ classes: ['surprise-inline-roll', 'inline-dsn-hidden'] })
-	const hostileAnchor = await hostileRoll.toAnchor({ classes: ['surprise-inline-roll', 'inline-dsn-hidden'] })
-
-	await createChatMessage({
+	const row = async (groupId, roll, surprised) => {
+		const anchor = await roll.toAnchor({ classes: ['surprise-inline-roll', 'inline-dsn-hidden'] })
+		return `
+				<div class="group-row" style="border-left: 3px solid ${GROUP_CONFIG[groupId].color};">
+					<strong>${groupLabel(groupId)}:</strong> <span class="force-d6-icon">${anchor.outerHTML}</span>
+					— <span class="roll-label ${surprised ? 'failure' : 'success'}">${game.i18n.localize(surprised ? 'DOLMEN.Combat.Surprised' : 'DOLMEN.Combat.NotSurprised')}</span>
+				</div>`
+	}
+	const friendlyRow = await row(GROUPS.FRIENDLY, friendlyRoll, friendlySurprised)
+	const hostileRow = await row(GROUPS.GROUP_A, hostileRoll, hostileSurprised)
+	const card = rows => ({
 		content: `
 		<div class="dolmen combat-roll">
 			<div class="roll-header">
@@ -315,21 +301,23 @@ export async function rollSurprise() {
 					<h3>${game.i18n.localize('DOLMEN.Combat.SurpriseRoll')}</h3>
 				</div>
 			</div>
-			<div class="roll-body">
-				<div class="group-row" style="border-left: 3px solid ${GROUP_CONFIG[GROUPS.FRIENDLY].color};">
-					<strong>${friendlyLabel}:</strong> <span class="force-d6-icon">${friendlyAnchor.outerHTML}</span>
-					— <span class="roll-label ${friendlySurprised ? 'failure' : 'success'}">${friendlySurprised ? surprisedText : notSurprisedText}</span>
-				</div>
-				<div class="group-row" style="border-left: 3px solid ${GROUP_CONFIG[GROUPS.GROUP_A].color};">
-					<strong>${hostileLabel}:</strong> <span class="force-d6-icon">${hostileAnchor.outerHTML}</span>
-					— <span class="roll-label ${hostileSurprised ? 'failure' : 'success'}">${hostileSurprised ? surprisedText : notSurprisedText}</span>
-				</div>
+			<div class="roll-body">${rows}
 			</div>
 		</div>`,
-		rolls: [friendlyRoll, hostileRoll],
 		sound: CONFIG.sounds.dice,
 		speaker: { alias: game.i18n.localize('DOLMEN.Combat.Encounter') }
 	})
+
+	// without a Group A, its roll is for whoever else faces the party (see recordSurprise)
+	const others = [...combat?.combatants ?? []].filter(c => c.dispositionGroup !== GROUPS.FRIENDLY)
+	const groupA = others.filter(c => c.dispositionGroup === GROUPS.GROUP_A)
+	const foes = groupA.length ? groupA : others
+	const secret = foes.length > 0 && foes.every(c => c.hidden)
+	await createChatMessage({
+		...card(secret ? friendlyRow : friendlyRow + hostileRow),
+		rolls: secret ? [friendlyRoll] : [friendlyRoll, hostileRoll]
+	})
+	if (secret) await createChatMessage(card(friendlyRow + hostileRow), { gmOnly: true })
 
 	return {
 		friendly: { roll: friendlyRoll, surprised: friendlySurprised },

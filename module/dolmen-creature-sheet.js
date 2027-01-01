@@ -13,6 +13,7 @@ import { prepareItemData, groupItemsByType, calcItemWeight, groupSpellsByRank, p
 import { onOpenItem, onIncreaseQty, onDecreaseQty, onToggleContainer, onDropItemSimple, createDeleteItemHandler } from './sheet/inventory-actions.js'
 import { setupAdjustableInputListeners } from './sheet/listeners.js'
 import { openCodex } from './utils/codex.js'
+import { privateChecks, recordMorale } from './combat/combat-phases.js'
 import DolmenSheet from './dolmen-sheet.js'
 import { TreasureEditor, rollCreatureTreasure, rollTreasureExtra, treasureExtrasFor } from './sheet/treasure.js'
 
@@ -874,7 +875,10 @@ class DolmenCreatureSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 			rolls: [roll],
 			sound: CONFIG.sounds.dice,
 			style: CONST.CHAT_MESSAGE_STYLES.OTHER
-		})
+		}, { gmOnly: privateChecks() })
+
+		const combatant = game.combat?.getCombatantsByActor(actor)[0]
+		if (combatant) await recordMorale(game.combat, isSuccess, { groupId: combatant.dispositionGroup })
 	}
 
 	/* -------------------------------------------- */
