@@ -10,13 +10,15 @@ const PUBLIC_MODES = ['publicroll', 'public', 'ic']
  * @param {object} messageData - Data passed to ChatMessage.create()
  * @param {object} [options]
  * @param {boolean} [options.blind] - Force a blind roll, regardless of the user's roll mode
+ * @param {boolean} [options.gmOnly] - Show a roll that would be public to the GMs only
  * @returns {Promise<ChatMessage>}
  */
-export async function createChatMessage(messageData, { blind = false } = {}) {
+export async function createChatMessage(messageData, { blind = false, gmOnly = false } = {}) {
 	const isV14 = game.settings.settings.has('core.messageMode')
-	const messageMode = blind
+	let messageMode = blind
 		? (isV14 ? 'blind' : 'blindroll')
 		: game.settings.get('core', isV14 ? 'messageMode' : 'rollMode')
+	if (gmOnly && PUBLIC_MODES.includes(messageMode)) messageMode = isV14 ? 'gm' : 'gmroll'
 	if (!PUBLIC_MODES.includes(messageMode)) {
 		delete messageData.style
 	}

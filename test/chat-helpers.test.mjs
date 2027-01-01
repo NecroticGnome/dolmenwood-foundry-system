@@ -39,3 +39,10 @@ test('only public messages keep their style', async () => {
 		assert.equal('style' in data, kept, `v${version} ${mode}`)
 	}
 })
+
+test('GM-only hides a public roll, but keeps a more private mode', async () => {
+	assert.equal(await postedMode(13, 'publicroll', { gmOnly: true }), 'gmroll')
+	assert.equal(await postedMode(14, 'public', { gmOnly: true }), 'gm')
+	assert.equal(await postedMode(14, 'self', { gmOnly: true }), 'self')
+	assert.equal(await postedMode(14, 'public', { gmOnly: false }), 'public')
+})

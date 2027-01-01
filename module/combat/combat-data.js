@@ -7,10 +7,16 @@
  */
 
 import { GROUPS } from './combatant.js'
+import { canSeeDeclaration } from './phase-rules.js'
 
 /* -------------------------------------------- */
 /*  Group Configuration                         */
 /* -------------------------------------------- */
+
+const DICE_ICONS = ['', 'fa-dice-one', 'fa-dice-two', 'fa-dice-three', 'fa-dice-four', 'fa-dice-five', 'fa-dice-six']
+
+/** The face of a d6 showing the roll, or a plain die for anything a d6 can't show. */
+export const diceIcon = roll => DICE_ICONS[roll] || 'fa-dice-d6'
 
 /** Group display configuration: labels, colors, sort order */
 export const GROUP_CONFIG = {
@@ -133,7 +139,7 @@ export function sortWithinGroup(combatants) {
 }
 
 /**
- * Prepare grouped tracker data for the template.
+ * Prepare grouped tracker data for the template, leaving out combatants hidden from the user.
  * @param {Combat} combat - The active combat
  * @param {boolean} optionalRules - Whether charge/parry are enabled
  * @returns {object[]} Array of group objects for template rendering
@@ -146,10 +152,11 @@ export function prepareTrackerGroups(combat, optionalRules) {
 
 	for (const [groupId, combatants] of grouped) {
 		const config = GROUP_CONFIG[groupId] || GROUP_CONFIG[GROUPS.GROUP_A]
-		const sorted = sortWithinGroup(combatants)
+		const visible = combatants.filter(c => c.visible)
+		if (!visible.length) continue
 
 		// Get group initiative (all combatants in a group share one roll)
-		const initiative = sorted.find(c => c.initiative !== null)?.initiative ?? null
+		const initiative = combatants.find(c => c.initiative !== null)?.initiative ?? null
 
 		result.push({
 			groupId,
@@ -158,7 +165,7 @@ export function prepareTrackerGroups(combat, optionalRules) {
 			sortOrder: config.sortOrder,
 			initiative,
 			hasInitiative: initiative !== null,
-			combatants: sorted.map(c => prepareCombatantData(c, optionalRules))
+			combatants: sortWithinGroup(visible).map(c => prepareCombatantData(c, optionalRules))
 		})
 	}
 
@@ -174,7 +181,7 @@ export function prepareTrackerGroups(combat, optionalRules) {
  * @returns {object} Template-ready combatant data
  */
 function prepareCombatantData(combatant, optionalRules) {
-	const declaration = combatant.declaration
+	const declaration = canSeeDeclaration(combatant, game.user.isGM) ? combatant.declaration : null
 	const declConfig = declaration ? DECLARATION_CONFIG[declaration] : null
 
 	// Build available declarations for this combatant

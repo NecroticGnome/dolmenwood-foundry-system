@@ -1,0 +1,128 @@
+{{#*inline "phase"}}
+<span class="phase-card {{#if current}}current{{/if}} {{#if done}}done{{/if}}" id="phase-card-{{id}}" role="img" data-tooltip aria-label="{{rule}}" {{#if current}}aria-current="step"{{/if}}>
+	<i class="fa-solid {{icon}}" inert></i><span class="phase-label">{{label}}</span>
+</span>
+{{/inline}}
+
+{{#*inline "roll"}}
+{{#if die}}<i class="fa-solid {{die}} phase-roll" role="img" data-tooltip aria-label="{{rolled}}"></i>{{/if}}{{#if note}}<b>{{note}}</b>{{/if}}
+{{/inline}}
+
+{{#*inline "surprise"}}
+<span class="phase-surprise">
+	<span data-tooltip="{{localize 'DOLMEN.Combat.Phases.MarkSurprisedHint'}}">{{localize "DOLMEN.Combat.Phases.MarkSurprised"}}</span>
+	{{#each surprise}}
+	<button type="button" class="phase-side-toggle {{#if marked}}on{{/if}}" style="--side: {{color}}" name="phase-surprised-{{id}}" data-action="toggleSurprised" data-side="{{id}}" data-tooltip="{{hint}}" aria-pressed="{{#if marked}}true{{else}}false{{/if}}">{{label}}</button>
+	{{/each}}
+</span>
+{{/inline}}
+
+{{#*inline "face"}}
+<button type="button" class="phase-face {{#if waiting}}waiting{{/if}}" name="phase-{{prefix}}-{{id}}" data-action="pingCombatant" data-combatant-id="{{id}}" data-tooltip aria-label="{{tooltip}}">
+	<img src="{{img}}" alt="">{{#if badge}}<i class="{{badge}}" inert></i>{{/if}}
+</button>
+{{/inline}}
+
+<div class="phase-bar {{#if yourTurn}}yours{{/if}} {{#if collapsed}}collapsed{{/if}}">
+	{{#if groups}}
+	<div class="phase-track">
+		{{#each groups}}
+		<div class="phase-group {{#if open}}open{{/if}} {{#if acting}}acting{{/if}} {{#if idle}}idle{{/if}}" {{#if color}}style="--side: {{color}}"{{/if}}>
+			{{#if label}}<span class="phase-side">{{label}} {{> roll}}</span>{{/if}}
+			{{#each cards}}{{> phase}}{{/each}}
+		</div>
+		{{/each}}
+	</div>
+	{{/if}}
+
+	<div class="phase-controls">
+		<span class="phase-handle" data-tooltip="{{localize 'DOLMEN.Combat.Phases.Move'}}"><i class="fa-solid fa-grip-vertical" inert></i></span>
+		{{#if started}}
+		<strong class="phase-round">{{roundLabel}}</strong>
+		{{#if now}}
+		<span class="phase-now" {{#if now.rule}}data-tooltip aria-label="{{now.side}} {{now.rule}}"{{/if}} {{#if now.color}}style="--side: {{now.color}}"{{/if}}>
+			{{#if now.side}}<b>{{now.side}}</b>{{/if}}{{#if now.icon}}<i class="fa-solid {{now.icon}}" inert></i>{{/if}}{{now.label}}
+		</span>
+		{{/if}}
+		{{#if prompt}}<span class="phase-prompt">{{prompt}}</span>{{/if}}
+		{{#if faces.length}}
+		<span class="phase-faces">{{#each faces}}{{> face prefix="face"}}{{/each}}{{#if moreFaces}}<b>+{{moreFaces}}</b>{{/if}}</span>
+		{{/if}}
+		<span class="phase-status">
+			{{#each chips}}
+			<span class="phase-chip" style="--side: {{color}}">{{label}}
+				{{#if canRoll}}
+				<button type="button" class="{{#unless ../isGM}}todo{{/unless}}" name="phase-roll-{{id}}" data-action="rollInitiative" data-side="{{id}}"><i class="fa-solid fa-dice-d6" inert></i> {{localize "DOLMEN.Combat.Roll"}}</button>
+				{{else}}{{> roll}}{{/if}}
+			</span>
+			{{/each}}
+			{{#each status}}<span class="phase-line">{{this}}</span>{{/each}}
+			{{#if reminders.length}}
+			<span class="phase-reminders">
+				{{#each reminders}}<span class="phase-reminder {{#if waiting}}waiting{{/if}}" {{#if rule}}data-tooltip="{{rule}}"{{/if}}><small>{{caption}}</small><b>{{names}}</b></span>{{/each}}
+			</span>
+			{{/if}}
+		</span>
+		{{else}}
+		<strong>{{localize "DOLMEN.Combat.Phases.BeforeCombat"}}</strong>
+		{{#unless collapsed}}
+		<span class="phase-checks">
+		{{#each checks}}
+		<button type="button" class="{{#if done}}done{{/if}}" name="phase-{{action}}" data-action="{{action}}"><i class="fa-solid {{#if done}}fa-check{{else}}{{icon}}{{/if}}" inert></i> {{localize label}}</button>
+		{{/each}}
+		</span>
+		{{> surprise}}
+		{{/unless}}
+		{{/if}}
+		<span class="phase-buttons">
+		{{#if started}}
+		{{#if isGM}}
+		{{#if surprise}}{{> surprise}}{{/if}}
+		{{#if tied}}
+		<button type="button" name="phase-rerollTie" data-action="rerollTie"><i class="fa-solid fa-dice" inert></i> {{localize "DOLMEN.Combat.Phases.RerollTie"}}</button>
+		{{/if}}
+		{{#each morale}}
+		<button type="button" class="phase-morale {{#if now}}now{{/if}}" name="phase-morale-{{id}}" data-action="checkMorale" data-side="{{id}}"><i class="fa-solid fa-flag" inert></i> {{label}}</button>
+		{{/each}}
+		{{/if}}
+		{{#if canDeclare}}
+		<button type="button" class="{{#if declarations}}on{{/if}} {{#if mustDeclare}}todo{{/if}}" name="phase-toggleDeclarations" data-action="toggleDeclarations" aria-expanded="{{#if declarations}}true{{else}}false{{/if}}" {{#if isGM}}data-tooltip aria-label="{{localize 'DOLMEN.Combat.Phases.Declarations'}}"{{/if}}><i class="fa-solid fa-comment-dots" inert></i>{{#unless isGM}} {{localize "DOLMEN.Combat.Phases.Declare"}}{{/unless}}</button>
+		{{/if}}
+		{{#if isGM}}
+		<span class="phase-steps">
+		{{#unless collapsed}}
+		<button type="button" name="phase-previousPhase" data-action="previousPhase" data-tooltip aria-label="{{localize 'DOLMEN.Combat.Phases.Previous'}}" {{#unless canGoBack}}disabled{{/unless}}><i class="fa-solid fa-chevron-left" inert></i></button>
+		{{/unless}}
+		<button type="button" class="phase-next" name="phase-nextPhase" data-action="nextPhase"><i class="fa-solid fa-chevron-right" inert></i> {{nextLabel}}</button>
+		</span>
+		{{/if}}
+		{{else}}
+		<button type="button" class="phase-next" name="phase-beginCombat" data-action="beginCombat"><i class="fa-solid fa-swords" inert></i> {{localize "DOLMEN.Combat.Phases.Begin"}}</button>
+		{{/if}}
+		<button type="button" class="phase-collapse" name="phase-toggleCollapsed" data-action="toggleCollapsed" data-tooltip aria-expanded="{{#if collapsed}}false{{else}}true{{/if}}" aria-label="{{#if collapsed}}{{localize 'DOLMEN.Combat.Phases.Expand'}}{{else}}{{localize 'DOLMEN.Combat.Phases.Collapse'}}{{/if}}"><i class="fa-solid {{#if collapsed}}fa-chevron-down{{else}}fa-chevron-up{{/if}}" inert></i></button>
+		</span>
+	</div>
+
+	{{#if declarations}}
+	<div class="phase-declarations">
+		{{#each declarations}}
+		<div class="phase-declaring" style="--side: {{color}}">
+			{{#if ../isGM}}<span class="phase-side">{{label}}</span>{{/if}}
+			{{#each rows}}
+			<div class="phase-row {{#if waiting}}waiting{{/if}}">
+				{{> face prefix="row"}}
+				<span class="phase-name">{{name}}</span>
+				{{#each choices}}
+				<button type="button" class="{{#if chosen}}on{{/if}}" name="phase-declare-{{../id}}-{{#if type}}{{type}}{{else}}nothing{{/if}}" data-action="declare" data-combatant-id="{{../id}}" data-declaration="{{type}}" aria-pressed="{{#if chosen}}true{{else}}false{{/if}}" aria-label="{{description}}"><i class="{{icon}}" inert></i> {{label}}</button>
+				{{/each}}
+			</div>
+			{{/each}}
+		</div>
+		{{/each}}
+	</div>
+	{{/if}}
+
+	{{#unless collapsed}}
+	<button type="button" class="phase-help" name="phase-startTour" data-action="startTour" data-tooltip aria-label="{{localize 'DOLMEN.Combat.Phases.Tour.Start'}}"><i class="fa-solid fa-circle-question" inert></i></button>
+	{{/unless}}
+</div>
