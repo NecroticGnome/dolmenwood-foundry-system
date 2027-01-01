@@ -1,0 +1,92 @@
+{
+	"DOLMEN": {
+		"Classes": {
+			"bard": "Bardo",
+			"breggle": "Breggolo",
+			"cleric": "Chierico",
+			"elf": "Elfo",
+			"enchanter": "Incantatore",
+			"fighter": "Guerriero",
+			"friar": "Frate",
+			"grimalkin": "Grimalchino",
+			"hunter": "Cacciatore",
+			"knight": "Cavaliere",
+			"magician": "Mago",
+			"mossling": "Muschiolino",
+			"thief": "Ladro",
+			"woodgrue": "Spaventaboschi"
+		},
+		"ClassDetails": {
+			"Title": "Dettagli della classe",
+			"PrimeAbilities": "Caratteristiche Primarie",
+			"HitPoints": "Punti Ferita",
+			"HitPointsFormat": "{hitDie} per Liv., +{flatBonus} dopo il Liv. 10",
+			"CombatAptitude": "Attitudine al Combattimento",
+			"ArmorProficiency": "Armatura",
+			"WeaponsProficiency": "Armi",
+			"Loyalty": "Lealtà (come seguace)"
+		},
+		"WeaponProf": {
+			"any": "Tutte",
+			"anyMelee": "Tutte quelle da mischia",
+			"anyMissile": "Tutte quelle a distanza",
+			"small": "Piccole",
+			"medium": "Medie",
+			"large": "Grandi"
+		},
+		"ArmorProf": {
+			"any": "Tutte",
+			"light": "Leggere",
+			"medium": "Medie",
+			"heavy": "Pesanti",
+			"shields": "Scudi",
+			"none": "Nessuna",
+			"inclShields": "scudi inclusi",
+			"noShields": "niente scudi",
+			"shieldsOnly": "Solo scudi",
+			"twoTypes": "{typeA} e {typeB}"
+		},
+		"ClassSheetTitle": "Scheda della classe",
+		"Class": {
+			"Title": "Classe",
+			"Name": "Nome della classe",
+			"TabDetails": "Dettagli",
+			"TabTraits": "Tratti",
+			"Identity": "Identità",
+			"CoreAttributes": "Attributi principali",
+			"Progression": "Avanzamento",
+			"ClassId": "ID della classe",
+			"RequiredKindred": "Genìa richiesta",
+			"LocalizationKey": "Chiave di localizzazione",
+			"PrimeAbilities": "Caratteristiche Primarie",
+			"HitDice": "Dado Vita",
+			"FlatHP": "Bonus fisso ai PF",
+			"SpellType": "Tipo di magia",
+			"SpellTypeChoices": {
+				"none": "Nessuna",
+				"arcane": "Arcana",
+				"holy": "Sacra",
+				"fairy": "Fatata"
+			},
+			"CombatAptitude": "Attitudine al Combattimento",
+			"CombatAptitudeChoices": {
+				"martial": "Marziale",
+				"semi-martial": "Semi-marziale",
+				"non-martial": "Non marziale"
+			},
+			"WeaponsProficiency": "Armi consentite",
+			"ArmorProficiency": "Armature consentite",
+			"ClassSkills": "Abilità di classe",
+			"SkillPointsBase": "Punti competenza iniziali",
+			"SkillPointsPerLevel": "Punti competenza per Livello",
+			"XPThresholds": "Soglie di PX",
+			"SpellProgression": "Progressione degli incantesimi",
+			"GlamourProgression": "Progressione dei sortilegi",
+			"AttackProgression": "Progressione dell’attacco",
+			"SaveProgressions": "Progressione dei Tiri Salvezza",
+			"SkillProgressions": "Progressione delle abilità",
+			"Traits": "Tratti (JSON)",
+			"TraitsJSON": "Definizione dei tratti"
+		}
+	}
+}
