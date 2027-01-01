@@ -57,6 +57,8 @@
 			"Progression": "Progression",
 			"ClassId": "Class ID",
 			"RequiredKindred": "Required Kindred",
+			"Capabilities": "Capabilities",
+			"CapabilitiesHint": "Short list of abilities, shown on the class's card in the character creation wizard (part of the Premium Game module).",
 			"LocalizationKey": "Localization Key",
 			"PrimeAbilities": "Prime Abilities",
 			"HitDice": "Hit Die",
