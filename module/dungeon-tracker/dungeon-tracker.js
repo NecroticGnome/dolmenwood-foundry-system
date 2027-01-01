@@ -3,6 +3,7 @@
 import { originalName } from '../utils/original-names.js'
 import { findRollTable } from '../utils/roll-tables.js'
 import { partyWrites } from '../party/party-rules.js'
+import { toSceneUnits } from '../utils/units.js'
 import { LIGHTS, findLightItems, getLight, getSpentFuel, pickLight } from './light-sources.js'
 
 const { DialogV2 } = foundry.applications.api
@@ -169,7 +170,9 @@ function updateActorLight(uuid) {
 		for (const token of tokens) {
 			const saved = token.getFlag('dolmenwood', 'savedLight')
 			if (lit) {
-				await token.update({ light, ...(!saved && { 'flags.dolmenwood.savedLight': token.toObject().light }) })
+				const units = token.parent.grid?.units
+				const sceneLight = { ...light, dim: toSceneUnits(light.dim, units), bright: toSceneUnits(light.bright, units) }
+				await token.update({ light: sceneLight, ...(!saved && { 'flags.dolmenwood.savedLight': token.toObject().light }) })
 			} else if (saved) {
 				await token.update({ light: saved })
 				await token.unsetFlag('dolmenwood', 'savedLight')

@@ -13,6 +13,7 @@ import { prepareItemData, groupItemsByType, calcItemWeight, groupSpellsByRank, p
 import { onOpenItem, onIncreaseQty, onDecreaseQty, onToggleContainer, onDropItemSimple, createDeleteItemHandler } from './sheet/inventory-actions.js'
 import { setupAdjustableInputListeners } from './sheet/listeners.js'
 import { openCodex } from './utils/codex.js'
+import { displayText, distanceText, distanceUnit, feetValue, showMetricFields } from './utils/units.js'
 import DolmenSheet from './dolmen-sheet.js'
 import { TreasureEditor, rollCreatureTreasure, rollTreasureExtra, treasureExtrasFor } from './sheet/treasure.js'
 
@@ -207,7 +208,7 @@ class DolmenCreatureSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 				enrichedEffect: attack.attackEffect
 					? await foundry.applications.ux.TextEditor.implementation.enrichHTML(attack.attackEffect, { async: true, secrets: game.user.isGM })
 					: '',
-				tooltipEffect: (attack.attackEffect || '')
+				tooltipEffect: displayText(attack.attackEffect || '')
 					.replace(/\[([^\]]+)\]\((?:save|ability|skill):\w+\)/g, '$1')
 					.replace(/\[\[\/r (\d+d\d+(?:[+-]\d+)?)\]\]/g, '$1')
 			}))
@@ -347,6 +348,7 @@ class DolmenCreatureSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
 		// Adjustable input listeners (effect-modified values)
 		setupAdjustableInputListeners(this)
+		showMetricFields(this.element)
 
 		// Actor link toggle
 		if (!this.actor.isToken) {
@@ -704,16 +706,16 @@ class DolmenCreatureSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 				</div>
 				<div class="range-group">
 					<div class="form-group">
-						<label>${game.i18n.localize('DOLMEN.Creature.RangeShort')}</label>
-						<input type="number" id="range-short" value="${attack.rangeShort || 0}" min="0">
+						<label>${game.i18n.localize('DOLMEN.Creature.RangeShort')}${distanceUnit()}</label>
+						<input type="number" id="range-short" value="${attack.rangeShort || 0}" min="0" data-feet>
 					</div>
 					<div class="form-group">
-						<label>${game.i18n.localize('DOLMEN.Creature.RangeMedium')}</label>
-						<input type="number" id="range-medium" value="${attack.rangeMedium || 0}" min="0">
+						<label>${game.i18n.localize('DOLMEN.Creature.RangeMedium')}${distanceUnit()}</label>
+						<input type="number" id="range-medium" value="${attack.rangeMedium || 0}" min="0" data-feet>
 					</div>
 					<div class="form-group">
-						<label>${game.i18n.localize('DOLMEN.Creature.RangeLong')}</label>
-						<input type="number" id="range-long" value="${attack.rangeLong || 0}" min="0">
+						<label>${game.i18n.localize('DOLMEN.Creature.RangeLong')}${distanceUnit()}</label>
+						<input type="number" id="range-long" value="${attack.rangeLong || 0}" min="0" data-feet>
 					</div>
 				</div>
 				<div class="form-group">
@@ -759,9 +761,9 @@ class DolmenCreatureSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 							attackDamage: el.querySelector('#attack-damage').value || '1d6',
 							attackEffect: el.querySelector('#attack-effect').value || '',
 							attackType: el.querySelector('input[name="attackType"]:checked')?.value || 'attack',
-							rangeShort: parseInt(el.querySelector('#range-short').value) || 0,
-							rangeMedium: parseInt(el.querySelector('#range-medium').value) || 0,
-							rangeLong: parseInt(el.querySelector('#range-long').value) || 0,
+							rangeShort: Math.trunc(feetValue(el.querySelector('#range-short'))) || 0,
+							rangeMedium: Math.trunc(feetValue(el.querySelector('#range-medium'))) || 0,
+							rangeLong: Math.trunc(feetValue(el.querySelector('#range-long'))) || 0,
 							attackGroup: el.querySelector('#attack-group').value || ''
 						}
 						this.actor.update({ 'system.attacks': attacks })
@@ -770,6 +772,7 @@ class DolmenCreatureSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 			],
 			render: (event) => {
 				const el = event.target.element
+				showMetricFields(el)
 				el.querySelectorAll('input[name="attackType"]').forEach(radio => {
 					radio.addEventListener('change', (e) => {
 						const isSave = e.target.value === 'save'
@@ -939,7 +942,7 @@ class DolmenCreatureSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 			const modStr = r.mod > 0 ? `(+${r.mod})` : r.mod === 0 ? '(0)' : `(${r.mod})`
 			return `
 			<div class="weapon-menu-item" data-range-mod="${r.mod}" data-range-name="${game.i18n.localize(r.badgeKey)}">
-				<span class="weapon-name">${game.i18n.localize(r.nameKey)} (${r.dist}')</span>
+				<span class="weapon-name">${game.i18n.localize(r.nameKey)} (${distanceText(r.dist)})</span>
 				<span class="weapon-damage">${modStr}</span>
 			</div>
 		`

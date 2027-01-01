@@ -13,6 +13,7 @@ import { openXPDialog, openXPEditDialog, openAddSkillDialog, openCoinDialog, rem
 import { createContextMenu } from './context-menu.js'
 import { useItem, sendItemToChat } from './item-spells.js'
 import { drawFromTable, kindredTableNames } from '../utils/roll-tables.js'
+import { isMetric, shownNumber, toFeet } from '../utils/units.js'
 
 const { DialogV2 } = foundry.applications.api
 
@@ -23,8 +24,9 @@ const { DialogV2 } = foundry.applications.api
  */
 export function setupAdjustableInputListeners(sheet) {
 	sheet.element.querySelectorAll('input.adjustable').forEach(input => {
-		const baseValue = input.dataset.base
-		const adjustedValue = input.dataset.adjusted
+		const inFeet = 'feet' in input.dataset && isMetric()
+		const baseValue = inFeet ? shownNumber(input.dataset.base) : input.dataset.base
+		const adjustedValue = inFeet ? shownNumber(input.dataset.adjusted) : input.dataset.adjusted
 		const manualAdj = parseFloat(input.dataset.manualAdj) || 0
 		const targetName = input.dataset.target
 
@@ -35,6 +37,11 @@ export function setupAdjustableInputListeners(sheet) {
 			const lowerIsBetter = targetName?.startsWith('system.saves.') || targetName?.startsWith('system.skills.') || targetName?.startsWith('system.extraSkills.')
 			const isBuff = lowerIsBetter ? diff < 0 : diff > 0
 			input.classList.add(isBuff ? 'has-buff' : 'has-penalty')
+		}
+
+		if (inFeet) {
+			input.value = adjustedValue
+			input.step = 'any'
 		}
 
 		// Find the corresponding hidden input
@@ -49,7 +56,7 @@ export function setupAdjustableInputListeners(sheet) {
 		input.addEventListener('blur', () => {
 			const newValue = input.value
 			if (newValue !== baseValue && hiddenInput) {
-				hiddenInput.value = newValue
+				hiddenInput.value = inFeet && newValue ? toFeet(Number(newValue)) : newValue
 				hiddenInput.dispatchEvent(new Event('change', { bubbles: true }))
 			}
 			input.value = adjustedValue

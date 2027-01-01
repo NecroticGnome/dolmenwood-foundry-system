@@ -16,8 +16,8 @@
 		<section class="base-speed-setting boxed-section">
 			<h2>{{localize "DOLMEN.Movement.BaseSpeed"}}</h2>
 			<div class="form-group">
-				<input type="number" name="system.speed" value="{{system.speed}}" min="0">
-				<span class="unit">{{localize "DOLMEN.Movement.FeetPerRound"}}</span>
+				<input type="number" name="system.speed" value="{{system.speed}}" min="0" data-feet>
+				<span class="unit">{{distanceLabel "DOLMEN.Movement.FeetPerRound"}}</span>
 			</div>
 		</section>
 	</div>

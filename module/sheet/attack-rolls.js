@@ -12,6 +12,7 @@ import { parseSaveLinks } from '../chat-save.js'
 import { getWeaponTypesForGroup, WEAPON_PROF_GROUPS } from '../utils/choices.js'
 import { createAttackMacro } from '../attack-macros.js'
 import { resolveD20Roll, withNaturalNote } from '../utils/natural-rolls.js'
+import { fromSceneUnits } from '../utils/units.js'
 import { consumeAmmo } from './ammunition.js'
 import { getEffectDamage } from '../effect-fields.js'
 import { sendItemToChat } from './item-spells.js'
@@ -913,7 +914,7 @@ function computeAutoRange(sheet, weapon) {
 	const attackerToken = tokens.find(t => t.controlled) || tokens[0]
 	if (!attackerToken || !targetToken || attackerToken === targetToken) return null
 
-	// Weapon range bands in scene units (feet); bail if none are defined
+	// Weapon range bands in feet; bail if none are defined
 	const short = weapon.system.rangeShort || 0
 	const medium = weapon.system.rangeMedium || 0
 	const long = weapon.system.rangeLong || 0
@@ -921,7 +922,7 @@ function computeAutoRange(sheet, weapon) {
 
 	let distance
 	try {
-		distance = canvas.grid.measurePath([attackerToken.center, targetToken.center]).distance
+		distance = fromSceneUnits(canvas.grid.measurePath([attackerToken.center, targetToken.center]).distance, canvas.grid.units)
 	} catch {
 		return null
 	}

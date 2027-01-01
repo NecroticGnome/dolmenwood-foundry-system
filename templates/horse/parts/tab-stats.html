@@ -126,29 +126,29 @@
 				<h2>{{localize "DOLMEN.Movement.Title"}}</h2>
 				<div class="creature-movement-grid">
 					<div class="movement-stat">
-						<label>{{localize "DOLMEN.Movement.Speed"}}</label>
+						<label>{{localize "DOLMEN.Movement.Speed"}}{{distanceUnit}}</label>
 						<input type="hidden" name="system.speed" value="{{@root.baseSpeed}}">
-						<input type="number" class="adjustable" value="{{@root.adjustedSpeed}}" data-base="{{@root.baseSpeed}}" data-adjusted="{{@root.adjustedSpeed}}" data-target="system.speed" min="0">
+						<input type="number" class="adjustable" value="{{@root.adjustedSpeed}}" data-base="{{@root.baseSpeed}}" data-adjusted="{{@root.adjustedSpeed}}" data-target="system.speed" min="0" data-feet>
 					</div>
 					<div class="movement-stat">
-						<label>{{localize "DOLMEN.Creature.Movement.swim"}}</label>
+						<label>{{localize "DOLMEN.Creature.Movement.swim"}}{{distanceUnit}}</label>
 						<input type="hidden" name="system.movement.swim" value="{{@root.movementSpeeds.swim.base}}">
-						<input type="number" class="adjustable" value="{{@root.movementSpeeds.swim.adjusted}}" data-base="{{@root.movementSpeeds.swim.base}}" data-adjusted="{{@root.movementSpeeds.swim.adjusted}}" data-target="system.movement.swim" min="0">
+						<input type="number" class="adjustable" value="{{@root.movementSpeeds.swim.adjusted}}" data-base="{{@root.movementSpeeds.swim.base}}" data-adjusted="{{@root.movementSpeeds.swim.adjusted}}" data-target="system.movement.swim" min="0" data-feet>
 					</div>
 					<div class="movement-stat">
-						<label>{{localize "DOLMEN.Creature.Movement.fly"}}</label>
+						<label>{{localize "DOLMEN.Creature.Movement.fly"}}{{distanceUnit}}</label>
 						<input type="hidden" name="system.movement.fly" value="{{@root.movementSpeeds.fly.base}}">
-						<input type="number" class="adjustable" value="{{@root.movementSpeeds.fly.adjusted}}" data-base="{{@root.movementSpeeds.fly.base}}" data-adjusted="{{@root.movementSpeeds.fly.adjusted}}" data-target="system.movement.fly" min="0">
+						<input type="number" class="adjustable" value="{{@root.movementSpeeds.fly.adjusted}}" data-base="{{@root.movementSpeeds.fly.base}}" data-adjusted="{{@root.movementSpeeds.fly.adjusted}}" data-target="system.movement.fly" min="0" data-feet>
 					</div>
 					<div class="movement-stat">
-						<label>{{localize "DOLMEN.Creature.Movement.climb"}}</label>
+						<label>{{localize "DOLMEN.Creature.Movement.climb"}}{{distanceUnit}}</label>
 						<input type="hidden" name="system.movement.climb" value="{{@root.movementSpeeds.climb.base}}">
-						<input type="number" class="adjustable" value="{{@root.movementSpeeds.climb.adjusted}}" data-base="{{@root.movementSpeeds.climb.base}}" data-adjusted="{{@root.movementSpeeds.climb.adjusted}}" data-target="system.movement.climb" min="0">
+						<input type="number" class="adjustable" value="{{@root.movementSpeeds.climb.adjusted}}" data-base="{{@root.movementSpeeds.climb.base}}" data-adjusted="{{@root.movementSpeeds.climb.adjusted}}" data-target="system.movement.climb" min="0" data-feet>
 					</div>
 					<div class="movement-stat">
-						<label>{{localize "DOLMEN.Creature.Movement.burrow"}}</label>
+						<label>{{localize "DOLMEN.Creature.Movement.burrow"}}{{distanceUnit}}</label>
 						<input type="hidden" name="system.movement.burrow" value="{{@root.movementSpeeds.burrow.base}}">
-						<input type="number" class="adjustable" value="{{@root.movementSpeeds.burrow.adjusted}}" data-base="{{@root.movementSpeeds.burrow.base}}" data-adjusted="{{@root.movementSpeeds.burrow.adjusted}}" data-target="system.movement.burrow" min="0">
+						<input type="number" class="adjustable" value="{{@root.movementSpeeds.burrow.adjusted}}" data-base="{{@root.movementSpeeds.burrow.base}}" data-adjusted="{{@root.movementSpeeds.burrow.adjusted}}" data-target="system.movement.burrow" min="0" data-feet>
 					</div>
 				</div>
 			</section>

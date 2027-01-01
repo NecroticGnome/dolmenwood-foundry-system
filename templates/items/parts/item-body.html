@@ -48,7 +48,7 @@
 			</div>
 			<div class="form-field">
 				<label>{{localize "DOLMEN.Item.SpellRange"}}</label>
-				<input type="text" name="system.range" value="{{system.range}}">
+				<input type="text" name="system.range" value="{{system.range}}" data-feet>
 			</div>
 			<div class="form-field">
 				<label>{{localize "DOLMEN.Item.SpellDuration"}}</label>
@@ -69,7 +69,7 @@
 			</div>
 			<div class="form-field">
 				<label>{{localize "DOLMEN.Item.SpellRange"}}</label>
-				<input type="text" name="system.range" value="{{system.range}}">
+				<input type="text" name="system.range" value="{{system.range}}" data-feet>
 			</div>
 			<div class="form-field">
 				<label>{{localize "DOLMEN.Item.SpellDuration"}}</label>
@@ -92,7 +92,7 @@
 		<div class="form-row">
 			<div class="form-field">
 				<label>{{localize "DOLMEN.Item.SpellRange"}}</label>
-				<input type="text" name="system.range" value="{{system.range}}">
+				<input type="text" name="system.range" value="{{system.range}}" data-feet>
 			</div>
 			<div class="form-field">
 				<label>{{localize "DOLMEN.Item.SpellDuration"}}</label>
@@ -225,16 +225,16 @@
 		</div>
 		<div class="form-row">
 			<div class="form-field">
-				<label>{{localize "DOLMEN.Item.Range.short"}}</label>
-				<input type="number" name="system.rangeShort" value="{{system.rangeShort}}" min="0" {{#unless hasMissile}}class="no-missile" disabled="true" {{/unless}}>
+				<label>{{localize "DOLMEN.Item.Range.short"}}{{distanceUnit}}</label>
+				<input type="number" name="system.rangeShort" value="{{system.rangeShort}}" min="0" data-feet {{#unless hasMissile}}class="no-missile" disabled="true" {{/unless}}>
 			</div>
 			<div class="form-field">
-				<label>{{localize "DOLMEN.Item.Range.medium"}}</label>
-				<input type="number" name="system.rangeMedium" value="{{system.rangeMedium}}" min="0" {{#unless hasMissile}}class="no-missile" disabled="true" {{/unless}}>
+				<label>{{localize "DOLMEN.Item.Range.medium"}}{{distanceUnit}}</label>
+				<input type="number" name="system.rangeMedium" value="{{system.rangeMedium}}" min="0" data-feet {{#unless hasMissile}}class="no-missile" disabled="true" {{/unless}}>
 			</div>
 			<div class="form-field">
-				<label>{{localize "DOLMEN.Item.Range.long"}}</label>
-				<input type="number" name="system.rangeLong" value="{{system.rangeLong}}" min="0" {{#unless hasMissile}}class="no-missile" disabled="true" {{/unless}}>
+				<label>{{localize "DOLMEN.Item.Range.long"}}{{distanceUnit}}</label>
+				<input type="number" name="system.rangeLong" value="{{system.rangeLong}}" min="0" data-feet {{#unless hasMissile}}class="no-missile" disabled="true" {{/unless}}>
 			</div>
 		</div>
 		<div class="form-group qualities-group">

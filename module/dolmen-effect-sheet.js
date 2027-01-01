@@ -1,6 +1,7 @@
 /* global foundry, game, ui, Roll */
-import { BOOLEAN_TARGETS, WEAPON_TYPE_TARGETS, DAMAGE_TARGETS, getEffectGroupForTarget, getEffectFieldsForActor, getEffectEntries } from './effect-fields.js'
+import { BOOLEAN_TARGETS, WEAPON_TYPE_TARGETS, DAMAGE_TARGETS, DISTANCE_TARGETS, getEffectGroupForTarget, getEffectFieldsForActor, getEffectEntries } from './effect-fields.js'
 import { CHOICE_KEYS } from './utils/choices.js'
+import { showMetricFields } from './utils/units.js'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
 const { ItemSheetV2 } = foundry.applications.sheets
@@ -78,6 +79,7 @@ class DolmenEffectSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
 		context.currentField = entry.target
 		context.isBoolean = BOOLEAN_TARGETS.has(entry.target)
+		context.isDistance = DISTANCE_TARGETS.has(entry.target)
 		context.showDice = DAMAGE_TARGETS.has(entry.target)
 		context.showWeaponType = WEAPON_TYPE_TARGETS.has(entry.target)
 		context.weaponTypeChoices = {}
@@ -174,6 +176,7 @@ class DolmenEffectSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 	_onRender(context, options) {
 		super._onRender(context, options)
 		const html = this.element
+		showMetricFields(html)
 
 		const portrait = html.querySelector('.portrait-image')
 		if (portrait) {

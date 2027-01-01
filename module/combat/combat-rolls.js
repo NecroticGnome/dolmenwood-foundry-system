@@ -1,5 +1,6 @@
 /* global game, Roll, CONFIG, ui */
 import { createChatMessage } from '../sheet/chat-helpers.js'
+import { distance, distanceLabel, distanceText } from '../utils/units.js'
 
 /**
  * Combat Roll Functions
@@ -352,7 +353,7 @@ export async function rollEncounterDistance(environment = 'dungeon', bothSurpris
 	const roll = new Roll(bothSurprised ? '1d4' : '2d6')
 	await roll.evaluate()
 	const multiplier = environment === 'outdoors' ? 30 : 10
-	const distance = roll.total * multiplier
+	const feet = roll.total * multiplier
 
 	const envLabel = game.i18n.localize(
 		environment === 'outdoors'
@@ -377,8 +378,8 @@ export async function rollEncounterDistance(environment = 'dungeon', bothSurpris
 					<div class="roll-result">
 						${anchor.outerHTML}
 					</div>
-					<span class="roll-breakdown">${roll.total} × ${multiplier}'</span>
-					<span class="roll-value">${distance} ${game.i18n.localize('DOLMEN.Combat.Distance.Feet')}</span>
+					<span class="roll-breakdown">${roll.total} × ${distanceText(multiplier)}</span>
+					<span class="roll-value">${distance(feet)} ${distanceLabel('DOLMEN.Combat.Distance.Feet')}</span>
 				</div>
 			</div>
 		</div>`,
@@ -387,7 +388,7 @@ export async function rollEncounterDistance(environment = 'dungeon', bothSurpris
 		speaker: { alias: game.i18n.localize('DOLMEN.Combat.Encounter') }
 	})
 
-	return { roll, multiplier, distance }
+	return { roll, multiplier, distance: feet }
 }
 
 /* -------------------------------------------- */

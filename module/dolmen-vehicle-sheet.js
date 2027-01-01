@@ -5,6 +5,7 @@ import { prepareItemData, groupItemsByType, calcItemWeight } from './sheet/data-
 import { setupAdjustableInputListeners } from './sheet/listeners.js'
 import { onOpenItem, onDeleteItem, onIncreaseQty, onDecreaseQty, onToggleContainer, onDropItemSimple } from './sheet/inventory-actions.js'
 import { TypedAmountsMixin } from './sheet/typed-amounts.js'
+import { showMetricFields } from './utils/units.js'
 
 const { HandlebarsApplicationMixin } = foundry.applications.api
 const { ActorSheetV2 } = foundry.applications.sheets
@@ -249,6 +250,7 @@ class DolmenVehicleSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(Ac
 
 		// Adjustable input listeners (speed with crew % penalty)
 		setupAdjustableInputListeners(this)
+		showMetricFields(this.element)
 
 		// Tab listeners
 		this.element.querySelectorAll('.tabs .item').forEach(tab => {

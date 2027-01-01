@@ -89,8 +89,8 @@
 
 		<div class="form-row">
 			<div class="form-field effect-value-row" {{#if isBoolean}}style="display:none"{{/if}}>
-				<label>{{localize "DOLMEN.Effects.Value"}}</label>
-				<input type="number" name="entry.value" value="{{entry.value}}" step="1" />
+				<label>{{localize "DOLMEN.Effects.Value"}}{{#if isDistance}}{{distanceUnit}}{{/if}}</label>
+				<input type="number" name="entry.value" value="{{entry.value}}" step="1" {{#if isDistance}}data-feet{{/if}} />
 			</div>
 			<div class="form-field effect-dice-row" {{#unless showDice}}style="display:none"{{/unless}}>
 				<label>{{localize "DOLMEN.Effects.BonusDice"}}</label>

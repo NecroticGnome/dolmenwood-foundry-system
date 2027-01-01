@@ -15,12 +15,12 @@
 					<span class="effect-enabled-col">
 						<input type="checkbox" {{checked this.enabled}} data-action="toggleStatEffect" data-tooltip="DOLMEN.Effects.Enabled" />
 					</span>
-					<span class="effect-target-label">{{this.targetLabel}}</span>
+					<span class="effect-target-label">{{this.targetLabel}}{{#if this.isDistance}}{{distanceUnit}}{{/if}}</span>
 					<span class="effect-value-input">
 						{{#if this.isBoolean}}
 						<i class="fas fa-check"></i>
 						{{else}}
-						<input type="number" name="system.statEffects.{{this.idx}}.value" value="{{this.value}}" step="1" />
+						<input type="number" name="system.statEffects.{{this.idx}}.value" value="{{this.value}}" step="1" {{#if this.isDistance}}data-feet{{/if}} />
 						{{/if}}
 					</span>
 					<span class="effect-controls-col">

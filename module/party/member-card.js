@@ -1,4 +1,5 @@
 /* global game, canvas */
+import { distanceText, isMetric } from '../utils/units.js'
 
 /**
  * A party member's card (party viewer and party sheet): name coloured by role, portrait, HP, AC,
@@ -57,7 +58,7 @@ export function buildMemberCard(actor, { onRemove } = {}) {
 
 	stats.innerHTML = `<span class="party-hp ${hpClass}"><i class="fa-solid fa-heart"></i> ${hp.value}/${hpMax}</span>`
 		+ `<div class="party-stat-row"><span class="party-ac"><i class="fa-solid fa-shield"></i> ${adjusted?.ac ?? actor.system.ac}</span>`
-		+ `<span class="party-speed"><i class="fa-solid fa-person-running"></i> ${speed}</span></div>`
+		+ `<span class="party-speed"><i class="fa-solid fa-person-running"></i> ${isMetric() ? distanceText(speed) : speed}</span></div>`
 		+ encHtml
 	body.appendChild(stats)
 	card.appendChild(body)
