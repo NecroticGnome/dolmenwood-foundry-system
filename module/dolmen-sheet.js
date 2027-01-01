@@ -1,5 +1,5 @@
 /* global foundry, game, CONFIG, ui, Item, ChatMessage, CONST */
-import { buildChoices, buildChoicesWithBlank, formatWeaponProficiency, formatArmorProficiency, CHOICE_KEYS } from './utils/choices.js'
+import { buildChoices, buildChoicesWithBlank, buildKindredChoices, getPlayerOptions, playerOptionName, formatWeaponProficiency, formatArmorProficiency, CHOICE_KEYS } from './utils/choices.js'
 import { getFutureDateKey, getFutureDateKeyByYears } from './calendar/calendar-time.js'
 import { addRuneRefreshNote } from './sheet/listeners.js'
 
@@ -32,7 +32,7 @@ import { getEffectTargetLabel, getEffectListData } from './effect-fields.js'
 import { createChatMessage } from './sheet/chat-helpers.js'
 import { spellCardContent, prepareItemSpells, castItemSpell, openItemSpell } from './sheet/item-spells.js'
 import { takeFromItemPile } from './item-piles.js'
-import { findBundle, originalName, playerOptionPacks } from './utils/original-names.js'
+import { findBundle, originalName } from './utils/original-names.js'
 import { TypedAmountsMixin } from './sheet/typed-amounts.js'
 
 const TextEditor = foundry.applications.ux.TextEditor.implementation
@@ -267,80 +267,9 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 		context.kindredName = kindredItem?.system?.kindredId || null
 		context.className = classItem?.system?.classId || null
 
-		// Build dropdown choices from compendia, module packs, and world items
-		// Priority: system compendium > "New Player Options" packs from modules > world items
-		const optionPacks = playerOptionPacks()
-
-		const kindredMap = new Map()
-		const kindredPack = game.packs.get('dolmenwood.kindreds')
-		if (kindredPack) {
-			const kindredIndex = await kindredPack.getIndex({ fields: ['system.kindredId'] })
-			for (const e of kindredIndex) {
-				if (e.system?.kindredId) {
-					kindredMap.set(e.system.kindredId, game.i18n.localize(`DOLMEN.Kindreds.${e.system.kindredId}`))
-				}
-			}
-		}
-		for (const pack of optionPacks) {
-			const index = await pack.getIndex({ fields: ['system.kindredId'] })
-			for (const e of index.filter(e => e.type === 'Kindred' && e.system?.kindredId)) {
-				if (!kindredMap.has(e.system.kindredId)) {
-					const locKey = `DOLMEN.Kindreds.${e.system.kindredId}`
-					const localized = game.i18n.localize(locKey)
-					kindredMap.set(e.system.kindredId, localized !== locKey ? localized : e.name)
-				}
-			}
-		}
-		for (const item of game.items.filter(i => i.type === 'Kindred')) {
-			if (item.system?.kindredId && !kindredMap.has(item.system.kindredId)) {
-				const locKey = `DOLMEN.Kindreds.${item.system.kindredId}`
-				const localized = game.i18n.localize(locKey)
-				kindredMap.set(item.system.kindredId, localized !== locKey ? localized : item.name)
-			}
-		}
-		context.kindredChoices = Object.fromEntries(
-			[...kindredMap.entries()].sort((a, b) => a[1].localeCompare(b[1]))
-		)
-
-		const classMap = new Map()
-		const classPack = game.packs.get('dolmenwood.classes')
-		if (classPack) {
-			const classIndex = await classPack.getIndex({ fields: ['system.classId', 'system.requiredKindred'] })
-			for (const e of classIndex) {
-				if (e.system?.classId) {
-					classMap.set(e.system.classId, {
-						label: game.i18n.localize(`DOLMEN.Classes.${e.system.classId}`),
-						isKindredClass: !!e.system.requiredKindred
-					})
-				}
-			}
-		}
-		for (const pack of optionPacks) {
-			const index = await pack.getIndex({ fields: ['system.classId', 'system.requiredKindred'] })
-			for (const e of index.filter(e => e.type === 'Class' && e.system?.classId)) {
-				if (!classMap.has(e.system.classId)) {
-					const locKey = `DOLMEN.Classes.${e.system.classId}`
-					const localized = game.i18n.localize(locKey)
-					classMap.set(e.system.classId, {
-						label: localized !== locKey ? localized : e.name,
-						isKindredClass: !!e.system.requiredKindred
-					})
-				}
-			}
-		}
-		for (const item of game.items.filter(i => i.type === 'Class')) {
-			if (item.system?.classId && !classMap.has(item.system.classId)) {
-				const locKey = `DOLMEN.Classes.${item.system.classId}`
-				const localized = game.i18n.localize(locKey)
-				classMap.set(item.system.classId, {
-					label: localized !== locKey ? localized : item.name,
-					isKindredClass: !!item.system.requiredKindred
-				})
-			}
-		}
-		const classEntries = [...classMap.entries()]
-			.map(([id, v]) => ({ id, label: v.label, isKindredClass: v.isKindredClass }))
-			.sort((a, b) => a.isKindredClass === b.isKindredClass ? a.label.localeCompare(b.label) : a.isKindredClass ? 1 : -1)
+		context.kindredChoices = await buildKindredChoices()
+		// Kindred-classes go last
+		const classEntries = (await getPlayerOptions('Class')).sort((a, b) => a.isKindredClass - b.isKindredClass)
 		context.classChoices = Object.fromEntries(classEntries.map(e => [e.id, e.label]))
 
 		// Apply alignment restrictions from traits
@@ -638,13 +567,14 @@ class DolmenSheet extends TypedAmountsMixin(HandlebarsApplicationMixin(ActorShee
 			// For kindred-classes, use the localized class name (e.g., "Elf", "Grimalkin")
 			const kcClassItem = actor.getClassItem()
 			const kcClassId = kcClassItem?.system?.classId
-			context.kindredClassName = kcClassId ? game.i18n.localize(`DOLMEN.Classes.${kcClassId}`) : ''
+			context.kindredClassName = kcClassId ? playerOptionName('Class', kcClassId, kcClassItem.name) : ''
 		} else {
 			context.kindredTraits = prepareKindredTraits(actor)
 			context.classTraits = prepareClassTraits(actor)
 			context.hasKindredTraits = context.kindredTraits.length > 0
 			context.hasClassTraits = context.classTraits.length > 0
-			// kindredName and className are already set earlier from embedded items
+			context.kindredTitle = kindredItem ? playerOptionName('Kindred', kindredItem.system.kindredId, kindredItem.name) : ''
+			context.classTitle = classItem ? playerOptionName('Class', classItem.system.classId, classItem.name) : ''
 		}
 
 		// Build generic custom sections (combat talents, holy orders, etc.) from trait metadata

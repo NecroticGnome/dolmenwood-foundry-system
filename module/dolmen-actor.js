@@ -1,6 +1,7 @@
 /*global Actor, ui, game, Roll, ChatMessage, CONST, CONFIG, foundry */
 import { drawFromTableRaw, drawFromTableSilent, kindredTableNames, parseNameColumn } from './utils/roll-tables.js'
 import { originalDescription, playerOptionPacks } from './utils/original-names.js'
+import { playerOptionName } from './utils/choices.js'
 import { createChatMessage } from './sheet/chat-helpers.js'
 import { computeEncumbrance, computeAdjustedValues, getRuneUsage } from './sheet/data-context.js'
 import { rollHitDie } from './sheet/dialogs.js'
@@ -556,8 +557,8 @@ class DolmenActor extends Actor {
 				// Incompatible - change class to Fighter
 				await this.setClass('fighter')
 				ui.notifications.warn(game.i18n.format('DOLMEN.KindredClassIncompatible', {
-					newKindred: game.i18n.localize(`DOLMEN.Kindreds.${kindredId}`),
-					className: game.i18n.localize(`DOLMEN.Classes.${currentClass.system.classId}`)
+					newKindred: playerOptionName('Kindred', kindredId, kindredDoc.name),
+					className: playerOptionName('Class', currentClass.system.classId, currentClass.name)
 				}))
 			}
 		}

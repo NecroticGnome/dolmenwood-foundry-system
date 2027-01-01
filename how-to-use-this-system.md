@@ -47,7 +47,7 @@ Most of the Referee's tools are on the **Dolmenwood toolbar** in the scene contr
 
 - Click the die next to an ability, save or skill on the *Stats* tab to roll it.
 - As per the standard rules, only the Referee sees the results of Listen, Search and Detect Magic Checks. You can optionally turn this setting off (*Referee-Only Checks*) if you would like players to see the results as well.
-- Custom skills can be added to every adventurer with the *Custom Skills* setting (a comma-separated list), and then added to a character with the *+* next to the skill list.
+- Custom skills can be added to every adventurer with the *Custom Skills* setting (a comma-separated list), and then added to a character with the *+* next to the skill list. List any that only the Referee should see the results of in *Referee-Only Custom Skills*, which applies while *Referee-Only Checks* is on.
 - Journal text can include clickable rolls:
   - `[Save vs Doom](save:doom)` rolls a save for the selected tokens. The saves are `doom`, `ray`, `hold`, `blast` and `spell`.
   - `[Strength check](ability:strength)` rolls an ability check for the selected adventurers. The abilities are `strength`, `intelligence`, `wisdom`, `dexterity`, `constitution` and `charisma` (or `str`, `int`, `wis`, `dex`, `con`, `cha`).
@@ -361,7 +361,7 @@ Return a HTML string to show it on the treasure card or a document to automatica
 
 ### Custom classes and kindreds
 
-A module can add classes and kindreds without any code. Put the Class and Kindred items in an Item compendium labelled **New Player Options**, and they appear in the character sheet's Kindred and Class drop-downs. Kindreds and classes in the world's Items directory appear too. The system's own compendiums take priority when an id matches.
+A module can add classes and kindreds without any code. Put the Class and Kindred items in an Item compendium labelled **New Player Options**, and they appear in the character sheet's Kindred and Class drop-downs, and the kindreds in a class's *Required Kindred*. Kindreds and classes in the world's Items directory appear too. The system's own compendiums take priority when an id matches.
 
 Start from a copy of a system class or kindred. Set a unique `classId` or `kindredId`. The drop-down shows the `DOLMEN.Classes.<classId>` or `DOLMEN.Kindreds.<kindredId>` translation if there is one, and the item's name if not. A class with `requiredKindred` set is a kindred-class: its traits replace the kindred's. A class's *Capabilities* is a short list of abilities for its card in the Premium Game module's character creation wizard (without that module it isn't shown anywhere).
 

@@ -1,5 +1,5 @@
 /* global foundry, game */
-import { buildChoices, buildWeaponProfOptions, buildArmorProfOptions, buildClassSkillOptions, WEAPON_PROF_GROUPS, getWeaponTypesForGroup } from './utils/choices.js'
+import { buildChoices, buildKindredChoices, buildWeaponProfOptions, buildArmorProfOptions, buildClassSkillOptions, WEAPON_PROF_GROUPS, getWeaponTypesForGroup } from './utils/choices.js'
 import { extractJSON, assignReplacing, warnInvalidJSON, watchJSONInputs } from './utils/form-helpers.js'
 import { openCodex } from './utils/codex.js'
 
@@ -98,18 +98,7 @@ class DolmenClassSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 		context.spellTypeChoices = buildChoices('DOLMEN.Class.SpellTypeChoices', ['none', 'arcane', 'holy', 'fairy'])
 		context.combatAptitudeChoices = buildChoices('DOLMEN.Class.CombatAptitudeChoices', ['martial', 'semi-martial', 'non-martial'])
 		context.abilityChoices = buildChoices('DOLMEN.Abilities', ['strength', 'intelligence', 'wisdom', 'dexterity', 'constitution', 'charisma'])
-		// Kindred choices from compendium
-		const kindredPack = game.packs.get('dolmenwood.kindreds')
-		if (kindredPack) {
-			const kindredIndex = await kindredPack.getIndex({ fields: ['system.kindredId'] })
-			context.kindredChoices = Object.fromEntries(
-				kindredIndex
-					.filter(e => e.system?.kindredId)
-					.map(e => [e.system.kindredId, e.name])
-			)
-		} else {
-			context.kindredChoices = {}
-		}
+		context.kindredChoices = await buildKindredChoices(this.item.system.requiredKindred)
 
 		// Prime abilities multi-select
 		const abilityIds = ['strength', 'intelligence', 'wisdom', 'dexterity', 'constitution', 'charisma']

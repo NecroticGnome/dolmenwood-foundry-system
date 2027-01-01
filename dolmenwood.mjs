@@ -23,6 +23,7 @@ import WelcomeDialog from './module/welcome-dialog.js'
 import { initCalendarWidget, toggleWidget, handleCalendarSocket } from './module/calendar/calendar-widget.js'
 import { worldTimeToCalendar, calendarToWorldTime, dateKeyToEpochDay, getSeason, getDaylightHours, getDayName, getHoliday, getMoonForDay } from './module/calendar/calendar-time.js'
 import { findRollTable, drawFromTable, drawFromTableSilent } from './module/utils/roll-tables.js'
+import { parseCSV } from './module/utils/form-helpers.js'
 import { rollReaction, rollSurprise, rollMoraleCheck, rollEncounterDistance } from './module/combat/combat-rolls.js'
 import { getReactionCategory } from './module/combat/combat-data.js'
 import { DolmenwoodCalendar, buildCalendarConfig } from './module/calendar/calendar-data.js'
@@ -625,6 +626,15 @@ Hooks.once('init', function () {
 		default: true
 	})
 
+	game.settings.register('dolmenwood', 'refereeOnlyCustomSkills', {
+		name: 'DOLMEN.Settings.RefereeOnlyCustomSkills',
+		hint: 'DOLMEN.Settings.RefereeOnlyCustomSkillsHint',
+		scope: 'world',
+		config: true,
+		type: String,
+		default: ''
+	})
+
 	registerCombatSettings()
 
 	game.settings.register('dolmenwood', 'randomizeCreatureHP', {
@@ -1055,11 +1065,7 @@ async function migrateAdjustmentsToEffects() {
 Hooks.once('ready', async function () {
 	// Add custom skills to effect target fields (from settings + all actors)
 	if (EFFECT_FIELDS.skills?.fields) {
-		const customNames = new Set()
-		const customSkillsSetting = game.settings.get('dolmenwood', 'customSkills') || ''
-		for (const name of customSkillsSetting.split(',').map(s => s.trim()).filter(Boolean)) {
-			customNames.add(name)
-		}
+		const customNames = new Set(parseCSV(game.settings.get('dolmenwood', 'customSkills')))
 		for (const actor of game.actors) {
 			for (const skill of actor.system?.extraSkills || []) {
 				if (skill.customName) customNames.add(skill.customName)
