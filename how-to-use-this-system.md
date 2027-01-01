@@ -363,7 +363,7 @@ Return a HTML string to show it on the treasure card or a document to automatica
 
 A module can add classes and kindreds without any code. Put the Class and Kindred items in an Item compendium labelled **New Player Options**, and they appear in the character sheet's Kindred and Class drop-downs. Kindreds and classes in the world's Items directory appear too. The system's own compendiums take priority when an id matches.
 
-Start from a copy of a system class or kindred. Set a unique `classId` or `kindredId`. The drop-down shows the `DOLMEN.Classes.<classId>` or `DOLMEN.Kindreds.<kindredId>` translation if there is one, and the item's name if not. A class with `requiredKindred` set is a kindred-class: its traits replace the kindred's.
+Start from a copy of a system class or kindred. Set a unique `classId` or `kindredId`. The drop-down shows the `DOLMEN.Classes.<classId>` or `DOLMEN.Kindreds.<kindredId>` translation if there is one, and the item's name if not. A class with `requiredKindred` set is a kindred-class: its traits replace the kindred's. A class's *Capabilities* is a short list of abilities for its card in the Premium Game module's character creation wizard (without that module it isn't shown anywhere).
 
 #### Traits
 

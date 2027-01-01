@@ -1663,6 +1663,8 @@ export class ClassDataModel extends ItemDataModel {
 			classId: new StringField({ required: true, blank: true, initial: "" }),
 			// If this is a kindred-class (elf, grimalkin, etc.), store the required kindred ID
 			requiredKindred: new StringField({ required: true, blank: true, initial: "" }),
+			// Short ability list for the class's card in the Premium Game character creation wizard
+			capabilities: new StringField({ required: true, blank: true, initial: "" }),
 			// Prime abilities for XP modifier
 			primeAbilities: new ArrayField(new StringField({
 				blank: false,
