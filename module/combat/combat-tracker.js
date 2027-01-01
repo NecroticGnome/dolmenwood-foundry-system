@@ -123,7 +123,7 @@ export function openMoraleMenu(target, combat, groupId) {
 		</div>`
 	} else {
 		moraleItems = sorted.map(([morale, names], idx) => {
-			const nameList = names.join(', ')
+			const nameList = foundry.utils.escapeHTML(names.join(', '))
 			const selectedClass = idx === 0 ? ' selected' : ''
 			return `<div class="tracker-menu-item${selectedClass}" data-morale="${morale}">
 				<span><strong>${morale}</strong> — ${nameList}</span>
